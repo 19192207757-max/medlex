@@ -4,7 +4,48 @@ public class MainActivity extends Activity {
  private static final String PROGRESS_FILE = "medlex";
  private static final String PROGRESS_KEY = "progress";
  private WebView web; private TextToSpeech tts; private boolean ready=false; private ValueCallback<Uri[]> chooser; private String pending;
- @Override public void onCreate(Bundle b){super.onCreate(b);web=new WebView(this);setContentView(web);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(true);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);web.addJavascriptInterface(new Bridge(),"MedlexNative");web.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return !r.getUrl().toString().startsWith("file:///android_asset/");}});web.setWebChromeClient(new WebChromeClient(){@Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams params){if(chooser!=null)chooser.onReceiveValue(null);chooser=cb;try{startActivityForResult(params.createIntent(),41);return true;}catch(Exception e){chooser.onReceiveValue(null);chooser=null;return true;}}});tts=new TextToSpeech(this,status->{if(status==TextToSpeech.SUCCESS&&tts!=null){ready=tts.setLanguage(Locale.US)>=0;tts.setSpeechRate(.85f);}});web.loadUrl("file:///android_asset/index.html");}
+ @Override public void onCreate(Bundle savedInstanceState) {
+  super.onCreate(savedInstanceState);
+  web = new WebView(this);
+  setContentView(web);
+  WebSettings settings = web.getSettings();
+  settings.setJavaScriptEnabled(true);
+  settings.setDomStorageEnabled(true);
+  settings.setAllowFileAccess(true);
+  settings.setAllowContentAccess(true);
+  settings.setAllowFileAccessFromFileURLs(false);
+  settings.setAllowUniversalAccessFromFileURLs(false);
+  web.addJavascriptInterface(new Bridge(), "MedlexNative");
+  web.setWebViewClient(new WebViewClient() {
+   @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+    return !request.getUrl().toString().startsWith("file:///android_asset/");
+   }
+  });
+  web.setWebChromeClient(new WebChromeClient() {
+   @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+    if (chooser != null) chooser.onReceiveValue(null);
+    chooser = callback;
+    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+    intent.addCategory(Intent.CATEGORY_OPENABLE);
+    // File providers may label JSON as generic data. The page validates its contents.
+    intent.setType("*/*");
+    try {
+     startActivityForResult(intent, 41);
+    } catch (android.content.ActivityNotFoundException | SecurityException error) {
+     chooser.onReceiveValue(null);
+     chooser = null;
+    }
+    return true;
+   }
+  });
+  tts = new TextToSpeech(this, status -> {
+   if (status == TextToSpeech.SUCCESS && tts != null) {
+    ready = tts.setLanguage(Locale.US) >= 0;
+    tts.setSpeechRate(.85f);
+   }
+  });
+  web.loadUrl("file:///android_asset/index.html");
+ }
  public class Bridge {
   @JavascriptInterface
   public String loadProgress() {
