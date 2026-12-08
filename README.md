@@ -2,7 +2,8 @@
 医词 MEDLEX 收录 384 个解剖学、组织学和胚胎学术语，支持双向回忆、拼写、词根联想、间隔复习、错词复习和全英题干训练。
 
 - [在线网页版](https://19192207757-max.github.io/medlex/)
-- [下载 Android APK](https://github.com/19192207757-max/medlex/releases/latest/download/Medlex.apk)
+- [下载 Android APK](https://19192207757-max.github.io/medlex/downloads/Medlex.apk)
+- [GitHub 发布记录](https://github.com/19192207757-max/medlex/releases)
 
 网页版首次在线加载后可离线使用。支持 PWA 的浏览器可以把网页添加到主屏幕。安卓应用支持 Android 6.0 及以上，安装包自带词库。英语发音依赖设备的语音服务。进度保存在使用的浏览器或应用内，可在设置中导出或导入 JSON。
 

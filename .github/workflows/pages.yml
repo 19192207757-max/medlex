@@ -2,6 +2,8 @@ name: Deploy web app
 on:
   push:
     branches: [main]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +20,17 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
+      - name: Include the published Android installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          if [ -n "$tag" ]; then
+            gh release download "$tag" --pattern Medlex.apk --dir web/downloads
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
