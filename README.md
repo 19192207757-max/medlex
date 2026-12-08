@@ -1,5 +1,5 @@
 # 医词 MEDLEX
-医词 MEDLEX 收录 384 个解剖学、组织学和胚胎学术语，支持双向回忆、拼写、词根联想、间隔复习、错词复习和全英题干训练。
+医词 MEDLEX 收录 680 个词条，分为解剖学（300）、组织学（220）、胚胎学（110）和考试英语（50）四本词书。各章可按必背和拓展筛选。今日学习进入独立背词页，支持自评、提示、释义及续学。专项提供双向回忆、拼写、词根联想、错词复习和全英题干训练。
 
 - [在线网页版](https://19192207757-max.github.io/medlex/)
 - [下载 Android APK](https://19192207757-max.github.io/medlex/downloads/Medlex.apk)
@@ -9,7 +9,9 @@
 
 ## 开发
 
-`web/index.html` 是网页和 Android WebView 共用的词库与学习界面。`medlex_anki.tsv` 是 v1.0 的 Anki 兼容词库。网页可用静态文件服务器预览，PWA 离线缓存需要 HTTPS 或本地回环地址。
+网页和 Android WebView 共用 `web` 下的学习界面和词库。`web/terms.js` 保存词条、词根和全英题。给词条分章时保留已有的 `id`，以便接续学习进度。`medlex_anki.tsv` 是对应的 Anki 词库，三列依次为英文、释义与提示、标签。解剖名词的参考框架可查阅 [IFAA 解剖学术语](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/)，必背范围以本课程资料为准。
+
+网页可用静态文件服务器预览，PWA 离线缓存需要 HTTPS 或本地回环地址。更改网页资源时，更新 `index.html` 中的版本参数和 `sw.js` 的缓存清单。
 
 本地 Android 构建使用 JDK 17、Android SDK 34、Build Tools 34.0.0 和 Gradle 8.7。
 

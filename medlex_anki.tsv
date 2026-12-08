@@ -1,384 +1,680 @@
-anterior	前方的；与 posterior 相对；腹侧常对应 anterior	解剖_方位与基本结构
-posterior	后方的；与 anterior 相对	解剖_方位与基本结构
-superior	上方的；靠近头侧	解剖_方位与基本结构
-inferior	下方的；靠近足侧	解剖_方位与基本结构
-medial	内侧的；靠近正中面	解剖_方位与基本结构
-lateral	外侧的；远离正中面	解剖_方位与基本结构
-proximal	近端的；靠近肢体根部或起点	解剖_方位与基本结构
-distal	远端的；远离肢体根部或起点	解剖_方位与基本结构
-superficial	浅表的；靠近体表	解剖_方位与基本结构
-deep	深部的；远离体表	解剖_方位与基本结构
-ventral	腹侧的；ventr- 腹；胚胎发育常用	解剖_方位与基本结构
-dorsal	背侧的；dors- 背	解剖_方位与基本结构
-cranial	头侧的；crani- 颅	解剖_方位与基本结构
-caudal	尾侧的；caud- 尾	解剖_方位与基本结构
-sagittal plane	矢状面；分左右	解剖_方位与基本结构
-coronal plane	冠状面；分前后；又称 frontal plane	解剖_方位与基本结构
-transverse plane	横断面；分上下	解剖_方位与基本结构
-fascia	筋膜；deep fascia 深筋膜	解剖_方位与基本结构
-tendon	肌腱；连接肌肉与骨；区别 ligament	解剖_方位与基本结构
-ligament	韧带；通常连接骨与骨	解剖_方位与基本结构
-foramen	孔；复数 foramina；如 obturator foramen	解剖_方位与基本结构
-fossa	窝；凹陷；复数 fossae	解剖_方位与基本结构
-process	突；如 spinous process 棘突	解剖_方位与基本结构
-tubercle	结节；小的骨性隆起	解剖_方位与基本结构
-tuberosity	粗隆；较大的粗糙隆起	解剖_方位与基本结构
-condyle	髁；关节端隆起	解剖_方位与基本结构
-epicondyle	上髁；epi- 在上；髁附近隆起	解剖_方位与基本结构
-crest	嵴；如 iliac crest 髂嵴	解剖_方位与基本结构
-groove	沟；如 intertubercular groove 结节间沟	解剖_方位与基本结构
-septum	隔；复数 septa；interatrial septum 房间隔	解剖_方位与基本结构
-lumen	管腔；组织切片中管道内部空间	解剖_方位与基本结构
-hilum	门；血管、神经等出入器官处	解剖_方位与基本结构
-plexus	丛；如 brachial plexus 臂丛	解剖_方位与基本结构
-anastomosis	吻合；管道间的交通	解剖_方位与基本结构
-bursa	滑囊；减少摩擦	解剖_方位与基本结构
-clavicle	锁骨；肩带骨	解剖_四肢
-scapula	肩胛骨；肩胛冈 spine of scapula	解剖_四肢
-humerus	肱骨；上臂骨	解剖_四肢
-radius	桡骨；前臂拇指侧	解剖_四肢
-ulna	尺骨；前臂小指侧	解剖_四肢
-carpal bones	腕骨；carp- 腕	解剖_四肢
-metacarpal bones	掌骨；meta- 在后；carp- 腕	解剖_四肢
-phalanx	指骨或趾骨；复数 phalanges	解剖_四肢
-femur	股骨；大腿骨	解剖_四肢
-patella	髌骨；膝关节前方	解剖_四肢
-tibia	胫骨；小腿内侧，主要承重	解剖_四肢
-fibula	腓骨；小腿外侧	解剖_四肢
-calcaneus	跟骨；足跟	解剖_四肢
-talus	距骨；与胫、腓骨形成踝关节	解剖_四肢
-ilium	髂骨；区别 ileum 回肠	解剖_四肢
-ischium	坐骨；坐骨结节承重	解剖_四肢
-pubis	耻骨；骨盆前部	解剖_四肢
-acetabulum	髋臼；与股骨头构成髋关节	解剖_四肢
-obturator foramen	闭孔；由耻骨和坐骨围成	解剖_四肢
-brachial plexus	臂丛；C5–T1 前支为典型组成	解剖_四肢
-axillary nerve	腋神经；支配三角肌等	解剖_四肢
-radial nerve	桡神经；支配上肢主要伸肌	解剖_四肢
-median nerve	正中神经；经腕管进入手掌	解剖_四肢
-ulnar nerve	尺神经；经肱骨内上髁后方	解剖_四肢
-musculocutaneous nerve	肌皮神经；支配臂前群肌	解剖_四肢
-femoral nerve	股神经；支配大腿前群肌	解剖_四肢
-obturator nerve	闭孔神经；主要支配大腿内收肌群	解剖_四肢
-sciatic nerve	坐骨神经；通常经梨状肌下孔出盆	解剖_四肢
-tibial nerve	胫神经；支配小腿后群肌	解剖_四肢
-common fibular nerve	腓总神经；绕腓骨颈；common peroneal nerve 同义	解剖_四肢
-brachial artery	肱动脉；肘窝附近分为桡、尺动脉	解剖_四肢
-radial artery	桡动脉；腕部常用于触脉	解剖_四肢
-ulnar artery	尺动脉；主要参与形成掌浅弓	解剖_四肢
-femoral artery	股动脉；续于髂外动脉	解剖_四肢
-deep femoral artery	股深动脉；股动脉重要分支；profunda femoris artery	解剖_四肢
-popliteal artery	腘动脉；股动脉穿内收肌腱裂孔后续行	解剖_四肢
-great saphenous vein	大隐静脉；内踝前方，汇入股静脉	解剖_四肢
-small saphenous vein	小隐静脉；外踝后方，通常汇入腘静脉	解剖_四肢
-cubital fossa	肘窝；肱动脉、正中神经等经过	解剖_四肢
-femoral triangle	股三角；外向内常记 N A V	解剖_四肢
-popliteal fossa	腘窝；浅至深：神经、静脉、动脉	解剖_四肢
-carpal tunnel	腕管；正中神经及屈肌腱通过	解剖_四肢
-rotator cuff	肩袖；冈上、冈下、小圆、肩胛下肌肌腱	解剖_四肢
-sternal angle	胸骨角；平第2肋软骨，约 T4/T5 椎间盘	解剖_胸腹盆会阴
-mediastinum	纵隔；两侧纵隔胸膜之间	解剖_胸腹盆会阴
-pleura	胸膜；pleur- 胸膜	解剖_胸腹盆会阴
-visceral pleura	脏胸膜；覆盖肺表面	解剖_胸腹盆会阴
-parietal pleura	壁胸膜；衬胸壁等	解剖_胸腹盆会阴
-costodiaphragmatic recess	肋膈隐窝；costo- 肋；diaphragm 膈	解剖_胸腹盆会阴
-diaphragm	膈；分隔胸腔和腹腔	解剖_胸腹盆会阴
-phrenic nerve	膈神经；C3–C5；支配膈肌	解剖_胸腹盆会阴
-vagus nerve	迷走神经；第十对脑神经	解剖_胸腹盆会阴
-trachea	气管；分为左右主支气管	解剖_胸腹盆会阴
-bronchus	支气管；复数 bronchi	解剖_胸腹盆会阴
-pulmonary artery	肺动脉；将右心室血输至肺	解剖_胸腹盆会阴
-pulmonary vein	肺静脉；通常四支，回流左心房	解剖_胸腹盆会阴
-atrium	心房；复数 atria	解剖_胸腹盆会阴
-ventricle	心室；泵血腔；也可指脑室	解剖_胸腹盆会阴
-mitral valve	二尖瓣；左房室瓣	解剖_胸腹盆会阴
-tricuspid valve	三尖瓣；tri- 三；右房室瓣	解剖_胸腹盆会阴
-chordae tendineae	腱索；连接房室瓣与乳头肌	解剖_胸腹盆会阴
-papillary muscle	乳头肌；限制房室瓣向心房翻转	解剖_胸腹盆会阴
-coronary artery	冠状动脉；供应心肌	解剖_胸腹盆会阴
-coronary sinus	冠状窦；主要汇集心静脉血至右心房	解剖_胸腹盆会阴
-superior vena cava	上腔静脉；回流右心房	解剖_胸腹盆会阴
-inferior vena cava	下腔静脉；回流右心房	解剖_胸腹盆会阴
-esophagus	食管；英式 oesophagus	解剖_胸腹盆会阴
-peritoneum	腹膜；壁层与脏层	解剖_胸腹盆会阴
-mesentery	系膜；连接部分肠管与腹壁	解剖_胸腹盆会阴
-greater omentum	大网膜；从胃大弯垂下	解剖_胸腹盆会阴
-lesser omentum	小网膜；肝至胃小弯及十二指肠近端	解剖_胸腹盆会阴
-omental bursa	网膜囊；lesser sac；位于胃后方	解剖_胸腹盆会阴
-epiploic foramen	网膜孔；沟通大、小腹膜囊	解剖_胸腹盆会阴
-duodenum	十二指肠；小肠第一段	解剖_胸腹盆会阴
-jejunum	空肠；小肠中段	解剖_胸腹盆会阴
-ileum	回肠；区别 ilium 髂骨	解剖_胸腹盆会阴
-cecum	盲肠；大肠起始部	解剖_胸腹盆会阴
-vermiform appendix	阑尾；vermiform 蠕虫状	解剖_胸腹盆会阴
-hepatic portal vein	肝门静脉；将胃肠道等静脉血送至肝	解剖_胸腹盆会阴
-celiac trunk	腹腔干；主要供应前肠衍生器官	解剖_胸腹盆会阴
-superior mesenteric artery	肠系膜上动脉；主要供应中肠衍生器官	解剖_胸腹盆会阴
-inferior mesenteric artery	肠系膜下动脉；主要供应后肠衍生器官	解剖_胸腹盆会阴
-renal artery	肾动脉；腹主动脉分支	解剖_胸腹盆会阴
-renal vein	肾静脉；双侧均汇入下腔静脉	解剖_胸腹盆会阴
-renal pelvis	肾盂；汇集肾大盏尿液	解剖_胸腹盆会阴
-ureter	输尿管；肾盂至膀胱；区别 urethra	解剖_胸腹盆会阴
-urethra	尿道；膀胱至体外	解剖_胸腹盆会阴
-urinary bladder	膀胱；储尿	解剖_胸腹盆会阴
-trigone of bladder	膀胱三角；两输尿管口和尿道内口之间	解剖_胸腹盆会阴
-internal iliac artery	髂内动脉；主要供应盆壁、盆腔脏器等	解剖_胸腹盆会阴
-external iliac artery	髂外动脉；腹股沟韧带下续为股动脉	解剖_胸腹盆会阴
-internal pudendal artery	阴部内动脉；经梨状肌下孔、坐骨小孔至会阴	解剖_胸腹盆会阴
-pudendal nerve	阴部神经；S2–S4；会阴主要神经	解剖_胸腹盆会阴
-piriformis	梨状肌；分隔坐骨大孔为上、下孔	解剖_胸腹盆会阴
-greater sciatic foramen	坐骨大孔；由梨状肌分隔	解剖_胸腹盆会阴
-lesser sciatic foramen	坐骨小孔；阴部神经血管等经过	解剖_胸腹盆会阴
-pelvic diaphragm	盆膈；肛提肌、尾骨肌及相关筋膜	解剖_胸腹盆会阴
-levator ani	肛提肌；盆底主要肌肉	解剖_胸腹盆会阴
-perineum	会阴；盆膈下方区域	解剖_胸腹盆会阴
-uterine artery	子宫动脉；近宫颈处跨过输尿管	解剖_胸腹盆会阴
-rectouterine pouch	直肠子宫陷凹；Douglas pouch	解剖_胸腹盆会阴
-pectinate line	齿状线；肛管重要分界；dentate line	解剖_胸腹盆会阴
-epithelium	上皮；epi- 表面；复数 epithelia	组胚_基本组织
-simple squamous epithelium	单层扁平上皮；薄，利于扩散；如肺泡	组胚_基本组织
-simple cuboidal epithelium	单层立方上皮；如部分肾小管	组胚_基本组织
-simple columnar epithelium	单层柱状上皮；如小肠	组胚_基本组织
-pseudostratified ciliated columnar epithelium	假复层纤毛柱状上皮；pseudo- 假；气管典型	组胚_基本组织
-stratified squamous epithelium	复层扁平上皮；stratified 分层；看表层形态	组胚_基本组织
-keratinized stratified squamous epithelium	角化复层扁平上皮；皮肤表皮	组胚_基本组织
-nonkeratinized stratified squamous epithelium	未角化复层扁平上皮；食管典型	组胚_基本组织
-transitional epithelium	变移上皮；又称 urothelium；输尿管、膀胱	组胚_基本组织
-endothelium	内皮；endo- 内；血管及淋巴管内衬	组胚_基本组织
-mesothelium	间皮；meso- 中；浆膜表面	组胚_基本组织
-basement membrane	基膜；上皮与结缔组织间	组胚_基本组织
-cilia	纤毛；运动型纤毛可推动表面物质	组胚_基本组织
-microvilli	微绒毛；micro- 微小；增大吸收面积	组胚_基本组织
-brush border	刷状缘；密集微绒毛；近曲小管明显	组胚_基本组织
-goblet cell	杯状细胞；分泌黏液	组胚_基本组织
-tight junction	紧密连接；限制细胞旁通透	组胚_基本组织
-desmosome	桥粒；机械连接	组胚_基本组织
-gap junction	缝隙连接；细胞间通讯	组胚_基本组织
-loose connective tissue	疏松结缔组织；细胞相对多，纤维疏松	组胚_基本组织
-dense regular connective tissue	规则致密结缔组织；胶原纤维平行排列；肌腱	组胚_基本组织
-fibroblast	成纤维细胞；fibro- 纤维；合成细胞外基质	组胚_基本组织
-macrophage	巨噬细胞；macro- 大；phag- 吞噬	组胚_基本组织
-mast cell	肥大细胞；含组胺等颗粒	组胚_基本组织
-plasma cell	浆细胞；偏位核，车轮状染色质	组胚_基本组织
-adipocyte	脂肪细胞；adipo- 脂肪；-cyte 细胞	组胚_基本组织
-collagen fiber	胶原纤维；抗拉伸	组胚_基本组织
-elastic fiber	弹性纤维；可伸缩回弹	组胚_基本组织
-reticular fiber	网状纤维；主要为III型胶原	组胚_基本组织
-hyaline cartilage	透明软骨；如气管软骨	组胚_基本组织
-chondrocyte	软骨细胞；chondr- 软骨；-cyte 细胞	组胚_基本组织
-lacuna	陷窝；复数 lacunae；软骨或骨细胞所在小腔	组胚_基本组织
-osteoblast	成骨细胞；osteo- 骨；形成骨基质	组胚_基本组织
-osteocyte	骨细胞；位于骨陷窝	组胚_基本组织
-osteoclast	破骨细胞；clast- 破坏；多核，吸收骨	组胚_基本组织
-osteon	骨单位；同心骨板围绕中央管	组胚_基本组织
-periosteum	骨膜；peri- 周围；覆盖骨外面（关节面等除外）	组胚_基本组织
-endochondral ossification	软骨内成骨；endo- 内；以软骨模型为基础	组胚_基本组织
-skeletal muscle	骨骼肌；横纹，多核，核多位于周边	组胚_基本组织
-cardiac muscle	心肌；分支，中央核，闰盘	组胚_基本组织
-smooth muscle	平滑肌；梭形，中央核，无横纹	组胚_基本组织
-intercalated disc	闰盘；心肌细胞连接处	组胚_基本组织
-sarcomere	肌节；两条Z线之间；sarco- 肌肉	组胚_基本组织
-myofibril	肌原纤维；myo- 肌；由肌丝组成	组胚_基本组织
-myofilament	肌丝；粗肌丝与细肌丝	组胚_基本组织
-epimysium	肌外膜；epi- 外；包整块肌	组胚_基本组织
-perimysium	肌束膜；peri- 周围；包肌束	组胚_基本组织
-endomysium	肌内膜；endo- 内；包单根肌纤维	组胚_基本组织
-neuron	神经元；接受、整合和传递信息	组胚_基本组织
-axon	轴突；通常将信号传出胞体	组胚_基本组织
-dendrite	树突；dendr- 树；通常接受信号	组胚_基本组织
-Nissl body	尼氏体；粗面内质网与游离核糖体	组胚_基本组织
-myelin sheath	髓鞘；包绕部分轴突	组胚_基本组织
-Schwann cell	施万细胞；PNS 形成髓鞘	组胚_基本组织
-oligodendrocyte	少突胶质细胞；oligo- 少；CNS 形成髓鞘	组胚_基本组织
-astrocyte	星形胶质细胞；astro- 星；支持神经元及血脑屏障	组胚_基本组织
-microglia	小胶质细胞；CNS 常驻免疫细胞	组胚_基本组织
-satellite cell	卫星细胞；在神经节包围神经元胞体；肌肉另有同名细胞	组胚_基本组织
-dorsal root ganglion	脊神经节；假单极神经元；胞体周围卫星细胞	组胚_基本组织
-pseudounipolar neuron	假单极神经元；pseudo- 假；uni- 单	组胚_基本组织
-epineurium	神经外膜；包整条外周神经	组胚_基本组织
-perineurium	神经束膜；包神经束	组胚_基本组织
-endoneurium	神经内膜；围绕单根神经纤维	组胚_基本组织
-tunica intima	内膜；血管壁最内层	组胚_器官系统
-tunica media	中膜；主要含平滑肌和弹性成分	组胚_器官系统
-tunica adventitia	外膜；血管壁最外层	组胚_器官系统
-continuous capillary	连续毛细血管；内皮连续，无窗孔	组胚_器官系统
-fenestrated capillary	有孔毛细血管；fenestra 窗；如内分泌腺	组胚_器官系统
-sinusoid	血窦；如肝、脾；管腔较大且不规则	组胚_器官系统
-lymph node	淋巴结；皮质与髓质	组胚_器官系统
-lymphoid nodule	淋巴小结；以B细胞为主	组胚_器官系统
-germinal center	生发中心；次级淋巴小结内活化B细胞增殖分化	组胚_器官系统
-thymus	胸腺；T细胞发育成熟	组胚_器官系统
-Hassall corpuscle	胸腺小体；胸腺髓质典型结构	组胚_器官系统
-spleen	脾；白髓与红髓	组胚_器官系统
-white pulp	白髓；脾内淋巴组织	组胚_器官系统
-red pulp	红髓；脾索和脾血窦	组胚_器官系统
-mucosa	黏膜；消化管一般含上皮、固有层、黏膜肌层	组胚_器官系统
-lamina propria	固有层；黏膜内结缔组织层	组胚_器官系统
-muscularis mucosae	黏膜肌层；薄层平滑肌	组胚_器官系统
-submucosa	黏膜下层；sub- 下；结缔组织	组胚_器官系统
-muscularis externa	肌层；消化管一般内环外纵	组胚_器官系统
-serosa	浆膜；间皮和薄层结缔组织	组胚_器官系统
-adventitia	外膜；无间皮覆盖的结缔组织外层	组胚_器官系统
-gastric pit	胃小凹；胃表面上皮向下凹陷	组胚_器官系统
-parietal cell	壁细胞；嗜酸性；分泌盐酸和内因子	组胚_器官系统
-chief cell	主细胞；嗜碱性基部；分泌胃蛋白酶原	组胚_器官系统
-intestinal villus	小肠绒毛；复数 villi；增大吸收面积	组胚_器官系统
-intestinal crypt	肠腺；又称 crypt of Lieberkühn	组胚_器官系统
-Paneth cell	潘氏细胞；肠腺底部，嗜酸性颗粒	组胚_器官系统
-Brunner gland	十二指肠腺；黏膜下层；识别十二指肠	组胚_器官系统
-Peyer patch	集合淋巴小结；回肠典型	组胚_器官系统
-acinus	腺泡；复数 acini；腺体分泌部	组胚_器官系统
-serous acinus	浆液性腺泡；较深染，分泌蛋白质	组胚_器官系统
-mucous acinus	黏液性腺泡；较淡染，核常扁平偏基底	组胚_器官系统
-intercalated duct	闰管；紧接腺泡的小导管	组胚_器官系统
-striated duct	纹状管；基底纵纹；唾液腺典型	组胚_器官系统
-centroacinar cell	泡心细胞；centro- 中央；胰腺外分泌部标志	组胚_器官系统
-pancreatic islet	胰岛；胰腺内分泌部；较淡染	组胚_器官系统
-hepatic lobule	肝小叶；经典肝小叶中央有中央静脉	组胚_器官系统
-hepatocyte	肝细胞；hepato- 肝；-cyte 细胞	组胚_器官系统
-portal triad	门管区三联结构；门静脉、肝动脉及小叶间胆管分支	组胚_器官系统
-bile canaliculus	胆小管；相邻肝细胞膜形成	组胚_器官系统
-Kupffer cell	库普弗细胞；肝窦内巨噬细胞	组胚_器官系统
-space of Disse	窦周隙；肝血窦内皮与肝细胞之间	组胚_器官系统
-hepatic stellate cell	肝星状细胞；窦周隙内；储存维生素A	组胚_器官系统
-bronchiole	细支气管；无软骨和黏膜下腺	组胚_器官系统
-terminal bronchiole	终末细支气管；最后一级纯导气部	组胚_器官系统
-respiratory bronchiole	呼吸性细支气管；管壁出现肺泡	组胚_器官系统
-alveolar duct	肺泡管；壁上主要为肺泡开口	组胚_器官系统
-alveolus	肺泡；复数 alveoli；气体交换	组胚_器官系统
-type I pneumocyte	I型肺泡细胞；扁平；气体交换	组胚_器官系统
-type II pneumocyte	II型肺泡细胞；分泌肺表面活性物质	组胚_器官系统
-blood-air barrier	气血屏障；肺泡上皮、基膜及毛细血管内皮等	组胚_器官系统
-thyroid follicle	甲状腺滤泡；腔内胶质	组胚_器官系统
-parafollicular cell	滤泡旁细胞；para- 旁；分泌降钙素	组胚_器官系统
-adrenal cortex	肾上腺皮质；由外向内球状、束状、网状带	组胚_器官系统
-zona glomerulosa	球状带；最外层；主要分泌醛固酮	组胚_器官系统
-zona fasciculata	束状带；中层；主要分泌糖皮质激素	组胚_器官系统
-zona reticularis	网状带；最内层；主要分泌肾上腺雄激素	组胚_器官系统
-adrenal medulla	肾上腺髓质；嗜铬细胞分泌儿茶酚胺	组胚_器官系统
-adenohypophysis	腺垂体；adeno- 腺；前部为主	组胚_器官系统
-neurohypophysis	神经垂体；neuro- 神经；储存释放ADH与催产素	组胚_器官系统
-nephron	肾单位；nephr- 肾；肾小体和肾小管	组胚_器官系统
-renal corpuscle	肾小体；肾小球和肾小囊	组胚_器官系统
-glomerulus	肾小球；毛细血管袢构成	组胚_器官系统
-Bowman capsule	肾小囊；壁层和脏层；Bowman's capsule 同义	组胚_器官系统
-podocyte	足细胞；podo- 足；肾小囊脏层	组胚_器官系统
-filtration barrier	滤过屏障；有孔内皮、基膜、足细胞裂孔膜	组胚_器官系统
-proximal convoluted tubule	近曲小管；PCT；刷状缘明显，胞质嗜酸	组胚_器官系统
-distal convoluted tubule	远曲小管；DCT；无明显刷状缘，腔较清楚	组胚_器官系统
-loop of Henle	髓袢；肾小管U形段	组胚_器官系统
-collecting duct	集合管；细胞界限较清楚	组胚_器官系统
-macula densa	致密斑；远端小管近血管极的特化细胞	组胚_器官系统
-juxtaglomerular apparatus	球旁器；juxta- 邻近；调节肾素释放等	组胚_器官系统
-seminiferous tubule	生精小管；semin- 种子；精子发生场所	组胚_器官系统
-spermatogonium	精原细胞；靠近基膜	组胚_器官系统
-spermatocyte	精母细胞；进行减数分裂的生殖细胞	组胚_器官系统
-spermatid	精子细胞；减数分裂后的单倍体细胞	组胚_器官系统
-Sertoli cell	支持细胞；形成血睾屏障；支持生精	组胚_器官系统
-Leydig cell	睾丸间质细胞；生精小管间；分泌睾酮	组胚_器官系统
-epididymis	附睾；精子成熟、储存；假复层柱状上皮带静纤毛	组胚_器官系统
-ductus deferens	输精管；管壁肌层厚；vas deferens 同义	组胚_器官系统
-prostate	前列腺；可见前列腺凝固体	组胚_器官系统
-corpora amylacea	前列腺凝固体；prostatic concretions；腺腔内可见	组胚_器官系统
-ovarian follicle	卵泡；卵母细胞和周围细胞	组胚_器官系统
-oocyte	卵母细胞；oo- 卵；-cyte 细胞	组胚_器官系统
-granulosa cell	颗粒细胞；围绕卵母细胞；参与激素合成	组胚_器官系统
-zona pellucida	透明带；卵母细胞周围糖蛋白层	组胚_器官系统
-corona radiata	放射冠；紧邻透明带的颗粒细胞	组胚_器官系统
-cumulus oophorus	卵丘；将卵母细胞与卵泡壁相连的颗粒细胞群	组胚_器官系统
-theca interna	卵泡膜内层；血管丰富，合成雄激素前体	组胚_器官系统
-atretic follicle	闭锁卵泡；退化的卵泡	组胚_器官系统
-corpus luteum	黄体；排卵后形成；分泌孕激素等	组胚_器官系统
-endometrium	子宫内膜；endo- 内；metr- 子宫	组胚_器官系统
-myometrium	子宫肌层；myo- 肌；metr- 子宫	组胚_器官系统
-perimetrium	子宫外膜；peri- 周围；浆膜覆盖处	组胚_器官系统
-fertilization	受精；通常发生于输卵管壶腹部	胚胎学
-zygote	合子；受精形成的单细胞	胚胎学
-cleavage	卵裂；细胞数增加，整体体积变化不大	胚胎学
-blastomere	卵裂球；blast- 胚；卵裂产生的细胞	胚胎学
-morula	桑葚胚；实心细胞团	胚胎学
-blastocyst	囊胚；具有胚泡腔、内细胞团及滋养层	胚胎学
-inner cell mass	内细胞团；形成胚体等；embryoblast	胚胎学
-trophoblast	滋养层；参与形成胎盘胎儿部分	胚胎学
-cytotrophoblast	细胞滋养层；cyto- 细胞；单核细胞层	胚胎学
-syncytiotrophoblast	合体滋养层；多核合体；侵入子宫内膜	胚胎学
-implantation	着床；囊胚植入子宫内膜	胚胎学
-decidua	蜕膜；妊娠期变化的子宫内膜	胚胎学
-epiblast	上胚层；二胚层胚盘上层；产生三胚层	胚胎学
-hypoblast	下胚层；二胚层胚盘下层；参与卵黄囊内衬	胚胎学
-bilaminar embryonic disc	二胚层胚盘；上胚层和下胚层	胚胎学
-gastrulation	原肠胚形成；形成三胚层	胚胎学
-primitive streak	原条；上胚层细胞迁入的重要结构	胚胎学
-ectoderm	外胚层；ecto- 外；表皮、神经系统等	胚胎学
-mesoderm	中胚层；meso- 中；肌骨、循环系统等	胚胎学
-endoderm	内胚层；endo- 内；消化呼吸道多数上皮等	胚胎学
-notochord	脊索；诱导神经板；参与髓核形成	胚胎学
-neural tube	神经管；形成中枢神经系统	胚胎学
-neural crest	神经嵴；形成多种细胞，包括外周神经节细胞	胚胎学
-somite	体节；来自轴旁中胚层	胚胎学
-extraembryonic mesoderm	胚外中胚层；位于胚体外；参与胎膜形成	胚胎学
-amnion	羊膜；包围羊膜腔	胚胎学
-yolk sac	卵黄囊；早期造血等	胚胎学
-allantois	尿囊；与脐尿管发育相关	胚胎学
-chorion	绒毛膜；滋养层与胚外体壁中胚层组成	胚胎学
-chorionic villus	绒毛膜绒毛；胎盘胎儿侧交换结构	胚胎学
-chorion frondosum	丛密绒毛膜；与底蜕膜形成胎盘	胚胎学
-chorion laeve	平滑绒毛膜；绒毛退化的区域	胚胎学
-intervillous space	绒毛间隙；充满母体血液	胚胎学
-connecting stalk	体蒂；参与脐带形成	胚胎学
-umbilical cord	脐带；正常两条脐动脉、一条脐静脉	胚胎学
-placenta	胎盘；胎儿与母体之间物质交换	胚胎学
-embryonic folding	胚体卷折；形成圆柱状胚体，部分卵黄囊纳入原始肠	胚胎学
-foregut	前肠；原始肠前部	胚胎学
-midgut	中肠；原始肠中部	胚胎学
-hindgut	后肠；原始肠后部	胚胎学
-pharyngeal pouch	咽囊；内胚层向外膨出	胚胎学
-cloaca	泄殖腔；由尿直肠隔分隔	胚胎学
-urogenital sinus	尿生殖窦；形成膀胱大部及部分尿道等	胚胎学
-pronephros	前肾；早期退化的肾结构	胚胎学
-mesonephros	中肾；暂时性肾结构	胚胎学
-metanephros	后肾；形成永久肾	胚胎学
-ureteric bud	输尿管芽；形成输尿管及肾集合系统	胚胎学
-metanephric mesenchyme	后肾间充质；形成肾单位上皮	胚胎学
-mesonephric duct	中肾管；Wolffian duct；男性生殖管道发育	胚胎学
-paramesonephric duct	中肾旁管；Müllerian duct；女性生殖管道发育	胚胎学
-endocardial cushion	心内膜垫；参与房室管分隔及瓣膜形成	胚胎学
-septum primum	第一房间隔；与第二房间隔参与卵圆孔结构形成	胚胎学
-foramen ovale	卵圆孔；胎儿右房向左房分流	胚胎学
-ductus arteriosus	动脉导管；连接肺动脉与主动脉	胚胎学
-ductus venosus	静脉导管；使部分脐静脉血绕过肝微循环	胚胎学
-tetralogy of Fallot	法洛四联症；肺动脉流出道狭窄、室缺、主动脉骑跨、右室肥厚	胚胎学
-identify	识别；指出；Identify the indicated structure. 指出标记结构。	考试_题干与描述
-indicated by	由……标示；The cell indicated by the arrow. 箭头指示的细胞。	考试_题干与描述
-lined with	内衬……；The trachea is lined with ciliated epithelium.	考试_题干与描述
-derived from	来源于……；The neural tube is derived from ectoderm.	考试_题干与描述
-supplied by	由……供应；The muscle is supplied by the femoral artery.	考试_题干与描述
-innervated by	由……神经支配；The diaphragm is innervated by the phrenic nerve.	考试_题干与描述
-drains into	汇入……；The renal vein drains into the inferior vena cava.	考试_题干与描述
-passes through	穿过……；The median nerve passes through the carpal tunnel.	考试_题干与描述
-branches from	分支自……；The renal artery branches from the abdominal aorta.	考试_题干与描述
-consists of	由……组成；The renal corpuscle consists of a glomerulus and a capsule.	考试_题干与描述
-characterized by	以……为特征；Cardiac muscle is characterized by intercalated discs.	考试_题干与描述
-surrounded by	被……包围；A muscle fascicle is surrounded by perimysium.	考试_题干与描述
-adjacent to	邻近……；表示相邻关系	考试_题干与描述
-continuous with	与……延续；表示结构相互连续	考试_题干与描述
-responsible for	负责……；Type II pneumocytes are responsible for surfactant production.	考试_题干与描述
-except	除……以外；警惕否定型题干	考试_题干与描述
-least likely	最不可能；选择可能性最低者	考试_题干与描述
-transverse section	横切面；与 longitudinal section 区别	考试_题干与描述
-longitudinal section	纵切面；沿结构长轴切开	考试_题干与描述
-basophilic	嗜碱性的；HE染色多蓝紫色；如粗面内质网丰富处	考试_题干与描述
-eosinophilic	嗜酸性的；HE染色多粉红色；如肌细胞质	考试_题干与描述
-spindle-shaped	梭形的；平滑肌典型形态	考试_题干与描述
-flattened	扁平的；如单层扁平上皮细胞	考试_题干与描述
-centrally located nucleus	中央核；心肌和平滑肌常见	考试_题干与描述
-peripheral nucleus	周边核；骨骼肌典型特征	考试_题干与描述
-striations	横纹；骨骼肌、心肌可见	考试_题干与描述
-secrete	分泌；如 secrete mucus 分泌黏液	考试_题干与描述
-absorb	吸收；如 absorb nutrients 吸收营养物质	考试_题干与描述
-proliferate	增殖；proliferation 名词形式	考试_题干与描述
-differentiate into	分化成……；如 germ layers differentiate into tissues	考试_题干与描述
-regress	退化；消退；如胚胎结构退化	考试_题干与描述
-fuse	融合；如 embryonic folds fuse	考试_题干与描述
-partition	分隔；如 partition of the atrioventricular canal	考试_题干与描述
-femoral vein	股静脉；大隐静脉汇入股静脉；近端延续为髂外静脉	解剖_四肢
+anterior	前方的；与 posterior 相对；腹侧常对应 anterior	解剖学_基础 必背
+posterior	后方的；与 anterior 相对	解剖学_基础 必背
+superior	上方的；靠近头侧	解剖学_基础 必背
+inferior	下方的；靠近足侧	解剖学_基础 必背
+medial	内侧的；靠近正中面	解剖学_基础 必背
+lateral	外侧的；远离正中面	解剖学_基础 必背
+proximal	近端的；靠近肢体根部或起点	解剖学_基础 必背
+distal	远端的；远离肢体根部或起点	解剖学_基础 必背
+superficial	浅表的；靠近体表	解剖学_基础 必背
+deep	深部的；远离体表	解剖学_基础 必背
+ventral	腹侧的；ventr- 腹；胚胎发育常用	解剖学_基础 拓展
+dorsal	背侧的；dors- 背	解剖学_基础 拓展
+cranial	头侧的；crani- 颅	解剖学_基础 拓展
+caudal	尾侧的；caud- 尾	解剖学_基础 拓展
+sagittal plane	矢状面；分左右	解剖学_基础 必背
+coronal plane	冠状面；分前后；又称 frontal plane	解剖学_基础 必背
+transverse plane	横断面；分上下	解剖学_基础 必背
+fascia	筋膜；deep fascia 深筋膜	解剖学_基础 必背
+tendon	肌腱；连接肌肉与骨；区别 ligament	解剖学_基础 必背
+ligament	韧带；通常连接骨与骨	解剖学_基础 必背
+foramen	孔；复数 foramina；如 obturator foramen	解剖学_基础 必背
+fossa	窝；凹陷；复数 fossae	解剖学_基础 必背
+process	突；如 spinous process 棘突	解剖学_基础 必背
+tubercle	结节；小的骨性隆起	解剖学_基础 必背
+tuberosity	粗隆；较大的粗糙隆起	解剖学_基础 拓展
+condyle	髁；关节端隆起	解剖学_基础 必背
+epicondyle	上髁；epi- 在上；髁附近隆起	解剖学_基础 拓展
+crest	嵴；如 iliac crest 髂嵴	解剖学_基础 必背
+groove	沟；如 intertubercular groove 结节间沟	解剖学_基础 必背
+septum	隔；复数 septa；interatrial septum 房间隔	解剖学_基础 必背
+lumen	管腔；组织切片中管道内部空间	解剖学_基础 必背
+hilum	门；血管、神经等出入器官处	解剖学_基础 必背
+plexus	丛；如 brachial plexus 臂丛	解剖学_基础 必背
+anastomosis	吻合；管道间的交通	解剖学_基础 拓展
+bursa	滑囊；减少摩擦	解剖学_基础 拓展
+anatomical position	解剖学姿势；直立、面向前方，掌心向前。	解剖学_基础 必背
+median plane	正中矢状面；将人体分为左右两半的矢状面。	解剖学_基础 必背
+ipsilateral	同侧的；两个结构位于人体同一侧。	解剖学_基础 必背
+contralateral	对侧的；两个结构位于人体相对的两侧。	解剖学_基础 拓展
+projection	体表投影；将深部结构的位置标记在体表。	解剖学_基础 必背
+clavicle	锁骨；肩带骨	解剖学_上肢 必背
+scapula	肩胛骨；肩胛冈 spine of scapula	解剖学_上肢 必背
+humerus	肱骨；上臂骨	解剖学_上肢 必背
+radius	桡骨；前臂拇指侧	解剖学_上肢 必背
+ulna	尺骨；前臂小指侧	解剖学_上肢 必背
+carpal bones	腕骨；carp- 腕	解剖学_上肢 拓展
+metacarpal bones	掌骨；meta- 在后；carp- 腕	解剖学_上肢 拓展
+phalanx	指骨或趾骨；复数 phalanges	解剖学_上肢 必背
+brachial plexus	臂丛；C5–T1 前支为典型组成	解剖学_上肢 必背
+axillary nerve	腋神经；支配三角肌等	解剖学_上肢 必背
+radial nerve	桡神经；支配上肢主要伸肌	解剖学_上肢 必背
+median nerve	正中神经；经腕管进入手掌	解剖学_上肢 必背
+ulnar nerve	尺神经；经肱骨内上髁后方	解剖学_上肢 必背
+musculocutaneous nerve	肌皮神经；支配臂前群肌	解剖学_上肢 拓展
+brachial artery	肱动脉；肘窝附近分为桡、尺动脉	解剖学_上肢 必背
+radial artery	桡动脉；腕部常用于触脉	解剖学_上肢 必背
+ulnar artery	尺动脉；主要参与形成掌浅弓	解剖学_上肢 必背
+cubital fossa	肘窝；肱动脉、正中神经等经过	解剖学_上肢 必背
+carpal tunnel	腕管；正中神经及屈肌腱通过	解剖学_上肢 必背
+rotator cuff	肩袖；冈上、冈下、小圆、肩胛下肌肌腱	解剖学_上肢 必背
+axilla	腋窝；复习其顶、底、四壁及内容。	解剖学_上肢 必背
+axillary sheath	腋鞘；包绕腋动脉和臂丛，腋静脉位于鞘外。	解剖学_上肢 拓展
+quadrangular space	四边孔；又称 quadrilateral space，腋神经和旋肱后血管通过。	解剖学_上肢 必背
+triangular space	三边孔；旋肩胛血管通过。	解剖学_上肢 必背
+triangular interval	肱三头肌裂孔；桡神经和肱深血管通过。	解剖学_上肢 拓展
+axillary artery	腋动脉；胸小肌将其分为三段。	解剖学_上肢 必背
+subclavian artery	锁骨下动脉；至第一肋外缘续为腋动脉。	解剖学_上肢 必背
+axillary vein	腋静脉；至第一肋外缘续为锁骨下静脉。	解剖学_上肢 拓展
+cephalic vein	头静脉；位于上肢外侧，在三角胸肌沟附近汇入腋静脉。	解剖学_上肢 必背
+basilic vein	贵要静脉；位于上肢内侧，穿深筋膜后与肱静脉汇合。	解剖学_上肢 必背
+median cubital vein	肘正中静脉；常在肘前区连接头静脉和贵要静脉。	解剖学_上肢 拓展
+posterior circumflex humeral artery	旋肱后动脉；伴腋神经穿四边孔。	解剖学_上肢 拓展
+deep brachial artery	肱深动脉；伴桡神经行于桡神经沟。	解剖学_上肢 拓展
+circumflex scapular artery	旋肩胛动脉；穿三边孔，参与肩胛区动脉吻合。	解剖学_上肢 拓展
+superficial palmar arch	掌浅弓；主要由尺动脉构成。	解剖学_上肢 必背
+deep palmar arch	掌深弓；主要由桡动脉构成，位置较掌浅弓更近端。	解剖学_上肢 拓展
+long thoracic nerve	胸长神经；支配前锯肌，损伤可出现翼状肩胛。	解剖学_上肢 必背
+deltoid	三角肌；腋神经支配，参与肩关节外展。	解剖学_上肢 必背
+supraspinatus	冈上肌；肩袖组成之一，参与起始外展。	解剖学_上肢 必背
+infraspinatus	冈下肌；肩袖组成之一，参与肩关节外旋。	解剖学_上肢 必背
+teres minor	小圆肌；肩袖组成之一，参与外旋。	解剖学_上肢 拓展
+subscapularis	肩胛下肌；肩袖组成之一，参与内旋。	解剖学_上肢 必背
+teres major	大圆肌；参与肩关节内收和内旋，可用于辨认肩后间隙边界。	解剖学_上肢 拓展
+serratus anterior	前锯肌；使肩胛骨贴胸壁并向前移。	解剖学_上肢 必背
+pectoralis major	胸大肌；构成腋前襞的主要肌肉。	解剖学_上肢 必背
+pectoralis minor	胸小肌；位于胸大肌深面，是辨认腋动脉分段的标志。	解剖学_上肢 必背
+latissimus dorsi	背阔肌；参与肩关节伸、内收和内旋。	解剖学_上肢 必背
+biceps brachii	肱二头肌；屈肘并使前臂旋后。	解剖学_上肢 必背
+brachialis	肱肌；位于肱二头肌深面，主要屈肘。	解剖学_上肢 必背
+coracobrachialis	喙肱肌；肌皮神经通常穿入该肌。	解剖学_上肢 拓展
+triceps brachii	肱三头肌；主要伸肘，桡神经支配。	解剖学_上肢 必背
+flexor retinaculum	屈肌支持带；腕部屈肌支持带构成腕管的顶。	解剖学_上肢 必背
+glenohumeral joint	肩关节；由肱骨头和肩胛骨关节盂构成。	解剖学_上肢 必背
+olecranon	鹰嘴；尺骨近端突起，肱三头肌止于此。	解剖学_上肢 拓展
+coracoid process	喙突；肩胛骨前方的钩状骨突。	解剖学_上肢 拓展
+femur	股骨；大腿骨	解剖学_下肢 必背
+patella	髌骨；膝关节前方	解剖学_下肢 必背
+tibia	胫骨；小腿内侧，主要承重	解剖学_下肢 必背
+fibula	腓骨；小腿外侧	解剖学_下肢 必背
+calcaneus	跟骨；足跟骨，与跟腱的止点有关。	解剖学_下肢 拓展
+talus	距骨；与胫、腓骨形成踝关节	解剖学_下肢 拓展
+ilium	髂骨；区别 ileum 回肠	解剖学_下肢 必背
+ischium	坐骨；坐骨结节承重	解剖学_下肢 必背
+pubis	耻骨；骨盆前部	解剖学_下肢 必背
+acetabulum	髋臼；与股骨头构成髋关节	解剖学_下肢 必背
+obturator foramen	闭孔；由耻骨和坐骨围成	解剖学_下肢 拓展
+femoral nerve	股神经；支配大腿前群肌	解剖学_下肢 必背
+obturator nerve	闭孔神经；主要支配大腿内收肌群	解剖学_下肢 拓展
+sciatic nerve	坐骨神经；通常经梨状肌下孔出盆	解剖学_下肢 必背
+tibial nerve	胫神经；支配小腿后群肌	解剖学_下肢 必背
+common fibular nerve	腓总神经；绕腓骨颈；common peroneal nerve 同义	解剖学_下肢 必背
+femoral artery	股动脉；续于髂外动脉	解剖学_下肢 必背
+deep femoral artery	股深动脉；股动脉重要分支；profunda femoris artery	解剖学_下肢 拓展
+popliteal artery	腘动脉；股动脉穿内收肌腱裂孔后续行	解剖学_下肢 必背
+great saphenous vein	大隐静脉；内踝前方，汇入股静脉	解剖学_下肢 必背
+small saphenous vein	小隐静脉；外踝后方，通常汇入腘静脉	解剖学_下肢 拓展
+femoral triangle	股三角；外向内常记 N A V	解剖学_下肢 必背
+popliteal fossa	腘窝；浅至深：神经、静脉、动脉	解剖学_下肢 必背
+femoral vein	股静脉；大隐静脉汇入股静脉；近端延续为髂外静脉	解剖学_下肢 拓展
+femoral sheath	股鞘；包绕股动脉、股静脉与股管，股神经位于鞘外。	解剖学_下肢 必背
+femoral canal	股管；股鞘内侧间隙，上口为股环。	解剖学_下肢 必背
+femoral ring	股环；股管的上口，股疝可由此进入股管。	解剖学_下肢 拓展
+adductor canal	收肌管；股三角通向收肌腱裂孔的通道，内有股血管。	解剖学_下肢 必背
+adductor hiatus	收肌腱裂孔；股血管通过后续为腘血管。	解剖学_下肢 必背
+saphenous opening	隐静脉裂孔；阔筋膜上的开口，大隐静脉经此入股静脉。	解剖学_下肢 拓展
+fascia lata	阔筋膜；包裹大腿的深筋膜，外侧增厚形成髂胫束。	解剖学_下肢 必背
+sartorius	缝匠肌；其内侧缘构成股三角的外侧界。	解剖学_下肢 必背
+adductor longus	长收肌；其内侧缘构成股三角的内侧界。	解剖学_下肢 必背
+iliopsoas	髂腰肌；主要屈髋，由髂肌和腰大肌组成。	解剖学_下肢 必背
+gluteus maximus	臀大肌；主要伸髋，由臀下神经支配。	解剖学_下肢 必背
+gluteus medius	臀中肌；外展髋部，单足站立时帮助稳定骨盆。	解剖学_下肢 拓展
+superior gluteal nerve	臀上神经；经梨状肌上孔，支配臀中肌、臀小肌等。	解剖学_下肢 必背
+quadriceps femoris	股四头肌；主要伸膝，由股神经支配。	解剖学_下肢 必背
+hamstrings	腘绳肌；大腿后群中参与伸髋、屈膝的一组肌肉。	解剖学_下肢 必背
+gastrocnemius	腓肠肌；跨膝和踝，参与屈膝及跖屈。	解剖学_下肢 必背
+soleus	比目鱼肌；位于腓肠肌深面，参与踝跖屈。	解剖学_下肢 必背
+tibialis anterior	胫骨前肌；使踝背屈并使足内翻。	解剖学_下肢 必背
+anterior tibial artery	胫前动脉；进入小腿前群后，向远端续为足背动脉。	解剖学_下肢 必背
+posterior tibial artery	胫后动脉；经过内踝后方进入足底。	解剖学_下肢 必背
+deep fibular nerve	腓深神经；支配小腿前群，足背第一趾蹼区有感觉分布。	解剖学_下肢 拓展
+sternal angle	胸骨角；平第2肋软骨，约 T4/T5 椎间盘	解剖学_胸部 必背
+mediastinum	纵隔；两侧纵隔胸膜之间	解剖学_胸部 必背
+pleura	胸膜；pleur- 胸膜	解剖学_胸部 必背
+visceral pleura	脏胸膜；覆盖肺表面	解剖学_胸部 必背
+parietal pleura	壁胸膜；衬胸壁等	解剖学_胸部 必背
+costodiaphragmatic recess	肋膈隐窝；costo- 肋；diaphragm 膈	解剖学_胸部 必背
+diaphragm	膈；分隔胸腔和腹腔	解剖学_胸部 必背
+phrenic nerve	膈神经；C3–C5；支配膈肌	解剖学_胸部 必背
+vagus nerve	迷走神经；第十对脑神经	解剖学_胸部 必背
+trachea	气管；分为左右主支气管	解剖学_胸部 必背
+bronchus	支气管；复数 bronchi	解剖学_胸部 必背
+pulmonary artery	肺动脉；将右心室血输至肺	解剖学_胸部 必背
+pulmonary vein	肺静脉；通常四支，回流左心房	解剖学_胸部 必背
+atrium	心房；复数 atria	解剖学_胸部 必背
+ventricle	心室；泵血腔；也可指脑室	解剖学_胸部 必背
+mitral valve	二尖瓣；左房室瓣	解剖学_胸部 必背
+tricuspid valve	三尖瓣；tri- 三；右房室瓣	解剖学_胸部 必背
+chordae tendineae	腱索；连接房室瓣与乳头肌	解剖学_胸部 必背
+papillary muscle	乳头肌；限制房室瓣向心房翻转	解剖学_胸部 必背
+coronary artery	冠状动脉；供应心肌	解剖学_胸部 必背
+coronary sinus	冠状窦；主要汇集心静脉血至右心房	解剖学_胸部 拓展
+superior vena cava	上腔静脉；回流右心房	解剖学_胸部 必背
+inferior vena cava	下腔静脉；回流右心房	解剖学_胸部 必背
+esophagus	食管；英式 oesophagus	解剖学_胸部 必背
+intercostal space	肋间隙；位于相邻两肋之间。	解剖学_胸部 必背
+costal groove	肋沟；位于肋内面近下缘，容纳主要肋间神经血管束。	解剖学_胸部 拓展
+intercostal neurovascular bundle	肋间神经血管束；主束在肋沟内，自上而下为静脉、动脉、神经。	解剖学_胸部 必背
+external intercostal muscle	肋间外肌；参与提肋，肌纤维大致向前下方走行。	解剖学_胸部 必背
+internal intercostal muscle	肋间内肌；位于肋间外肌深面，纤维走向不同。	解剖学_胸部 拓展
+innermost intercostal muscle	肋间最内肌；主肋间神经血管束位于其与肋间内肌之间。	解剖学_胸部 拓展
+intercostal nerve	肋间神经；由相应胸神经前支延续。	解剖学_胸部 必背
+internal thoracic artery	胸廓内动脉；沿前胸壁内面下行，发出部分肋间前动脉。	解剖学_胸部 必背
+costal cartilage	肋软骨；连接肋骨前端与胸骨或相邻肋软骨。	解剖学_胸部 必背
+manubrium	胸骨柄；与胸骨体相接形成胸骨角。	解剖学_胸部 必背
+xiphoid process	剑突；胸骨最下部。	解剖学_胸部 拓展
+pleural cavity	胸膜腔；壁胸膜与脏胸膜之间的潜在腔隙。	解剖学_胸部 必背
+cervical pleura	胸膜顶；覆盖肺尖，向上伸入颈根。	解剖学_胸部 拓展
+costomediastinal recess	肋纵隔隐窝；肋胸膜与纵隔胸膜交界处的潜在间隙。	解剖学_胸部 拓展
+root of lung	肺根；支气管、肺血管及神经等出入肺门的结构束。	解剖学_胸部 必背
+hilum of lung	肺门；肺纵隔面上肺根结构出入的区域。	解剖学_胸部 必背
+oblique fissure	斜裂；左右肺均有，分隔下叶与上方肺叶。	解剖学_胸部 必背
+horizontal fissure	水平裂；见于右肺，分隔上叶和中叶。	解剖学_胸部 必背
+lingula	肺舌；左肺上叶向前下方伸出的部分。	解剖学_胸部 拓展
+bronchopulmonary segment	支气管肺段；各有段支气管及相应肺动脉分支。	解剖学_胸部 必背
+main bronchus	主支气管；气管分为左右主支气管，右侧通常较短、宽、直。	解剖学_胸部 必背
+carina of trachea	气管隆嵴；由气管分叉内面形成。	解剖学_胸部 拓展
+azygos vein	奇静脉；在右肺根上方形成弓并汇入上腔静脉。	解剖学_胸部 必背
+thoracic duct	胸导管；收集身体大部分区域的淋巴，通常注入左静脉角。	解剖学_胸部 必背
+arch of aorta	主动脉弓；通常依次发出头臂干、左颈总动脉与左锁骨下动脉。	解剖学_胸部 必背
+brachiocephalic trunk	头臂干；分为右颈总动脉及右锁骨下动脉。	解剖学_胸部 拓展
+ligamentum arteriosum	动脉韧带；动脉导管闭锁后的遗迹。	解剖学_胸部 必背
+left recurrent laryngeal nerve	左喉返神经；在主动脉弓下方绕行，邻近动脉韧带。	解剖学_胸部 拓展
+fibrous pericardium	纤维心包；心包外层，下方与膈中心腱相连。	解剖学_胸部 必背
+serous pericardium	浆膜心包；分壁层和脏层，两层之间为心包腔。	解剖学_胸部 必背
+pericardial cavity	心包腔；浆膜心包两层之间的潜在腔隙。	解剖学_胸部 必背
+transverse pericardial sinus	心包横窦；位于升主动脉、肺动脉干后方。	解剖学_胸部 必背
+oblique pericardial sinus	心包斜窦；位于左心房后方的盲端间隙。	解剖学_胸部 拓展
+pulmonary trunk	肺动脉干；起自右心室，分为左右肺动脉。	解剖学_胸部 必背
+aortic valve	主动脉瓣；介于左心室流出道和主动脉之间。	解剖学_胸部 必背
+pulmonary valve	肺动脉瓣；介于右心室流出道和肺动脉干之间。	解剖学_胸部 必背
+interventricular septum	室间隔；分隔左右心室，有肌部和膜部。	解剖学_胸部 必背
+right coronary artery	右冠状动脉；从主动脉右窦起始，行于右侧冠状沟。	解剖学_胸部 必背
+left coronary artery	左冠状动脉；常分为前室间支和旋支。	解剖学_胸部 必背
+anterior interventricular branch	前室间支；沿前室间沟走行，临床也称 LAD。	解剖学_胸部 必背
+posterior interventricular branch	后室间支；沿后室间沟走行，常来自右冠状动脉。	解剖学_胸部 拓展
+circumflex branch of left coronary artery	左冠状动脉旋支；沿左侧冠状沟走行。	解剖学_胸部 拓展
+aortic hiatus	主动脉裂孔；大致平第十二胸椎，让主动脉及胸导管通过。	解剖学_胸部 必背
+esophageal hiatus	食管裂孔；大致平第十胸椎，让食管及迷走神经干通过。	解剖学_胸部 必背
+caval opening	腔静脉孔；位于膈中心腱，大致平第八胸椎。	解剖学_胸部 必背
+central tendon of diaphragm	膈中心腱；膈肌肌束向中央汇聚的腱性部分。	解剖学_胸部 拓展
+peritoneum	腹膜；壁层与脏层	解剖学_腹盆会阴 必背
+mesentery	系膜；连接部分肠管与腹壁	解剖学_腹盆会阴 必背
+greater omentum	大网膜；从胃大弯垂下	解剖学_腹盆会阴 必背
+lesser omentum	小网膜；肝至胃小弯及十二指肠近端	解剖学_腹盆会阴 拓展
+omental bursa	网膜囊；lesser sac；位于胃后方	解剖学_腹盆会阴 拓展
+epiploic foramen	网膜孔；沟通大、小腹膜囊	解剖学_腹盆会阴 拓展
+duodenum	十二指肠；小肠第一段	解剖学_腹盆会阴 必背
+jejunum	空肠；小肠中段	解剖学_腹盆会阴 必背
+ileum	回肠；区别 ilium 髂骨	解剖学_腹盆会阴 必背
+cecum	盲肠；大肠起始部	解剖学_腹盆会阴 必背
+vermiform appendix	阑尾；vermiform 蠕虫状	解剖学_腹盆会阴 必背
+hepatic portal vein	肝门静脉；将胃肠道等静脉血送至肝	解剖学_腹盆会阴 必背
+celiac trunk	腹腔干；主要供应前肠衍生器官	解剖学_腹盆会阴 必背
+superior mesenteric artery	肠系膜上动脉；主要供应中肠衍生器官	解剖学_腹盆会阴 必背
+inferior mesenteric artery	肠系膜下动脉；主要供应后肠衍生器官	解剖学_腹盆会阴 拓展
+renal artery	肾动脉；腹主动脉分支	解剖学_腹盆会阴 必背
+renal vein	肾静脉；双侧均汇入下腔静脉	解剖学_腹盆会阴 必背
+renal pelvis	肾盂；汇集肾大盏尿液	解剖学_腹盆会阴 拓展
+ureter	输尿管；肾盂至膀胱；区别 urethra	解剖学_腹盆会阴 必背
+urethra	尿道；膀胱至体外	解剖学_腹盆会阴 必背
+urinary bladder	膀胱；储尿	解剖学_腹盆会阴 必背
+trigone of bladder	膀胱三角；两输尿管口和尿道内口之间	解剖学_腹盆会阴 必背
+internal iliac artery	髂内动脉；主要供应盆壁、盆腔脏器等	解剖学_腹盆会阴 必背
+external iliac artery	髂外动脉；腹股沟韧带下续为股动脉	解剖学_腹盆会阴 必背
+internal pudendal artery	阴部内动脉；经梨状肌下孔、坐骨小孔至会阴	解剖学_腹盆会阴 拓展
+pudendal nerve	阴部神经；S2–S4；会阴主要神经	解剖学_腹盆会阴 必背
+piriformis	梨状肌；分隔坐骨大孔为上、下孔	解剖学_腹盆会阴 拓展
+greater sciatic foramen	坐骨大孔；由梨状肌分隔	解剖学_腹盆会阴 必背
+lesser sciatic foramen	坐骨小孔；阴部神经血管等经过	解剖学_腹盆会阴 拓展
+pelvic diaphragm	盆膈；肛提肌、尾骨肌及相关筋膜	解剖学_腹盆会阴 必背
+levator ani	肛提肌；盆底主要肌肉	解剖学_腹盆会阴 必背
+perineum	会阴；盆膈下方区域	解剖学_腹盆会阴 必背
+uterine artery	子宫动脉；近宫颈处跨过输尿管	解剖学_腹盆会阴 拓展
+rectouterine pouch	直肠子宫陷凹；Douglas pouch	解剖学_腹盆会阴 拓展
+pectinate line	齿状线；肛管重要分界；dentate line	解剖学_腹盆会阴 必背
+inguinal canal	腹股沟管；复习两环、四壁和穿行物。	解剖学_腹盆会阴 必背
+deep inguinal ring	腹股沟深环；腹横筋膜的开口，位于腹壁下血管外侧。	解剖学_腹盆会阴 必背
+superficial inguinal ring	腹股沟浅环；腹外斜肌腱膜上的开口。	解剖学_腹盆会阴 必背
+inguinal triangle	腹股沟三角；又称 Hesselbach triangle，直接腹股沟疝相关。	解剖学_腹盆会阴 拓展
+inguinal ligament	腹股沟韧带；由腹外斜肌腱膜下缘增厚形成。	解剖学_腹盆会阴 必背
+inferior epigastric artery	腹壁下动脉；区分腹股沟直疝和斜疝的标志。	解剖学_腹盆会阴 必背
+external oblique muscle	腹外斜肌；其腱膜形成腹股沟管前壁的主要部分。	解剖学_腹盆会阴 必背
+internal oblique muscle	腹内斜肌；参与构成腹股沟管上壁。	解剖学_腹盆会阴 必背
+transversus abdominis	腹横肌；肌束大致横向走行。	解剖学_腹盆会阴 必背
+rectus abdominis	腹直肌；位于腹直肌鞘内。	解剖学_腹盆会阴 必背
+rectus sheath	腹直肌鞘；由腹前外侧壁三层扁肌腱膜构成。	解剖学_腹盆会阴 必背
+linea alba	腹白线；左右腹壁腱膜在前正中线交织形成。	解剖学_腹盆会阴 拓展
+transversalis fascia	腹横筋膜；腹股沟深环由该筋膜形成。	解剖学_腹盆会阴 必背
+ilioinguinal nerve	髂腹股沟神经；经腹股沟管部分行程，从浅环穿出。	解剖学_腹盆会阴 拓展
+spermatic cord	精索；经腹股沟管，其中包括输精管及其伴行血管。	解剖学_腹盆会阴 必背
+round ligament of uterus	子宫圆韧带；经腹股沟管走向大阴唇。	解剖学_腹盆会阴 拓展
+parietal peritoneum	壁腹膜；衬于腹盆腔壁的腹膜。	解剖学_腹盆会阴 必背
+visceral peritoneum	脏腹膜；覆盖脏器表面的腹膜。	解剖学_腹盆会阴 必背
+mesocolon	结肠系膜；将相应结肠连至腹后壁的腹膜结构。	解剖学_腹盆会阴 拓展
+cardia	贲门；胃与食管相接的部位。	解剖学_腹盆会阴 必背
+fundus of stomach	胃底；胃位于贲门平面以上的膨隆部。	解剖学_腹盆会阴 必背
+body of stomach	胃体；位于胃底与幽门部之间。	解剖学_腹盆会阴 必背
+pylorus	幽门；胃通向十二指肠的出口部。	解剖学_腹盆会阴 必背
+lesser curvature of stomach	胃小弯；胃的短而凹的边缘。	解剖学_腹盆会阴 必背
+greater curvature of stomach	胃大弯；胃的长而凸的边缘。	解剖学_腹盆会阴 必背
+duodenojejunal flexure	十二指肠空肠曲；十二指肠向空肠移行处。	解剖学_腹盆会阴 拓展
+taenia coli	结肠带；结肠纵行肌增厚带，在阑尾根部汇聚。	解剖学_腹盆会阴 拓展
+haustra of colon	结肠袋；结肠壁呈节段性膨隆。	解剖学_腹盆会阴 拓展
+sigmoid colon	乙状结肠；下降结肠与直肠之间的结肠段。	解剖学_腹盆会阴 必背
+hepatoduodenal ligament	肝十二指肠韧带；小网膜游离右缘，内含胆总管、肝固有动脉和肝门静脉。	解剖学_腹盆会阴 必背
+porta hepatis	肝门；肝脏脏面主要管道出入处。	解剖学_腹盆会阴 必背
+proper hepatic artery	肝固有动脉；沿肝十二指肠韧带走向肝门。	解剖学_腹盆会阴 拓展
+common hepatic duct	肝总管；由左右肝管汇合形成，与胆囊管汇成胆总管。	解剖学_腹盆会阴 必背
+cystic duct	胆囊管；连接胆囊与肝外胆道。	解剖学_腹盆会阴 拓展
+common bile duct	胆总管；常与胰管相汇，经十二指肠大乳头开口。	解剖学_腹盆会阴 必背
+hepatocystic triangle	肝胆囊三角；边界为胆囊管、肝总管及肝下缘，常可见胆囊动脉。	解剖学_腹盆会阴 拓展
+pancreatic duct	胰管；输送胰液，常与胆总管汇合。	解剖学_腹盆会阴 必背
+splenic artery	脾动脉；起于腹腔干，沿胰上缘走向脾门。	解剖学_腹盆会阴 必背
+splenic vein	脾静脉；沿胰后方走行，常与肠系膜上静脉汇成肝门静脉。	解剖学_腹盆会阴 必背
+superior mesenteric vein	肠系膜上静脉；引流中肠供血区域的大部分静脉血。	解剖学_腹盆会阴 拓展
+ileocolic artery	回结肠动脉；肠系膜上动脉分支，供回盲区等。	解剖学_腹盆会阴 拓展
+renal hilum	肾门；肾血管、肾盂等结构出入区。	解剖学_腹盆会阴 必背
+renal sinus	肾窦；肾门向肾内延续的间隙。	解剖学_腹盆会阴 必背
+minor renal calyx	肾小盏；包围肾乳头，收集从乳头排出的尿液。	解剖学_腹盆会阴 必背
+major renal calyx	肾大盏；接受肾小盏并通向肾盂。	解剖学_腹盆会阴 拓展
+renal papilla	肾乳头；肾锥体尖端突入肾小盏。	解剖学_腹盆会阴 拓展
+prostatic urethra	前列腺部尿道；男性尿道穿过前列腺的一段。	解剖学_腹盆会阴 必背
+perineal body	会阴体；会阴中线处多块肌及筋膜的附着点。	解剖学_腹盆会阴 必背
+pudendal canal	阴部管；位于坐骨肛门窝外侧壁，内行阴部神经与阴部内血管。	解剖学_腹盆会阴 拓展
+ischioanal fossa	坐骨肛门窝；肛管两侧的脂肪间隙。	解剖学_腹盆会阴 拓展
+perineal membrane	会阴膜；位于尿生殖三角的纤维性膜结构。	解剖学_腹盆会阴 拓展
+rectovesical pouch	直肠膀胱陷凹；男性直肠与膀胱之间的腹膜陷凹。	解剖学_腹盆会阴 拓展
+vesicouterine pouch	膀胱子宫陷凹；女性膀胱和子宫之间的腹膜陷凹。	解剖学_腹盆会阴 拓展
+superior rectal artery	直肠上动脉；肠系膜下动脉向下延续形成。	解剖学_腹盆会阴 拓展
+anal canal	肛管；复习齿状线上下血供、神经与淋巴引流差异。	解剖学_腹盆会阴 必背
+epithelium	上皮；epi- 表面；复数 epithelia	组织学_上皮与结缔组织 必背
+simple squamous epithelium	单层扁平上皮；薄，利于扩散；如肺泡	组织学_上皮与结缔组织 必背
+simple cuboidal epithelium	单层立方上皮；如部分肾小管	组织学_上皮与结缔组织 必背
+simple columnar epithelium	单层柱状上皮；如小肠	组织学_上皮与结缔组织 必背
+pseudostratified ciliated columnar epithelium	假复层纤毛柱状上皮；pseudo- 假；气管典型	组织学_上皮与结缔组织 拓展
+stratified squamous epithelium	复层扁平上皮；stratified 分层；看表层形态	组织学_上皮与结缔组织 必背
+keratinized stratified squamous epithelium	角化复层扁平上皮；皮肤表皮	组织学_上皮与结缔组织 必背
+nonkeratinized stratified squamous epithelium	未角化复层扁平上皮；食管典型	组织学_上皮与结缔组织 必背
+transitional epithelium	变移上皮；又称 urothelium；输尿管、膀胱	组织学_上皮与结缔组织 必背
+endothelium	内皮；endo- 内；血管及淋巴管内衬	组织学_上皮与结缔组织 必背
+mesothelium	间皮；meso- 中；浆膜表面	组织学_上皮与结缔组织 拓展
+basement membrane	基膜；上皮与结缔组织间	组织学_上皮与结缔组织 必背
+cilia	纤毛；运动型纤毛可推动表面物质	组织学_上皮与结缔组织 必背
+microvilli	微绒毛；micro- 微小；增大吸收面积	组织学_上皮与结缔组织 必背
+brush border	刷状缘；密集微绒毛；近曲小管明显	组织学_上皮与结缔组织 必背
+goblet cell	杯状细胞；分泌黏液	组织学_上皮与结缔组织 必背
+tight junction	紧密连接；限制细胞旁通透	组织学_上皮与结缔组织 必背
+desmosome	桥粒；机械连接	组织学_上皮与结缔组织 必背
+gap junction	缝隙连接；细胞间通讯	组织学_上皮与结缔组织 拓展
+loose connective tissue	疏松结缔组织；细胞相对多，纤维疏松	组织学_上皮与结缔组织 必背
+dense regular connective tissue	规则致密结缔组织；胶原纤维平行排列；肌腱	组织学_上皮与结缔组织 必背
+fibroblast	成纤维细胞；fibro- 纤维；合成细胞外基质	组织学_上皮与结缔组织 必背
+macrophage	巨噬细胞；macro- 大；phag- 吞噬	组织学_上皮与结缔组织 必背
+mast cell	肥大细胞；含组胺等颗粒	组织学_上皮与结缔组织 必背
+plasma cell	浆细胞；偏位核，车轮状染色质	组织学_上皮与结缔组织 拓展
+adipocyte	脂肪细胞；adipo- 脂肪；-cyte 细胞	组织学_上皮与结缔组织 必背
+collagen fiber	胶原纤维；抗拉伸	组织学_上皮与结缔组织 必背
+elastic fiber	弹性纤维；可伸缩回弹	组织学_上皮与结缔组织 必背
+reticular fiber	网状纤维；主要为III型胶原	组织学_上皮与结缔组织 拓展
+apical surface	顶端面；上皮细胞朝向腔隙或外界的表面。	组织学_上皮与结缔组织 必背
+hemidesmosome	半桥粒；把上皮细胞固定在基底膜上。	组织学_上皮与结缔组织 拓展
+stereocilia	静纤毛；与肌动蛋白有关的长微绒毛，可见于附睾。	组织学_上皮与结缔组织 拓展
+basal lamina	基板；基底膜中紧贴上皮细胞的一层结构。	组织学_上皮与结缔组织 必背
+stratum basale	基底层；表皮最深层，可见增殖活跃的角质形成细胞。	组织学_上皮与结缔组织 必背
+stratum spinosum	棘层；常可见细胞间桥。	组织学_上皮与结缔组织 拓展
+dense irregular connective tissue	致密不规则结缔组织；粗胶原纤维多方向排列，见于真皮网织层。	组织学_上皮与结缔组织 必背
+reticular connective tissue	网状结缔组织；网状纤维和网状细胞形成支持性框架。	组织学_上皮与结缔组织 拓展
+brown adipose tissue	棕色脂肪组织；脂肪细胞常有多个脂滴，参与产热。	组织学_上皮与结缔组织 拓展
+hyaline cartilage	透明软骨；如气管软骨	组织学_软骨骨与肌 必背
+chondrocyte	软骨细胞；chondr- 软骨；-cyte 细胞	组织学_软骨骨与肌 必背
+lacuna	陷窝；复数 lacunae；软骨或骨细胞所在小腔	组织学_软骨骨与肌 必背
+osteoblast	成骨细胞；osteo- 骨；形成骨基质	组织学_软骨骨与肌 必背
+osteocyte	骨细胞；位于骨陷窝	组织学_软骨骨与肌 必背
+osteoclast	破骨细胞；clast- 破坏；多核，吸收骨	组织学_软骨骨与肌 必背
+osteon	骨单位；同心骨板围绕中央管	组织学_软骨骨与肌 必背
+periosteum	骨膜；peri- 周围；覆盖骨外面（关节面等除外）	组织学_软骨骨与肌 拓展
+endochondral ossification	软骨内成骨；endo- 内；以软骨模型为基础	组织学_软骨骨与肌 必背
+skeletal muscle	骨骼肌；横纹，多核，核多位于周边	组织学_软骨骨与肌 必背
+cardiac muscle	心肌；分支，中央核，闰盘	组织学_软骨骨与肌 必背
+smooth muscle	平滑肌；梭形，中央核，无横纹	组织学_软骨骨与肌 必背
+intercalated disc	闰盘；心肌细胞连接处	组织学_软骨骨与肌 必背
+sarcomere	肌节；两条Z线之间；sarco- 肌肉	组织学_软骨骨与肌 拓展
+myofibril	肌原纤维；myo- 肌；由肌丝组成	组织学_软骨骨与肌 必背
+myofilament	肌丝；粗肌丝与细肌丝	组织学_软骨骨与肌 拓展
+epimysium	肌外膜；epi- 外；包整块肌	组织学_软骨骨与肌 拓展
+perimysium	肌束膜；peri- 周围；包肌束	组织学_软骨骨与肌 拓展
+endomysium	肌内膜；endo- 内；包单根肌纤维	组织学_软骨骨与肌 拓展
+elastic cartilage	弹性软骨；含较多弹性纤维，常见于耳郭和会厌。	组织学_软骨骨与肌 必背
+fibrocartilage	纤维软骨；胶原纤维束粗大，软骨细胞常成行。	组织学_软骨骨与肌 必背
+perichondrium	软骨膜；包绕多数软骨，关节软骨通常缺少软骨膜。	组织学_软骨骨与肌 拓展
+intramembranous ossification	膜内成骨；骨组织直接在间充质中形成。	组织学_软骨骨与肌 必背
+central canal of osteon	骨单位中央管；位于骨单位中央，内有血管和神经。	组织学_软骨骨与肌 拓展
+trabecula of bone	骨小梁；松质骨的板状或杆状结构。	组织学_软骨骨与肌 必背
+neuron	神经元；接受、整合和传递信息	组织学_神经组织 必背
+axon	轴突；通常将信号传出胞体	组织学_神经组织 必背
+dendrite	树突；dendr- 树；通常接受信号	组织学_神经组织 必背
+Nissl body	尼氏体；粗面内质网与游离核糖体	组织学_神经组织 必背
+myelin sheath	髓鞘；包绕部分轴突	组织学_神经组织 必背
+Schwann cell	施万细胞；PNS 形成髓鞘	组织学_神经组织 必背
+oligodendrocyte	少突胶质细胞；oligo- 少；CNS 形成髓鞘	组织学_神经组织 拓展
+astrocyte	星形胶质细胞；astro- 星；支持神经元及血脑屏障	组织学_神经组织 必背
+microglia	小胶质细胞；CNS 常驻免疫细胞	组织学_神经组织 拓展
+satellite cell	卫星细胞；在神经节包围神经元胞体；肌肉另有同名细胞	组织学_神经组织 拓展
+dorsal root ganglion	脊神经节；假单极神经元；胞体周围卫星细胞	组织学_神经组织 必背
+pseudounipolar neuron	假单极神经元；pseudo- 假；uni- 单	组织学_神经组织 拓展
+epineurium	神经外膜；包整条外周神经	组织学_神经组织 拓展
+perineurium	神经束膜；包神经束	组织学_神经组织 拓展
+endoneurium	神经内膜；围绕单根神经纤维	组织学_神经组织 拓展
+neuromuscular junction	神经肌接头；运动神经末梢与骨骼肌纤维的连接。	组织学_神经组织 必背
+node of Ranvier	郎飞结；相邻髓鞘节段之间的间断处。	组织学_神经组织 必背
+tunica intima	内膜；血管壁最内层	组织学_循环与免疫 必背
+tunica media	中膜；主要含平滑肌和弹性成分	组织学_循环与免疫 必背
+tunica adventitia	外膜；血管壁最外层	组织学_循环与免疫 必背
+continuous capillary	连续毛细血管；内皮连续，无窗孔	组织学_循环与免疫 必背
+fenestrated capillary	有孔毛细血管；fenestra 窗；如内分泌腺	组织学_循环与免疫 拓展
+sinusoid	血窦；如肝、脾；管腔较大且不规则	组织学_循环与免疫 必背
+lymph node	淋巴结；皮质与髓质	组织学_循环与免疫 必背
+lymphoid nodule	淋巴小结；以B细胞为主	组织学_循环与免疫 必背
+germinal center	生发中心；次级淋巴小结内活化B细胞增殖分化	组织学_循环与免疫 必背
+thymus	胸腺；T细胞发育成熟	组织学_循环与免疫 必背
+Hassall corpuscle	胸腺小体；胸腺髓质典型结构	组织学_循环与免疫 必背
+spleen	脾；白髓与红髓	组织学_循环与免疫 必背
+white pulp	白髓；脾内淋巴组织	组织学_循环与免疫 必背
+red pulp	红髓；脾索和脾血窦	组织学_循环与免疫 必背
+elastic artery	弹性动脉；中膜含多层弹性膜，主动脉是典型例子。	组织学_循环与免疫 必背
+muscular artery	肌性动脉；中膜以平滑肌层为主。	组织学_循环与免疫 必背
+internal elastic lamina	内弹性膜；位于动脉内膜与中膜交界，肌性动脉常明显。	组织学_循环与免疫 必背
+arteriole	微动脉；管壁常只有少数层平滑肌细胞。	组织学_循环与免疫 必背
+high endothelial venule	高内皮微静脉；淋巴结副皮质区常见，内皮较高。	组织学_循环与免疫 必背
+subcapsular sinus	被膜下窦；位于淋巴结被膜下，接受输入淋巴管来的淋巴。	组织学_循环与免疫 拓展
+medullary cord	髓索；淋巴结髓质中较深染的细胞索。	组织学_循环与免疫 必背
+medullary sinus	髓窦；淋巴结髓索之间的淋巴窦。	组织学_循环与免疫 拓展
+thymic cortex	胸腺皮质；胸腺小叶外周，淋巴细胞密集，染色较深。	组织学_循环与免疫 必背
+thymic medulla	胸腺髓质；位于胸腺小叶较浅染的中央区，可见胸腺小体。	组织学_循环与免疫 必背
+periarteriolar lymphoid sheath	动脉周围淋巴鞘；脾白髓内绕中央动脉的 T 细胞区。	组织学_循环与免疫 拓展
+splenic cord	脾索；脾红髓中位于脾血窦之间的细胞索。	组织学_循环与免疫 拓展
+mucosa	黏膜；消化管一般含上皮、固有层、黏膜肌层	组织学_消化系统 必背
+lamina propria	固有层；黏膜内结缔组织层	组织学_消化系统 必背
+muscularis mucosae	黏膜肌层；薄层平滑肌	组织学_消化系统 必背
+submucosa	黏膜下层；sub- 下；结缔组织	组织学_消化系统 必背
+muscularis externa	肌层；消化管一般内环外纵	组织学_消化系统 必背
+serosa	浆膜；间皮和薄层结缔组织	组织学_消化系统 必背
+adventitia	外膜；无间皮覆盖的结缔组织外层	组织学_消化系统 拓展
+gastric pit	胃小凹；胃表面上皮向下凹陷	组织学_消化系统 必背
+parietal cell	壁细胞；嗜酸性；分泌盐酸和内因子	组织学_消化系统 必背
+chief cell	主细胞；嗜碱性基部；分泌胃蛋白酶原	组织学_消化系统 必背
+intestinal villus	小肠绒毛；复数 villi；增大吸收面积	组织学_消化系统 必背
+intestinal crypt	肠腺；又称 crypt of Lieberkühn	组织学_消化系统 必背
+Paneth cell	潘氏细胞；肠腺底部，嗜酸性颗粒	组织学_消化系统 拓展
+Brunner gland	十二指肠腺；黏膜下层；识别十二指肠	组织学_消化系统 必背
+Peyer patch	集合淋巴小结；回肠典型	组织学_消化系统 拓展
+acinus	腺泡；复数 acini；腺体分泌部	组织学_消化系统 必背
+serous acinus	浆液性腺泡；较深染，分泌蛋白质	组织学_消化系统 必背
+mucous acinus	黏液性腺泡；较淡染，核常扁平偏基底	组织学_消化系统 必背
+intercalated duct	闰管；紧接腺泡的小导管	组织学_消化系统 拓展
+striated duct	纹状管；基底纵纹；唾液腺典型	组织学_消化系统 必背
+centroacinar cell	泡心细胞；centro- 中央；胰腺外分泌部标志	组织学_消化系统 拓展
+pancreatic islet	胰岛；胰腺内分泌部；较淡染	组织学_消化系统 必背
+hepatic lobule	肝小叶；经典肝小叶中央有中央静脉	组织学_消化系统 必背
+hepatocyte	肝细胞；hepato- 肝；-cyte 细胞	组织学_消化系统 必背
+portal triad	门管区三联结构；门静脉、肝动脉及小叶间胆管分支	组织学_消化系统 必背
+bile canaliculus	胆小管；相邻肝细胞膜形成	组织学_消化系统 必背
+Kupffer cell	库普弗细胞；肝窦内巨噬细胞	组织学_消化系统 必背
+space of Disse	窦周隙；肝血窦内皮与肝细胞之间	组织学_消化系统 拓展
+hepatic stellate cell	肝星状细胞；窦周隙内；储存维生素A	组织学_消化系统 拓展
+fundic gland	胃底腺；胃底和胃体黏膜内，含壁细胞及主细胞。	组织学_消化系统 必背
+pyloric gland	幽门腺；位于幽门黏膜，多为分支的黏液性腺体。	组织学_消化系统 拓展
+enteroendocrine cell	肠内分泌细胞；散在于消化管上皮，可分泌多种调节性物质。	组织学_消化系统 拓展
+lacteal	中央乳糜管；小肠绒毛内的盲端毛细淋巴管。	组织学_消化系统 拓展
+myenteric plexus	肌间神经丛；多位于消化管外肌层的两层平滑肌之间。	组织学_消化系统 拓展
+submucosal plexus	黏膜下神经丛；位于消化管黏膜下层。	组织学_消化系统 拓展
+excretory duct	排泄管；外分泌腺中将分泌物排出的较大导管。	组织学_消化系统 必背
+serous demilune	浆液性半月；常规制片中混合腺泡边缘的半月状浆液性细胞群。	组织学_消化系统 拓展
+central vein of hepatic lobule	肝小叶中央静脉；肝小叶中央，引流肝血窦。	组织学_消化系统 必背
+interlobular bile duct	小叶间胆管；门管区中的胆管，常见立方上皮衬里。	组织学_消化系统 必背
+hepatic plate	肝板；肝细胞排列形成的板状结构，板间为肝血窦。	组织学_消化系统 必背
+islet beta cell	胰岛 β 细胞；分泌胰岛素，常规 HE 对其辨别有限。	组织学_消化系统 必背
+islet alpha cell	胰岛 α 细胞；分泌胰高血糖素。	组织学_消化系统 拓展
+bronchiole	细支气管；无软骨和黏膜下腺	组织学_呼吸系统 必背
+terminal bronchiole	终末细支气管；最后一级纯导气部	组织学_呼吸系统 必背
+respiratory bronchiole	呼吸性细支气管；管壁出现肺泡	组织学_呼吸系统 必背
+alveolar duct	肺泡管；壁上主要为肺泡开口	组织学_呼吸系统 拓展
+alveolus	肺泡；复数 alveoli；气体交换	组织学_呼吸系统 必背
+type I pneumocyte	I型肺泡细胞；扁平；气体交换	组织学_呼吸系统 必背
+type II pneumocyte	II型肺泡细胞；分泌肺表面活性物质	组织学_呼吸系统 必背
+blood-air barrier	气血屏障；肺泡上皮、基膜及毛细血管内皮等	组织学_呼吸系统 必背
+club cell	棒状细胞；细支气管内的非纤毛分泌细胞，亦称 Clara 细胞。	组织学_呼吸系统 拓展
+alveolar sac	肺泡囊；多个肺泡共同开口的末端气腔。	组织学_呼吸系统 拓展
+alveolar macrophage	肺泡巨噬细胞；可见于肺泡腔及肺泡隔，吞噬吸入颗粒等。	组织学_呼吸系统 必背
+interalveolar septum	肺泡隔；相邻肺泡之间的薄隔，含丰富毛细血管。	组织学_呼吸系统 必背
+thyroid follicle	甲状腺滤泡；腔内胶质	组织学_内分泌系统 必背
+parafollicular cell	滤泡旁细胞；para- 旁；分泌降钙素	组织学_内分泌系统 拓展
+adrenal cortex	肾上腺皮质；由外向内球状、束状、网状带	组织学_内分泌系统 必背
+zona glomerulosa	球状带；最外层；主要分泌醛固酮	组织学_内分泌系统 必背
+zona fasciculata	束状带；中层；主要分泌糖皮质激素	组织学_内分泌系统 必背
+zona reticularis	网状带；最内层；主要分泌肾上腺雄激素	组织学_内分泌系统 拓展
+adrenal medulla	肾上腺髓质；嗜铬细胞分泌儿茶酚胺	组织学_内分泌系统 必背
+adenohypophysis	腺垂体；adeno- 腺；前部为主	组织学_内分泌系统 必背
+neurohypophysis	神经垂体；neuro- 神经；储存释放ADH与催产素	组织学_内分泌系统 拓展
+thyroid colloid	甲状腺胶质；位于甲状腺滤泡腔内，主要含甲状腺球蛋白。	组织学_内分泌系统 必背
+chief cell of parathyroid	甲状旁腺主细胞；可分泌甲状旁腺激素，与胃主细胞分开记忆。	组织学_内分泌系统 拓展
+chromaffin cell	嗜铬细胞；肾上腺髓质主要分泌细胞。	组织学_内分泌系统 必背
+pars distalis	远侧部；腺垂体的主要组成部分。	组织学_内分泌系统 拓展
+Herring body	赫令体；神经垂体内神经分泌物积聚形成的结构。	组织学_内分泌系统 拓展
+nephron	肾单位；nephr- 肾；肾小体和肾小管	组织学_泌尿系统 必背
+renal corpuscle	肾小体；肾小球和肾小囊	组织学_泌尿系统 必背
+glomerulus	肾小球；毛细血管袢构成	组织学_泌尿系统 必背
+Bowman capsule	肾小囊；壁层和脏层；Bowman's capsule 同义	组织学_泌尿系统 必背
+podocyte	足细胞；podo- 足；肾小囊脏层	组织学_泌尿系统 必背
+filtration barrier	滤过屏障；有孔内皮、基膜、足细胞裂孔膜	组织学_泌尿系统 拓展
+proximal convoluted tubule	近曲小管；PCT；刷状缘明显，胞质嗜酸	组织学_泌尿系统 必背
+distal convoluted tubule	远曲小管；DCT；无明显刷状缘，腔较清楚	组织学_泌尿系统 必背
+loop of Henle	髓袢；肾小管U形段	组织学_泌尿系统 必背
+collecting duct	集合管；细胞界限较清楚	组织学_泌尿系统 必背
+macula densa	致密斑；远端小管近血管极的特化细胞	组织学_泌尿系统 拓展
+juxtaglomerular apparatus	球旁器；juxta- 邻近；调节肾素释放等	组织学_泌尿系统 拓展
+parietal layer of Bowman capsule	肾小囊壁层；为单层扁平上皮，与由足细胞形成的脏层区分。	组织学_泌尿系统 必背
+renal medullary ray	髓放线；肾皮质中由直小管和集合管等形成的放射样束。	组织学_泌尿系统 必背
+thin limb of loop of Henle	髓袢细段；上皮薄而扁平，切片中要与毛细血管区分。	组织学_泌尿系统 拓展
+principal cell	主细胞（集合管）；集合管常见细胞类型，胞质通常较浅染。	组织学_泌尿系统 拓展
+intercalated cell	闰细胞；见于集合系统，参与酸碱调节。	组织学_泌尿系统 拓展
+umbrella cell	伞细胞；尿路上皮表层的大细胞，形状随管腔扩张而变。	组织学_泌尿系统 必背
+seminiferous tubule	生精小管；semin- 种子；精子发生场所	组织学_生殖系统 必背
+spermatogonium	精原细胞；靠近基膜	组织学_生殖系统 必背
+spermatocyte	精母细胞；进行减数分裂的生殖细胞	组织学_生殖系统 拓展
+spermatid	精子细胞；减数分裂后的单倍体细胞	组织学_生殖系统 拓展
+Sertoli cell	支持细胞；形成血睾屏障；支持生精	组织学_生殖系统 必背
+Leydig cell	睾丸间质细胞；生精小管间；分泌睾酮	组织学_生殖系统 拓展
+epididymis	附睾；精子成熟、储存；假复层柱状上皮带静纤毛	组织学_生殖系统 必背
+ductus deferens	输精管；管壁肌层厚；vas deferens 同义	组织学_生殖系统 必背
+prostate	前列腺；可见前列腺凝固体	组织学_生殖系统 必背
+corpora amylacea	前列腺凝固体；prostatic concretions；腺腔内可见	组织学_生殖系统 拓展
+ovarian follicle	卵泡；卵母细胞和周围细胞	组织学_生殖系统 必背
+oocyte	卵母细胞；oo- 卵；-cyte 细胞	组织学_生殖系统 必背
+granulosa cell	颗粒细胞；围绕卵母细胞；参与激素合成	组织学_生殖系统 必背
+zona pellucida	透明带；卵母细胞周围糖蛋白层	组织学_生殖系统 必背
+corona radiata	放射冠；紧邻透明带的颗粒细胞	组织学_生殖系统 必背
+cumulus oophorus	卵丘；将卵母细胞与卵泡壁相连的颗粒细胞群	组织学_生殖系统 拓展
+theca interna	卵泡膜内层；血管丰富，合成雄激素前体	组织学_生殖系统 拓展
+atretic follicle	闭锁卵泡；退化的卵泡	组织学_生殖系统 拓展
+corpus luteum	黄体；排卵后形成；分泌孕激素等	组织学_生殖系统 必背
+endometrium	子宫内膜；endo- 内；metr- 子宫	组织学_生殖系统 必背
+myometrium	子宫肌层；myo- 肌；metr- 子宫	组织学_生殖系统 必背
+perimetrium	子宫外膜；peri- 周围；浆膜覆盖处	组织学_生殖系统 拓展
+primordial follicle	原始卵泡；初级卵母细胞外有一层扁平卵泡细胞。	组织学_生殖系统 必背
+antral follicle	窦卵泡；已形成可辨认的卵泡腔。	组织学_生殖系统 必背
+corpus albicans	白体；黄体退化后形成的纤维性瘢痕。	组织学_生殖系统 拓展
+functional layer of endometrium	子宫内膜功能层；随月经周期变化，月经期大部脱落。	组织学_生殖系统 必背
+basal layer of endometrium	子宫内膜基底层；月经期保留，可参与再生功能层。	组织学_生殖系统 拓展
+uterine gland	子宫腺；子宫内膜中的单管状腺，形态随周期改变。	组织学_生殖系统 必背
+fertilization	受精；通常发生于输卵管壶腹部	胚胎学_早期发育 必背
+zygote	合子；受精形成的单细胞	胚胎学_早期发育 必背
+cleavage	卵裂；细胞数增加，整体体积变化不大	胚胎学_早期发育 必背
+blastomere	卵裂球；blast- 胚；卵裂产生的细胞	胚胎学_早期发育 必背
+morula	桑葚胚；实心细胞团	胚胎学_早期发育 必背
+blastocyst	囊胚；具有胚泡腔、内细胞团及滋养层	胚胎学_早期发育 必背
+inner cell mass	内细胞团；形成胚体等；embryoblast	胚胎学_早期发育 必背
+trophoblast	滋养层；参与形成胎盘胎儿部分	胚胎学_早期发育 必背
+cytotrophoblast	细胞滋养层；cyto- 细胞；单核细胞层	胚胎学_早期发育 必背
+syncytiotrophoblast	合体滋养层；多核合体；侵入子宫内膜	胚胎学_早期发育 必背
+implantation	着床；囊胚植入子宫内膜	胚胎学_早期发育 必背
+decidua	蜕膜；妊娠期变化的子宫内膜	胚胎学_早期发育 必背
+epiblast	上胚层；二胚层胚盘上层；产生三胚层	胚胎学_早期发育 必背
+hypoblast	下胚层；二胚层胚盘下层；参与卵黄囊内衬	胚胎学_早期发育 必背
+bilaminar embryonic disc	二胚层胚盘；上胚层和下胚层	胚胎学_早期发育 必背
+gastrulation	原肠胚形成；形成三胚层	胚胎学_早期发育 必背
+primitive streak	原条；上胚层细胞迁入的重要结构	胚胎学_早期发育 必背
+ectoderm	外胚层；ecto- 外；表皮、神经系统等	胚胎学_早期发育 必背
+mesoderm	中胚层；meso- 中；肌骨、循环系统等	胚胎学_早期发育 必背
+endoderm	内胚层；endo- 内；消化呼吸道多数上皮等	胚胎学_早期发育 必背
+notochord	脊索；诱导神经板；参与髓核形成	胚胎学_早期发育 必背
+neural tube	神经管；形成中枢神经系统	胚胎学_早期发育 必背
+neural crest	神经嵴；形成多种细胞，包括外周神经节细胞	胚胎学_早期发育 必背
+somite	体节；来自轴旁中胚层	胚胎学_早期发育 必背
+embryonic folding	胚体卷折；形成圆柱状胚体，部分卵黄囊纳入原始肠	胚胎学_早期发育 必背
+capacitation	获能；精子在生殖道等适宜环境中获得完成受精的能力。	胚胎学_早期发育 必背
+acrosome reaction	顶体反应；顶体释放内容物并发生膜变化，参与精卵相互作用。	胚胎学_早期发育 必背
+cortical reaction	皮质反应；卵子皮质颗粒释放，参与阻止多精入卵。	胚胎学_早期发育 拓展
+polar body	极体；卵母细胞减数分裂产生的小细胞。	胚胎学_早期发育 必背
+pronucleus	原核；受精后雌、雄配子染色质各自形成的核样结构。	胚胎学_早期发育 拓展
+compaction	致密化；早期卵裂球黏附加强，细胞排列变紧密。	胚胎学_早期发育 拓展
+blastocyst cavity	胚泡腔；胚泡内部的液体腔隙。	胚胎学_早期发育 必背
+primitive node	原结；原条头端的结节样区域。	胚胎学_早期发育 必背
+trilaminar embryonic disc	三胚层胚盘；由外、中、内三个胚层组成。	胚胎学_早期发育 必背
+oropharyngeal membrane	口咽膜；位于胚盘头端，由外胚层和内胚层贴合形成。	胚胎学_早期发育 拓展
+cloacal membrane	泄殖腔膜；位于尾端，由外胚层和内胚层贴合形成。	胚胎学_早期发育 必背
+neurulation	神经胚形成；由神经板形成神经管的过程。	胚胎学_早期发育 必背
+neural plate	神经板；背侧外胚层增厚形成的早期神经结构。	胚胎学_早期发育 必背
+neural fold	神经褶；神经板两侧隆起，向背侧正中靠拢。	胚胎学_早期发育 必背
+neural groove	神经沟；位于两侧神经褶之间。	胚胎学_早期发育 必背
+cranial neuropore	头侧神经孔；神经管头端暂时保留的开口。	胚胎学_早期发育 拓展
+caudal neuropore	尾侧神经孔；神经管尾端暂时保留的开口。	胚胎学_早期发育 拓展
+paraxial mesoderm	轴旁中胚层；邻近中轴结构的中胚层，与体节形成有关。	胚胎学_早期发育 必背
+intermediate mesoderm	中间中胚层；位于轴旁与侧板中胚层之间，与泌尿生殖系统发生有关。	胚胎学_早期发育 必背
+lateral plate mesoderm	侧板中胚层；随胚内体腔形成而分为体壁层和脏壁层。	胚胎学_早期发育 必背
+sclerotome	生骨节；体节的腹内侧部分，与椎骨、肋骨形成有关。	胚胎学_早期发育 必背
+myotome	生肌节；体节衍生结构之一，可形成部分骨骼肌。	胚胎学_早期发育 必背
+dermatome of somite	生皮节；体节衍生结构之一，与部分真皮形成有关。	胚胎学_早期发育 拓展
+intraembryonic coelom	胚内体腔；胚内侧板中胚层间形成的腔隙。	胚胎学_早期发育 必背
+extraembryonic mesoderm	胚外中胚层；位于胚体外；参与胎膜形成	胚胎学_胎膜胎盘 必背
+amnion	羊膜；包围羊膜腔	胚胎学_胎膜胎盘 必背
+yolk sac	卵黄囊；早期造血等	胚胎学_胎膜胎盘 必背
+allantois	尿囊；与脐尿管发育相关	胚胎学_胎膜胎盘 拓展
+chorion	绒毛膜；滋养层与胚外体壁中胚层组成	胚胎学_胎膜胎盘 必背
+chorionic villus	绒毛膜绒毛；胎盘胎儿侧交换结构	胚胎学_胎膜胎盘 必背
+chorion frondosum	丛密绒毛膜；与底蜕膜形成胎盘	胚胎学_胎膜胎盘 拓展
+chorion laeve	平滑绒毛膜；绒毛退化的区域	胚胎学_胎膜胎盘 拓展
+intervillous space	绒毛间隙；充满母体血液	胚胎学_胎膜胎盘 拓展
+connecting stalk	体蒂；参与脐带形成	胚胎学_胎膜胎盘 必背
+umbilical cord	脐带；正常两条脐动脉、一条脐静脉	胚胎学_胎膜胎盘 必背
+placenta	胎盘；胎儿与母体之间物质交换	胚胎学_胎膜胎盘 必背
+amniotic cavity	羊膜腔；被羊膜包围的腔隙。	胚胎学_胎膜胎盘 必背
+chorionic cavity	绒毛膜腔；又称胚外体腔，围绕早期羊膜和卵黄囊。	胚胎学_胎膜胎盘 必背
+primary yolk sac	初级卵黄囊；在胚胎早期形成，随后由次级卵黄囊取代。	胚胎学_胎膜胎盘 拓展
+secondary yolk sac	次级卵黄囊；早期胚胎腹侧的胚外结构。	胚胎学_胎膜胎盘 必背
+chorionic plate	绒毛膜板；位于胎盘胎儿侧。	胚胎学_胎膜胎盘 必背
+decidua basalis	底蜕膜；位于着床胚泡深面，参与胎盘母体部分形成。	胚胎学_胎膜胎盘 必背
+decidua capsularis	包蜕膜；覆盖向宫腔突出的孕囊表面。	胚胎学_胎膜胎盘 拓展
+decidua parietalis	壁蜕膜；覆盖子宫内膜其余部分。	胚胎学_胎膜胎盘 拓展
+primary chorionic villus	初级绒毛；有细胞滋养层核心，外覆合体滋养层。	胚胎学_胎膜胎盘 必背
+secondary chorionic villus	次级绒毛；胚外中胚层进入绒毛核心。	胚胎学_胎膜胎盘 必背
+tertiary chorionic villus	三级绒毛；绒毛内出现胎儿血管。	胚胎学_胎膜胎盘 必背
+placental barrier	胎盘屏障；介于母体绒毛间隙血液与绒毛内胎儿血液之间。	胚胎学_胎膜胎盘 必背
+umbilical artery	脐动脉；将血液由胎儿输往胎盘，通常有两条。	胚胎学_胎膜胎盘 必背
+umbilical vein	脐静脉；将胎盘血液输回胎儿，通常有一条。	胚胎学_胎膜胎盘 必背
+Wharton jelly	华通胶；脐带中的黏液性结缔组织。	胚胎学_胎膜胎盘 拓展
+foregut	前肠；原始肠前部	胚胎学_器官发生 必背
+midgut	中肠；原始肠中部	胚胎学_器官发生 必背
+hindgut	后肠；原始肠后部	胚胎学_器官发生 必背
+pharyngeal pouch	咽囊；内胚层向外膨出	胚胎学_器官发生 必背
+cloaca	泄殖腔；由尿直肠隔分隔	胚胎学_器官发生 必背
+urogenital sinus	尿生殖窦；形成膀胱大部及部分尿道等	胚胎学_器官发生 必背
+pronephros	前肾；早期退化的肾结构	胚胎学_器官发生 拓展
+mesonephros	中肾；暂时性肾结构	胚胎学_器官发生 拓展
+metanephros	后肾；形成永久肾	胚胎学_器官发生 必背
+ureteric bud	输尿管芽；形成输尿管及肾集合系统	胚胎学_器官发生 必背
+metanephric mesenchyme	后肾间充质；形成肾单位上皮	胚胎学_器官发生 拓展
+mesonephric duct	中肾管；Wolffian duct；男性生殖管道发育	胚胎学_器官发生 必背
+paramesonephric duct	中肾旁管；Müllerian duct；女性生殖管道发育	胚胎学_器官发生 必背
+endocardial cushion	心内膜垫；参与房室管分隔及瓣膜形成	胚胎学_器官发生 拓展
+septum primum	第一房间隔；与第二房间隔参与卵圆孔结构形成	胚胎学_器官发生 必背
+foramen ovale	卵圆孔；胎儿右房向左房分流	胚胎学_器官发生 必背
+ductus arteriosus	动脉导管；连接肺动脉与主动脉	胚胎学_器官发生 必背
+ductus venosus	静脉导管；使部分脐静脉血绕过肝微循环	胚胎学_器官发生 拓展
+tetralogy of Fallot	法洛四联症；肺动脉流出道狭窄、室缺、主动脉骑跨、右室肥厚	胚胎学_器官发生 拓展
+pharyngeal arch	咽弓；由间充质核心及覆盖或衬里的上皮构成。	胚胎学_器官发生 必背
+pharyngeal cleft	咽沟；咽弓之间体表的外胚层内陷。	胚胎学_器官发生 拓展
+pharyngeal membrane	咽膜；咽沟和咽囊相对应处的薄层结构。	胚胎学_器官发生 拓展
+respiratory diverticulum	呼吸憩室；由前肠腹侧出芽，与下呼吸道上皮发生有关。	胚胎学_器官发生 必背
+tracheoesophageal septum	气管食管隔；发育过程中分隔呼吸管与食管的结构。	胚胎学_器官发生 必背
+hepatic diverticulum	肝憩室；前肠内胚层向腹侧出芽，参与肝胆系统形成。	胚胎学_器官发生 必背
+physiological umbilical herniation	生理性脐疝；发育时期中肠袢暂时进入脐带近端。	胚胎学_器官发生 必背
+vitelline duct	卵黄管；早期连接中肠与卵黄囊，可遗留为梅克尔憩室。	胚胎学_器官发生 拓展
+urorectal septum	尿直肠隔；参与将泄殖腔分为背侧和腹侧两个区域。	胚胎学_器官发生 必背
+septum secundum	第二房间隔；与第一房间隔一起构成胎儿卵圆孔区域。	胚胎学_器官发生 必背
+ostium primum	第一房间孔；第一房间隔下缘暂时保留的开口。	胚胎学_器官发生 拓展
+ostium secundum	第二房间孔；第一房间隔上部形成的另一开口。	胚胎学_器官发生 拓展
+primitive heart tube	原始心管；早期心脏的管状结构，随后发生心袢变化。	胚胎学_器官发生 必背
+cardiac looping	心袢形成；原始心管弯曲并形成心腔相对位置的过程。	胚胎学_器官发生 必背
+limb bud	肢芽；体壁向外突出的早期四肢原基。	胚胎学_器官发生 必背
+identify	识别；指出；Identify the indicated structure. 指出标记结构。	考试英语_问法与描述 必背
+indicated by	由……标示；The cell indicated by the arrow. 箭头指示的细胞。	考试英语_问法与描述 必背
+lined with	内衬……；The trachea is lined with ciliated epithelium.	考试英语_问法与描述 必背
+derived from	来源于……；The neural tube is derived from ectoderm.	考试英语_问法与描述 必背
+supplied by	由……供应；The muscle is supplied by the femoral artery.	考试英语_问法与描述 必背
+innervated by	由……神经支配；The diaphragm is innervated by the phrenic nerve.	考试英语_问法与描述 必背
+drains into	汇入……；The renal vein drains into the inferior vena cava.	考试英语_问法与描述 必背
+passes through	穿过……；The median nerve passes through the carpal tunnel.	考试英语_问法与描述 必背
+branches from	分支自……；The renal artery branches from the abdominal aorta.	考试英语_问法与描述 必背
+consists of	由……组成；The renal corpuscle consists of a glomerulus and a capsule.	考试英语_问法与描述 必背
+characterized by	以……为特征；Cardiac muscle is characterized by intercalated discs.	考试英语_问法与描述 必背
+surrounded by	被……包围；A muscle fascicle is surrounded by perimysium.	考试英语_问法与描述 必背
+adjacent to	邻近……；表示相邻关系	考试英语_问法与描述 必背
+continuous with	与……延续；表示结构相互连续	考试英语_问法与描述 拓展
+responsible for	负责……；Type II pneumocytes are responsible for surfactant production.	考试英语_问法与描述 必背
+except	除……以外；警惕否定型题干	考试英语_问法与描述 必背
+least likely	最不可能；选择可能性最低者	考试英语_问法与描述 拓展
+transverse section	横切面；与 longitudinal section 区别	考试英语_问法与描述 必背
+longitudinal section	纵切面；沿结构长轴切开	考试英语_问法与描述 必背
+basophilic	嗜碱性的；HE染色多蓝紫色；如粗面内质网丰富处	考试英语_问法与描述 必背
+eosinophilic	嗜酸性的；HE染色多粉红色；如肌细胞质	考试英语_问法与描述 必背
+spindle-shaped	梭形的；平滑肌典型形态	考试英语_问法与描述 必背
+flattened	扁平的；如单层扁平上皮细胞	考试英语_问法与描述 拓展
+centrally located nucleus	中央核；心肌和平滑肌常见	考试英语_问法与描述 拓展
+peripheral nucleus	周边核；骨骼肌典型特征	考试英语_问法与描述 拓展
+striations	横纹；骨骼肌、心肌可见	考试英语_问法与描述 必背
+secrete	分泌；如 secrete mucus 分泌黏液	考试英语_问法与描述 必背
+absorb	吸收；如 absorb nutrients 吸收营养物质	考试英语_问法与描述 必背
+proliferate	增殖；proliferation 名词形式	考试英语_问法与描述 必背
+differentiate into	分化成……；如 germ layers differentiate into tissues	考试英语_问法与描述 必背
+regress	退化；消退；如胚胎结构退化	考试英语_问法与描述 必背
+fuse	融合；如 embryonic folds fuse	考试英语_问法与描述 必背
+partition	分隔；如 partition of the atrioventricular canal	考试英语_问法与描述 必背
+name the structure	写出结构名称；题干常要求只答标记结构名称。	考试英语_问法与描述 必背
+list the contents	列出内容物；常用于管、孔、三角等解剖空间。	考试英语_问法与描述 必背
+describe the boundaries	描述各界；先确定观察方向，再按边界逐条作答。	考试英语_问法与描述 必背
+compare and contrast	比较异同；可以按位置、组成和功能等相同维度作答。	考试英语_问法与描述 必背
+give one example	举一个例子；按要求给出一个明确例子。	考试英语_问法与描述 必背
+trace the course	描述走行；沿起点、经过部位和终点组织答案。	考试英语_问法与描述 必背
+give rise to	形成；发出；胚胎学可问派生关系，解剖学可问分支。	考试英语_问法与描述 必背
+opens into	开口于；常用于导管、腔隙和空腔脏器。	考试英语_问法与描述 必背
+extends from … to …	自……延伸至……；常用于描述边界、起止和范围。	考试英语_问法与描述 拓展
+lies deep to	位于……深面；用于相对层次定位。	考试英语_问法与描述 必背
+lies medial to	位于……内侧；需指明参照结构。	考试英语_问法与描述 必背
+is composed of	由……组成；用于回答组成或构成。	考试英语_问法与描述 必背
+at the level of	平……水平；常接椎体、肋骨或体表标志。	考试英语_问法与描述 必背
+course and distribution	走行及分布；常用于描述血管、神经。	考试英语_问法与描述 必背
+high-power field	高倍视野；题干要求在高倍下描述细胞或微细结构。	考试英语_问法与描述 必背
+low-power field	低倍视野；优先判断整个切片的结构层次。	考试英语_问法与描述 拓展
+crosses anterior to	从……前方跨过；先找施动结构，再找参照结构。	考试英语_问法与描述 拓展
