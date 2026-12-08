@@ -17,4 +17,4 @@
 gradle -p android :app:assembleDebug --no-daemon
 ```
 
-推送 `main` 会触发 Pages 部署和 Android 构建。GitHub Actions 生成的 APK 使用调试签名。更换签名时，请先导出进度，再卸载旧版并安装新版。
+推送 `main` 会触发 Pages 部署和 Android 构建。发布新 APK 后，从 `main` 手动运行 **Deploy web app**，即可更新 Pages 上的安装包。GitHub Actions 生成的 APK 使用调试签名。更换签名时，请先导出进度，再卸载旧版并安装新版。
