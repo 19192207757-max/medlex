@@ -87,6 +87,8 @@ progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 5
 .library-heading { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
 .library-heading > span { color: var(--muted); font-size: 13px; margin-left: 6px; }
 .filters { margin-top: 9px; }
+.definition-filter { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 3px; cursor: pointer; }
+.definition-filter input { width: 18px; min-height: 0; height: 18px; margin: 0; padding: 0; accent-color: var(--accent-dark); }
 .action-row { margin: 12px 0; }
 .tool-row { margin-bottom: 17px; }
 .word-list { border-top: 1px solid var(--border); margin-top: 15px; }
@@ -145,7 +147,10 @@ progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 5
 .answer-module h3 { margin: 0 0 5px; color: var(--accent-dark); font-size: 14px; }
 .answer-module p + p { margin-top: 5px; }
 .answer-module .translation { color: var(--muted); }
-.answer-module .definition-en { padding-top: 7px; border-top: 1px solid var(--border); color: var(--accent-dark); line-height: 1.46; }
+.definition-body h4 { margin: 9px 0 3px; color: var(--muted); font-size: 12px; }
+.definition-body h4[lang="en"] { padding-top: 9px; border-top: 1px solid var(--border); }
+.definition-body p { line-height: 1.55; }
+.definition-body + .muted { margin-top: 7px; }
 .answer-module summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--accent-dark); }
 .answer-module summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .course-module p { margin-top: 6px; }

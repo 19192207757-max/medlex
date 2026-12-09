@@ -8,11 +8,12 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.4.0">
-  <script defer src="terms.js?v=1.4.0"></script>
-  <script defer src="details.js?v=1.4.0"></script>
-  <script defer src="associations.js?v=1.4.0"></script>
-  <script defer src="app.js?v=1.4.0"></script>
+  <link rel="stylesheet" href="app.css?v=1.5.0">
+  <script defer src="terms.js?v=1.5.0"></script>
+  <script defer src="details.js?v=1.5.0"></script>
+  <script defer src="definitions.js?v=1.5.0"></script>
+  <script defer src="associations.js?v=1.5.0"></script>
+  <script defer src="app.js?v=1.5.0"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -63,6 +64,7 @@
           <label>章节<select id="book-chapter"></select></label>
           <label>范围<select id="book-tier"><option value="all">全部</option><option value="core">必背</option><option value="extra">拓展</option></select></label>
         </div>
+        <label class="definition-filter"><input id="definitions-only" type="checkbox">只看有名词解释的词</label>
         <div class="action-row">
           <button id="use-book" class="primary" type="button">设为学习词书</button>
           <button id="start-chapter" class="secondary" type="button">练这一组</button>

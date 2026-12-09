@@ -306,6 +306,7 @@ function setLibrary(scope) {
   library = Object.assign({}, scope);
   visibleWords = 48;
   $('search').value = '';
+  $('definitions-only').checked = false;
   go('books');
 }
 
@@ -325,7 +326,9 @@ function renderLibrary() {
 
 function libraryMatches() {
   const query = $('search').value.trim().toLowerCase();
-  return scopeWords(library).filter(word => [word.en, word.cn, word.note].concat(aliasesFor(word))
+  const definitionsOnly = $('definitions-only').checked;
+  return scopeWords(library).filter(word => (!definitionsOnly || hasExamDefinition(word)) &&
+    [word.en, word.cn, word.note].concat(aliasesFor(word))
     .some(value => value.toLowerCase().includes(query)));
 }
 
@@ -333,7 +336,8 @@ function renderWordList() {
   const matched = libraryMatches();
   $('library-count').textContent = matched.length + ' 词';
   $('word-list').innerHTML = matched.slice(0, visibleWords).map(word => wordRow(word,
-    word.chapter + ' · ' + (word.core ? '必背' : '拓展') + (state.records[word.id] ? ' · 已学' : '') + ' · ' + word.note)).join('') ||
+    word.chapter + ' · ' + (word.core ? '必背' : '拓展') + (state.records[word.id] ? ' · 已学' : '') +
+    (hasExamDefinition(word) ? ' · 名词解释' : '') + ' · ' + word.note)).join('') ||
     '<p class="empty">没有找到匹配的词条。</p>';
   $('more-words').hidden = visibleWords >= matched.length;
   $('start-chapter').disabled = !matched.length;
@@ -424,13 +428,24 @@ function choiceItems(word) {
   return shuffled([word].concat(others));
 }
 
+function bilingualDefinition(word) {
+  const curated = wordDetails[word.id];
+  return examDefinitions[word.id] || (curated && curated[3] ? [curated[0], curated[3]] : null);
+}
+
+function hasExamDefinition(word) {
+  return word.book !== 'exam' && Boolean(bilingualDefinition(word));
+}
+
 function explainWord(word) {
   const curated = wordDetails[word.id];
+  const bilingual = bilingualDefinition(word);
   const parts = wordParts[word.id] || roots.filter(root => root[2].split(',').some(example =>
     word.en.toLowerCase().split(' ').includes(example.trim().toLowerCase()))).map(root => root.slice(0, 2));
   const literal = word.book === 'exam' && word.note.match(/(?:^|；)\s*([A-Z][A-Za-z0-9 ,’'()\-]+\.)/);
-  return { definition: curated ? curated[0] : word.note, englishDefinition: curated ? curated[3] : '',
-    heading: word.book === 'exam' ? '用法说明' : curated ? '名词解释' : '释义要点', parts,
+  return { definition: bilingual ? bilingual[0] : curated ? curated[0] : word.note,
+    englishDefinition: bilingual ? bilingual[1] : '',
+    heading: word.book === 'exam' ? '用法说明' : bilingual ? '名词解释' : '释义要点', parts,
     example: curated ? curated[1] : word.example || (literal ? literal[1] : ''),
     translation: curated ? curated[2] : '' };
 }
@@ -497,6 +512,10 @@ function renderStudy() {
 
   if (phase === 'answer') {
     const reference = explainWord(word);
+    const definition = reference.englishDefinition ?
+      '<div class="definition-body"><h4>中文作答</h4><p lang="zh-CN">' + escapeHtml(reference.definition) +
+      '</p><h4 lang="en">English answer</h4><p lang="en">' + escapeHtml(reference.englishDefinition) + '</p></div>' :
+      '<p>' + escapeHtml(reference.definition) + '</p>';
     const example = reference.example ? '<section class="answer-module example"><div class="module-heading">' +
       '<h3>例句</h3><button type="button" class="quiet" id="play-example">朗读例句</button></div><p lang="en">' +
       highlightTerm(reference.example, word.en) + '</p>' + (reference.translation ? '<p class="translation">' +
@@ -510,9 +529,7 @@ function renderStudy() {
       action('mark-missed', '改为没记住', 'quiet correction') : '';
     setContent(context + term + '<p class="answer-label" data-grade="' + grade + '">' + escapeHtml(feedback) + '</p>' +
       '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p>' + audio + '<section class="answer-module"><h3>' +
-      reference.heading + '</h3><p' + (reference.englishDefinition ? ' lang="zh-CN"' : '') + '>' + escapeHtml(reference.definition) + '</p>' +
-      (reference.englishDefinition ? '<p class="definition-en" lang="en">' + escapeHtml(reference.englishDefinition) + '</p>' : '') +
-      aliases + '</section>' + parts + example + courseReview(word) + personalNoteMarkup(word),
+      reference.heading + '</h3>' + definition + aliases + '</section>' + parts + example + courseReview(word) + personalNoteMarkup(word),
       correction + action('next-word', round.index + 1 === round.ids.length ? '结束本轮' : '下一词', 'primary wide'));
     $('next-word').onclick = advance;
     if ($('mark-missed')) $('mark-missed').onclick = () => showAnswer('bad');
@@ -750,6 +767,7 @@ $('book-picks').onclick = event => {
 function refilter() { visibleWords = 48; renderWordList(); }
 $('book-chapter').onchange = () => { library.chapter = $('book-chapter').value; refilter(); };
 $('book-tier').onchange = () => { library.tier = $('book-tier').value; refilter(); };
+$('definitions-only').onchange = refilter;
 $('search').oninput = refilter;
 $('more-words').onclick = () => { visibleWords += 48; renderWordList(); };
 $('use-book').onclick = () => {
