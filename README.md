@@ -1,5 +1,5 @@
 # 医词 MEDLEX
-医词 MEDLEX 收录 680 个词条，分为解剖学（300）、组织学（220）、胚胎学（110）和考试英语（50）四本词书。各章可按必背和拓展筛选。今日学习进入独立背词页，支持自评、提示、释义及续学。专项提供双向回忆、拼写、词根联想、错词复习和全英题干训练。
+医词 MEDLEX 收录 680 个词条，分为解剖学（300）、组织学（220）、胚胎学（110）和考试英语（50）四本词书。各章可按必背和拓展筛选。今日学习进入独立背词页，支持切词自动发音、自评、提示、释义及续学。释义页按词条呈现医学释义、构词拆解和可朗读的例句。中译英和拼写在揭晓答案后自动发音。专项提供双向回忆、拼写、词根联想、错词复习和全英题干训练。
 
 - [在线网页版](https://19192207757-max.github.io/medlex/)
 - [下载 Android APK](https://19192207757-max.github.io/medlex/downloads/Medlex.apk)
@@ -10,6 +10,8 @@
 ## 开发
 
 网页和 Android WebView 共用 `web` 下的学习界面和词库。`web/terms.js` 保存词条、词根和全英题。给词条分章时保留已有的 `id`，以便接续学习进度。`medlex_anki.tsv` 是对应的 Anki 词库，三列依次为英文、释义与提示、标签。解剖名词的参考框架可查阅 [IFAA 解剖学术语](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/)，必背范围以本课程资料为准。
+
+`web/details.js` 保存重点词的名词解释、原创双语医学例句和人工标注的构词拆解。构词可参考 [MedlinePlus 医学构词表](https://medlineplus.gov/appendixa.html)，组织学和发育用语可参考 [OpenStax Anatomy and Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e)。
 
 网页可用静态文件服务器预览，PWA 离线缓存需要 HTTPS 或本地回环地址。更改网页资源时，更新 `index.html` 中的版本参数和 `sw.js` 的缓存清单。
 

@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f3ef">
+  <meta name="theme-color" content="#f1f4fa">
   <title>医词 MEDLEX · 医学英语</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.1.0">
-  <script defer src="terms.js?v=1.1.0"></script>
-  <script defer src="app.js?v=1.1.0"></script>
+  <link rel="stylesheet" href="app.css?v=1.2.0">
+  <script defer src="terms.js?v=1.2.0"></script>
+  <script defer src="details.js?v=1.2.0"></script>
+  <script defer src="app.js?v=1.2.0"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -95,6 +96,7 @@
       <div class="surface">
         <label>每天新词上限<select id="limit"><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option></select></label>
         <p class="muted">今日学习先安排到期复习，每轮最多 40 个到期词。</p>
+        <label class="check-setting"><input id="auto-speak" type="checkbox"> 切换单词时自动发音</label>
       </div>
       <div class="surface">
         <h2>学习进度备份</h2>

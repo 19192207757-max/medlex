@@ -4,6 +4,9 @@ public class MainActivity extends Activity {
  private static final String PROGRESS_FILE = "medlex";
  private static final String PROGRESS_KEY = "progress";
  private WebView web; private TextToSpeech tts; private boolean ready=false; private ValueCallback<Uri[]> chooser; private String pending;
+ private boolean voiceInitialized;
+ private String pendingSpeech;
+ private boolean pendingSpeechAutomatic;
  @Override public void onCreate(Bundle savedInstanceState) {
   super.onCreate(savedInstanceState);
   web = new WebView(this);
@@ -38,13 +41,30 @@ public class MainActivity extends Activity {
     return true;
    }
   });
-  tts = new TextToSpeech(this, status -> {
-   if (status == TextToSpeech.SUCCESS && tts != null) {
+  tts = new TextToSpeech(this, status -> web.post(() -> {
+   if (isDestroyed() || tts == null) return;
+   voiceInitialized = true;
+   if (status == TextToSpeech.SUCCESS) {
     ready = tts.setLanguage(Locale.US) >= 0;
     tts.setSpeechRate(.85f);
    }
-  });
+   if (pendingSpeech != null) {
+    String text = pendingSpeech;
+    pendingSpeech = null;
+    playSpeech(text, pendingSpeechAutomatic);
+   }
+  }));
   web.loadUrl("file:///android_asset/index.html");
+ }
+ private void playSpeech(String text, boolean automatic) {
+  if (!voiceInitialized) {
+   pendingSpeech = text;
+   pendingSpeechAutomatic = automatic;
+  } else if (ready) {
+   tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "medlex");
+  } else if (!automatic) {
+   Toast.makeText(this, "请安装或启用系统英语语音", Toast.LENGTH_SHORT).show();
+  }
  }
  public class Bridge {
   @JavascriptInterface
@@ -57,7 +77,20 @@ public class MainActivity extends Activity {
    return getSharedPreferences(PROGRESS_FILE, MODE_PRIVATE).edit().putString(PROGRESS_KEY, json).commit();
   }
 
-  @JavascriptInterface public void speak(String text){runOnUiThread(()->{if(ready)tts.speak(text,TextToSpeech.QUEUE_FLUSH,null,"medlex");else Toast.makeText(MainActivity.this,"请安装或启用系统英语语音",Toast.LENGTH_SHORT).show();});}
+  @JavascriptInterface public void speak(String text) {
+   runOnUiThread(() -> playSpeech(text, false));
+  }
+
+  @JavascriptInterface public void speakAutomatically(String text) {
+   runOnUiThread(() -> playSpeech(text, true));
+  }
+
+  @JavascriptInterface public void stopSpeaking() {
+   runOnUiThread(() -> {
+    pendingSpeech = null;
+    if (ready) tts.stop();
+   });
+  }
   @JavascriptInterface public void exportProgress(String data){runOnUiThread(()->{pending=data;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"medlex-progress.json");try{startActivityForResult(i,42);}catch(Exception e){pending=null;Toast.makeText(MainActivity.this,"无法打开保存位置",Toast.LENGTH_SHORT).show();}});}
  }
  @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==41&&chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));chooser=null;}if(req==42){if(result==RESULT_OK&&data!=null&&data.getData()!=null&&pending!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new Exception();out.write(pending.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"已导出",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"导出失败",Toast.LENGTH_SHORT).show();}}pending=null;}}

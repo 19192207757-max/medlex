@@ -48,7 +48,8 @@ function normalizeState(source) {
     records[word.id] = { first: record.first, due: record.due, last: record.last, level: record.level,
       lapses: Math.max(0, Number(record.lapses) || 0), updated: Number(record.updated) || 0, errors };
   });
-  const result = { records, limit: source.limit, plan: validPlan(source.plan, allWords), session: null };
+  const result = { records, limit: source.limit, plan: validPlan(source.plan, allWords), session: null,
+    autoSpeak: source.autoSpeak !== false };
   const saved = source.session;
   if (saved && saved.kind === 'daily' && Array.isArray(saved.ids) && saved.ids.every(id => wordById.has(id)) &&
       new Set(saved.ids).size === saved.ids.length && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < saved.ids.length) {
@@ -64,7 +65,7 @@ function normalizeState(source) {
   return result;
 }
 
-let state = { records: {}, limit: 20, plan: Object.assign({}, newPlan), session: null };
+let state = { records: {}, limit: 20, plan: Object.assign({}, newPlan), session: null, autoSpeak: true };
 try {
   const stored = (native && native.loadProgress()) || localStorage.getItem(storageKey);
   if (stored) state = normalizeState(JSON.parse(stored));
@@ -139,13 +140,25 @@ function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 }
 
-function speak(text) {
-  if (native) { native.speak(text); return; }
-  if (!('speechSynthesis' in window)) { alert('当前浏览器不支持语音'); return; }
+function stopSpeech() {
+  if (native && typeof native.stopSpeaking === 'function') native.stopSpeaking();
+  if (!native && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+function speak(text, automatic) {
+  if (native) {
+    if (automatic && typeof native.speakAutomatically === 'function') native.speakAutomatically(text);
+    else native.speak(text);
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    if (!automatic) alert('当前浏览器不支持语音');
+    return;
+  }
   const speech = new SpeechSynthesisUtterance(text);
   speech.lang = 'en-US';
   speech.rate = .85;
-  window.speechSynthesis.cancel();
+  stopSpeech();
   window.speechSynthesis.speak(speech);
 }
 
@@ -170,8 +183,10 @@ function go(page, replace) {
 
 function renderRoute() {
   const requested = location.hash.slice(1);
+  if (current === 'study' && requested !== 'study') stopSpeech();
   current = screens.includes(requested) ? requested : 'today';
-  if (current === 'study' && !round && state.session) round = state.session;
+  const restoredRound = current === 'study' && !round && state.session;
+  if (restoredRound) round = state.session;
   if ((current === 'study' && !round) || (current === 'results' && !results)) {
     go('today', true);
     return;
@@ -188,8 +203,14 @@ function renderRoute() {
   if (current === 'books') renderLibrary();
   if (current === 'practice') $('practice-scope').textContent = '当前范围 · ' + bookName(state.plan.book) + ' · ' + (state.plan.chapter || '全部章节') + ' · ' + tiers[state.plan.tier];
   if (current === 'mistakes') renderMistakes();
-  if (current === 'settings') $('limit').value = String(state.limit);
-  if (current === 'study') renderStudy();
+  if (current === 'settings') {
+    $('limit').value = String(state.limit);
+    $('auto-speak').checked = state.autoSpeak;
+  }
+  if (current === 'study') {
+    renderStudy();
+    if (restoredRound && native) pronounceCard();
+  }
   if (current === 'results') renderResults();
   window.scrollTo(0, 0);
   $(pageHeadings[current]).focus();
@@ -289,6 +310,7 @@ function begin(pool, kind, mode, title, source) {
     save();
   }
   go('study');
+  pronounceCard();
 }
 
 function startToday() {
@@ -296,6 +318,7 @@ function startToday() {
     round = state.session;
     resetCard();
     go('study');
+    pronounceCard();
     return;
   }
   const pool = scopeWords(state.plan);
@@ -303,15 +326,24 @@ function startToday() {
 }
 
 function setContent(html, actions) {
+  $('study-body').dataset.phase = phase;
+  $('study-body').dataset.mode = round.mode;
   $('study-body').innerHTML = html;
   $('study-actions').innerHTML = actions;
 }
 
+function pronounceCard() {
+  if (!state.autoSpeak || !round || ((round.mode === 'cn' || round.mode === 'spell') && phase !== 'answer')) return;
+  speak(wordById.get(round.ids[round.index]).en, true);
+}
+
 function showAnswer(rating, caption) {
+  const firstReveal = phase !== 'answer';
   grade = rating;
   feedback = caption || grades[rating];
   phase = 'answer';
   renderStudy();
+  if (firstReveal && (round.mode === 'cn' || round.mode === 'spell')) pronounceCard();
   window.scrollTo(0, 0);
 }
 
@@ -330,11 +362,28 @@ function choiceItems(word) {
   return shuffled([word].concat(others));
 }
 
+function explainWord(word) {
+  const curated = wordDetails[word.id];
+  const parts = wordParts[word.id] || roots.filter(root => root[2].split(',').some(example =>
+    word.en.toLowerCase().split(' ').includes(example.trim().toLowerCase()))).map(root => root.slice(0, 2));
+  const literal = word.book === 'exam' && word.note.match(/(?:^|；)\s*([A-Z][A-Za-z0-9 ,’'()\-]+\.)/);
+  return { definition: curated ? curated[0] : word.note,
+    heading: word.book === 'exam' ? '用法说明' : curated ? '名词解释' : '释义要点', parts,
+    example: curated ? curated[1] : word.example || (literal ? literal[1] : ''),
+    translation: curated ? curated[2] : '' };
+}
+
+function highlightTerm(sentence, term) {
+  const pattern = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return sentence.split(new RegExp('(' + pattern + ')', 'ig')).map((piece, index) =>
+    index % 2 ? '<mark>' + escapeHtml(piece) + '</mark>' : escapeHtml(piece)).join('');
+}
+
 function renderStudy() {
   const word = wordById.get(round.ids[round.index]);
   const context = '<p class="study-context">' + escapeHtml(scopeLabel(word)) + ' · ' + (word.core ? '必背' : '拓展') + '</p>';
   const term = '<h2 class="study-term" lang="en">' + escapeHtml(word.en) + '</h2>';
-  const audio = '<button type="button" id="play-word" class="quiet">播放发音</button>';
+  const audio = '<button type="button" id="play-word" class="voice-button">播放发音</button>';
   const row = (left, right) => '<div class="action-row">' + left + right + '</div>';
   const action = (id, label, style) => '<button type="button" id="' + id + '" class="' + style + '">' + label + '</button>';
   const forward = round.mode === 'en' || round.mode === 'choice';
@@ -344,16 +393,24 @@ function renderStudy() {
   $('round-progress-text').textContent = (round.index + 1) + ' / ' + round.ids.length;
 
   if (phase === 'answer') {
-    const example = word.example ? '<p lang="en">' + escapeHtml(word.example) + '</p>' : '';
+    const reference = explainWord(word);
+    const example = reference.example ? '<section class="answer-module example"><div class="module-heading">' +
+      '<h3>例句</h3><button type="button" class="quiet" id="play-example">朗读例句</button></div><p lang="en">' +
+      highlightTerm(reference.example, word.en) + '</p>' + (reference.translation ? '<p class="translation">' +
+      escapeHtml(reference.translation) + '</p>' : '') + '</section>' : '';
+    const parts = reference.parts.length ? '<section class="answer-module"><h3>词根拆解</h3><dl class="word-parts">' +
+      reference.parts.map(part => '<div><dt lang="en">' + escapeHtml(part[0]) + '</dt><dd>' +
+        escapeHtml(part[1]) + '</dd></div>').join('') + '</dl></section>' : '';
     const aliases = word.aliases ? '<p>同义名：<span lang="en">' + escapeHtml(word.aliases.join(' / ')) + '</span></p>' : '';
     const correction = (round.mode === 'en' || round.mode === 'cn') && grade !== 'bad' ?
       action('mark-missed', '改为没记住', 'quiet correction') : '';
     setContent(context + term + '<p class="answer-label" data-grade="' + grade + '">' + escapeHtml(feedback) + '</p>' +
-      '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p>' + audio + '<div class="note"><strong>医学提示</strong><p>' +
-      escapeHtml(word.note) + '</p>' + aliases + example + '</div>',
+      '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p>' + audio + '<section class="answer-module"><h3>' +
+      reference.heading + '</h3><p>' + escapeHtml(reference.definition) + '</p>' + aliases + '</section>' + parts + example,
       correction + action('next-word', round.index + 1 === round.ids.length ? '结束本轮' : '下一词', 'primary wide'));
     $('next-word').onclick = advance;
     if ($('mark-missed')) $('mark-missed').onclick = () => showAnswer('bad');
+    if ($('play-example')) $('play-example').onclick = () => speak(reference.example);
   } else if (round.mode === 'spell') {
     setContent(context + '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>' +
       '<form id="spell-form"><label for="typed">写出对应英文</label><input id="typed" type="text" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></form>',
@@ -378,8 +435,9 @@ function renderStudy() {
   } else {
     const prompt = forward ? term + audio : '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>';
     if (phase === 'hint') {
-      const cue = forward ? (word.example || word.note).split(word.cn).join('…') : '以 ' + word.en.charAt(0) + ' 开头。';
-      setContent(context + prompt + '<div class="note"><strong>' + (forward && word.example ? '例句' : '回忆提示') +
+      const example = forward && explainWord(word).example;
+      const cue = forward ? (example || word.note).split(word.cn).join('…') : '以 ' + word.en.charAt(0) + ' 开头。';
+      setContent(context + prompt + '<div class="note"><strong>' + (example ? '例句提示' : '回忆提示') +
         '</strong><p>' + escapeHtml(cue) + '</p></div>',
         row(action('not-recalled', '还没想起', 'secondary wrong'), action('recalled', '想起来了', 'primary')));
       $('not-recalled').onclick = () => showAnswer('bad');
@@ -398,6 +456,7 @@ function renderStudy() {
 }
 
 function advance() {
+  stopSpeech();
   const word = wordById.get(round.ids[round.index]);
   const errors = errorModes(state.records[word.id]);
   let errorKind = round.mode === 'spell' ? 'spelling' : 'recognition';
@@ -410,6 +469,7 @@ function advance() {
   resetCard();
   save();
   renderStudy();
+  pronounceCard();
   window.scrollTo(0, 0);
 }
 
@@ -541,6 +601,7 @@ $('exit-study').onclick = () => go(round.source, true);
 $('exit-results').onclick = $('result-done').onclick = () => go(results.source, true);
 $('result-retry').onclick = () => begin(results.badIds.map(id => wordById.get(id)), 'missed', results.mode, '本轮错词', results.source);
 $('limit').onchange = () => { state.limit = Number($('limit').value); state.session = null; save(); };
+$('auto-speak').onchange = () => { state.autoSpeak = $('auto-speak').checked; save(); };
 $('export').onclick = exportProgress;
 $('import').onclick = () => $('file').click();
 $('file').onchange = importProgress;
