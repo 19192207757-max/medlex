@@ -1,8 +1,14 @@
 package com.medlex.study;
 import android.app.Activity;import android.os.Bundle;import android.content.Intent;import android.net.Uri;import android.webkit.*;import android.speech.tts.TextToSpeech;import android.widget.Toast;import java.util.Locale;import java.io.OutputStream;import java.nio.charset.StandardCharsets;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.URL;
+import javax.net.ssl.HttpsURLConnection;
 public class MainActivity extends Activity {
  private static final String PROGRESS_FILE = "medlex";
  private static final String PROGRESS_KEY = "progress";
+ private static final String RELEASE_API = "https://api.github.com/repos/19192207757-max/medlex/releases?per_page=10";
  private WebView web; private TextToSpeech tts; private boolean ready=false; private ValueCallback<Uri[]> chooser; private String pending;
  private boolean voiceInitialized;
  private String pendingSpeech;
@@ -66,7 +72,56 @@ public class MainActivity extends Activity {
    Toast.makeText(this, "请安装或启用系统英语语音", Toast.LENGTH_SHORT).show();
   }
  }
+
+ private String fetchReleases() {
+  HttpsURLConnection connection = null;
+  try {
+   connection = (HttpsURLConnection) new URL(RELEASE_API).openConnection();
+   connection.setConnectTimeout(8000);
+   connection.setReadTimeout(8000);
+   connection.setInstanceFollowRedirects(false);
+   connection.setRequestProperty("Accept", "application/vnd.github+json");
+   if (connection.getResponseCode() != 200) return "";
+   try (InputStream input = connection.getInputStream(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+    byte[] buffer = new byte[4096];
+    int size;
+    while ((size = input.read(buffer)) != -1) {
+     if (bytes.size() + size > 1048576) return "";
+     bytes.write(buffer, 0, size);
+    }
+    return Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP);
+   }
+  } catch (java.io.IOException error) {
+   return "";
+  } finally {
+   if (connection != null) connection.disconnect();
+  }
+ }
+
  public class Bridge {
+  @JavascriptInterface public void checkForUpdates() {
+   new Thread(() -> {
+    String encoded = fetchReleases();
+    runOnUiThread(() -> {
+     if (!isDestroyed()) web.evaluateJavascript("window.medlexReleaseResponse('" + encoded + "')", null);
+    });
+   }).start();
+  }
+
+  @JavascriptInterface public void openUpdate(String url) {
+   Uri uri = Uri.parse(url);
+   if (!"https".equals(uri.getScheme()) || !"github.com".equals(uri.getEncodedAuthority()) ||
+       uri.getEncodedQuery() != null || uri.getEncodedFragment() != null ||
+       uri.getEncodedPath() == null || !uri.getEncodedPath().matches(
+        "/19192207757-max/medlex/releases/download/v[0-9]+\\.[0-9]+\\.[0-9]+/Medlex(-Specimens)?\\.apk")) return;
+   runOnUiThread(() -> {
+    try {
+     startActivity(new Intent(Intent.ACTION_VIEW, uri));
+    } catch (android.content.ActivityNotFoundException error) {
+     Toast.makeText(MainActivity.this, "找不到可下载更新的浏览器", Toast.LENGTH_SHORT).show();
+    }
+   });
+  }
   @JavascriptInterface
   public String loadProgress() {
    return getSharedPreferences(PROGRESS_FILE, MODE_PRIVATE).getString(PROGRESS_KEY, null);

@@ -8,12 +8,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.7.0">
-  <script defer src="terms.js?v=1.7.0"></script>
-  <script defer src="details.js?v=1.7.0"></script>
-  <script defer src="definitions.js?v=1.7.0"></script>
-  <script defer src="associations.js?v=1.7.0"></script>
-  <script defer src="app.js?v=1.7.0"></script>
+  <link rel="stylesheet" href="app.css?v=1.9.3">
+  <script defer src="terms.js?v=1.9.3"></script>
+  <script defer src="details.js?v=1.9.3"></script>
+  <script defer src="definitions.js?v=1.9.3"></script>
+  <script defer src="associations.js?v=1.9.3"></script>
+  <script defer src="specimen-pack/atlas.js"></script>
+  <script defer src="specimen.js?v=1.9.3"></script>
+  <script defer src="updates.js?v=1.9.3"></script>
+  <script defer src="app.js?v=1.9.3"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -58,6 +61,7 @@
         <button id="start" class="primary start" type="button"><span id="start-label">开始学习</span><span class="start-arrow" aria-hidden="true">→</span></button>
       </section>
       <div class="today-links">
+        <p id="focus-review-count" class="muted wide" hidden></p>
         <button id="start-due" class="quiet" type="button">只复习到期词<span id="due-available"></span></button>
         <button id="plan-settings" class="quiet" type="button">调整学习计划</button>
       </div>
@@ -88,11 +92,75 @@
       <h1 id="practice-heading" tabindex="-1">专项</h1>
       <p id="practice-scope" class="muted"></p>
       <div class="practice-list">
+        <button type="button" class="specimen-entry" data-route="specimens"><strong>解剖标本</strong><span>按部位找图，回忆标注结构并核对中英文</span></button>
         <button type="button" data-practice="spell"><strong>拼写</strong><span>看中文，写出英文术语</span></button>
         <button type="button" data-practice="cn"><strong>中译英回忆</strong><span>先回忆英文，再对照答案</span></button>
         <button type="button" data-practice="choice"><strong>英译中选择</strong><span>从相近术语中选出释义</span></button>
         <button type="button" data-route="exam"><strong>全英题干</strong><span id="exam-info"></span></button>
         <button type="button" data-route="roots"><strong>词根联想</strong><span id="root-info"></span></button>
+      </div>
+    </section>
+
+    <section id="screen-specimens" class="page" aria-labelledby="specimens-heading" hidden>
+      <button type="button" class="quiet" data-route="practice">← 返回专项</button>
+      <h1 id="specimens-heading" tabindex="-1">解剖标本</h1>
+      <p id="specimens-status" class="muted" role="status"></p>
+      <div id="specimen-library" class="specimen-library" hidden>
+        <div>
+          <label for="specimen-region">部位</label>
+          <select id="specimen-region"><option value="">全部部位</option></select>
+        </div>
+        <label class="sr-only" for="specimen-search">搜索标本术语</label>
+        <input id="specimen-search" type="search" placeholder="搜中英文术语或图号">
+        <div class="specimen-quiz-modes" role="group" aria-label="逐词考试方向">
+          <button id="specimen-words-cn" class="primary" type="button">看中文答英文</button>
+          <button id="specimen-words-en" class="secondary" type="button">看英文答中文</button>
+        </div>
+        <div class="specimen-list-bar">
+          <p id="specimen-count" class="muted" role="status"></p>
+          <button id="specimen-start" class="primary" type="button">随机看图自测</button>
+        </div>
+        <div id="specimen-list"></div>
+      </div>
+    </section>
+
+    <section id="screen-specimen" class="focus-screen specimen-screen" aria-labelledby="specimen-heading" hidden>
+      <header class="focus-header">
+        <button type="button" class="quiet back" data-route="specimens">← 返回图册</button>
+        <h1 id="specimen-heading" tabindex="-1">标本图</h1>
+        <span id="specimen-position" class="muted"></span>
+      </header>
+      <p id="specimen-context" class="study-context"></p>
+      <div class="specimen-display-mode" role="group" aria-label="标本查看方式">
+        <button id="specimen-mode-term" class="secondary" type="button" aria-pressed="false">逐词查看</button>
+        <button id="specimen-mode-figure" class="secondary" type="button" aria-pressed="false">整图核对</button>
+      </div>
+      <h2 id="specimen-title" lang="en"></h2>
+      <p id="specimen-instruction" class="muted" role="status"></p>
+      <figure class="specimen-figure">
+        <div id="specimen-image-frame"><img id="specimen-image" alt="解剖标本图"></div>
+        <figcaption>
+          <span id="specimen-source"></span>
+          <button id="specimen-zoom" class="quiet" type="button" aria-pressed="false">放大图片</button>
+        </figcaption>
+      </figure>
+      <div id="specimen-term-tools" class="specimen-term-tools" hidden>
+        <h2 id="specimen-term-progress" aria-live="polite"></h2>
+        <select id="specimen-term-side" aria-label="先显示哪种语言">
+          <option value="cn">中文在前</option>
+          <option value="en">英文在前</option>
+        </select>
+      </div>
+      <div id="specimen-answers"></div>
+      <div id="specimen-term-nav" class="specimen-term-nav" role="group" aria-label="逐词操作" hidden>
+        <button id="specimen-term-prev" class="secondary" type="button">上一词</button>
+        <button id="specimen-term-reveal" class="primary" type="button" aria-controls="specimen-answers">显示英文</button>
+        <button id="specimen-term-next" class="secondary" type="button">下一词</button>
+      </div>
+      <div class="specimen-actions">
+        <button id="specimen-prev" class="secondary" type="button">上一图</button>
+        <button id="specimen-reveal" class="primary" type="button" aria-controls="specimen-answers">遮住名称</button>
+        <button id="specimen-next" class="secondary" type="button">下一图</button>
       </div>
     </section>
 
@@ -117,7 +185,7 @@
           </div>
           <label>每组词数<input type="number" id="group-size" inputmode="numeric" min="1" step="1" required></label>
           <p id="quota-ratio" class="muted"></p>
-          <p class="muted">两项目标决定新词与复习的比例，保存后从下一组开始生效。</p>
+          <p class="muted">每天先练新词，再回练当天卡住的词，最后练以前到期的词。保存后从下一组开始生效。</p>
           <button class="primary wide" type="submit">保存计划</button>
         </form>
         <label class="check-setting"><input id="auto-speak" type="checkbox"> 切词和查看释义时自动发音</label>
@@ -128,6 +196,12 @@
         <p class="muted">进度保存于这台设备。换设备前可导出 JSON，再在另一端导入。</p>
         <div class="action-row"><button id="export" class="secondary" type="button">导出进度 JSON</button><button id="import" class="secondary" type="button">导入进度</button></div>
         <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <div class="surface">
+        <h2>版本更新</h2>
+        <p id="update-status" class="muted" role="status"></p>
+        <button id="check-update" class="secondary" type="button">检查更新</button>
+        <a id="update-download" class="secondary update-link" target="_blank" rel="noopener noreferrer" hidden>下载更新</a>
       </div>
     </section>
 
@@ -147,6 +221,28 @@
       </div>
       <div id="study-body" class="study-body"></div>
       <div id="study-actions" class="study-actions"></div>
+    </section>
+
+    <section id="screen-answer-spell" class="focus-screen" aria-labelledby="answer-spell-heading" hidden>
+      <header class="focus-header">
+        <button id="exit-answer-spell" class="quiet back" type="button"><span aria-hidden="true">←</span> 返回</button>
+        <h1 id="answer-spell-heading" tabindex="-1">拼写练习</h1>
+      </header>
+      <div class="spell-stage">
+        <h2 id="answer-spell-prompt" class="study-term"></h2>
+        <form id="answer-spell-form">
+          <label for="answer-spell-input" class="sr-only">写出对应英文</label>
+          <input id="answer-spell-input" type="text" lang="en" inputmode="text" placeholder="写出对应英文"
+            autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
+          <p id="answer-spell-status" class="muted" role="status"></p>
+          <p id="answer-spell-solution" lang="en" hidden></p>
+          <div class="action-row">
+            <button id="answer-spell-hint" class="secondary" type="button">首字母提示</button>
+            <button id="answer-spell-check" class="primary" type="submit">核对拼写</button>
+            <button id="answer-spell-done" class="primary" type="button" hidden>返回释义</button>
+          </div>
+        </form>
+      </div>
     </section>
 
     <section id="screen-results" class="focus-screen result-screen" aria-labelledby="results-heading" hidden>

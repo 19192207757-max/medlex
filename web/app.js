@@ -3,23 +3,25 @@
 const $ = id => document.getElementById(id);
 const storageKey = 'medlex.study.v1';
 const native = window.MedlexNative;
-const groupTitles = { daily: '今日学习', extra: '加练一组', due: '到期复习' };
+const groupTitles = { daily: '今日学习', extra: '加练一组', due: '到期复习', scheduled: '重点复习' };
 const tiers = { all: '全部', core: '必背', extra: '拓展' };
 const grades = { good: '认识', hard: '提示后想起', bad: '不认识' };
 const errorLabels = { recognition: '认词与回忆', spelling: '拼写', context: '全英题干' };
 const wordById = new Map(words.map(word => [word.id, word]));
+specimenStudyWords().forEach(word => wordById.set(word.id, word));
 const groupsByWord = new Map();
 associations.forEach(group => group.rows.forEach(([id]) => {
   if (!groupsByWord.has(id)) groupsByWord.set(id, []);
   groupsByWord.get(id).push(group);
 }));
-const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'results', 'exam', 'roots'];
+const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
 const pageHeadings = { today: 'today-heading', books: 'books-heading', practice: 'practice-heading',
-  mistakes: 'mistakes-heading', settings: 'settings-heading', study: 'round-title', results: 'results-heading',
-  exam: 'exam-heading', roots: 'roots-heading' };
+  mistakes: 'mistakes-heading', settings: 'settings-heading', study: 'round-title', 'answer-spell': 'answer-spell-heading', results: 'results-heading',
+  exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading' };
 const reviewDays = [0, 1, 3, 7, 14, 30];
+const reviewModes = ['en', 'cn', 'spell'];
 
 function message(text) {
   $('warning').textContent = text;
@@ -62,6 +64,20 @@ function resumableRound(round) {
     (round.kind === 'relearn' && round.source === 'today' && round.mode === 'en');
 }
 
+function reviewKey(id, mode) {
+  return (mode === 'choice' ? 'en' : mode) + ':' + id;
+}
+
+function normalizedTicket(ticket) {
+  return ticket && /^\d{4}-\d{2}-\d{2}$/.test(ticket.day) && Number.isFinite(ticket.due) &&
+    typeof ticket.repeated === 'boolean' ? { day: ticket.day, due: ticket.due, repeated: ticket.repeated } : null;
+}
+
+function freshTicket(now = new Date()) {
+  return { day: dateKey(now),
+    due: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime(), repeated: false };
+}
+
 function validCount(value, minimum = 0) {
   return Number.isInteger(value) && value >= minimum && value <= words.length;
 }
@@ -72,7 +88,7 @@ function normalizeState(source) {
   }
   const records = {};
   const notes = {};
-  words.forEach(word => {
+  wordById.forEach(word => {
     const record = normalizeRecord(source.records[word.id]);
     if (record) records[word.id] = record;
     const note = source.notes && source.notes[word.id];
@@ -80,7 +96,20 @@ function normalizeState(source) {
   });
   const result = { records, notes, limit: source.limit, reviewLimit: validCount(source.reviewLimit) ? source.reviewLimit : 40,
     groupSize: validCount(source.groupSize, 1) ? source.groupSize : 10, plan: validPlan(source.plan, allWords), session: null,
-    autoSpeak: source.autoSpeak !== false };
+    autoSpeak: source.autoSpeak !== false, reviewQueue: {} };
+  for (const key of Object.keys(source.reviewQueue || {})) {
+    const split = key.indexOf(':');
+    const ticket = normalizedTicket(source.reviewQueue[key]);
+    if (reviewModes.includes(key.slice(0, split)) && wordById.has(key.slice(split + 1)) && ticket) result.reviewQueue[key] = ticket;
+  }
+  if (!source.reviewQueue) {
+    Object.keys(records).forEach(id => {
+      const record = records[id];
+      if (record.last === 'good' || record.updated <= 0) return;
+      const mode = record.errors.spelling && !record.errors.recognition && !record.errors.context ? 'spell' : 'en';
+      result.reviewQueue[reviewKey(id, mode)] = freshTicket(new Date(record.updated));
+    });
+  }
   const saved = source.session;
   if (saved && resumableRound(saved) && Array.isArray(saved.ids) && saved.ids.every(id => wordById.has(id)) &&
       Number.isInteger(saved.index) && saved.index >= 0 && saved.index < saved.ids.length) {
@@ -93,8 +122,10 @@ function normalizeState(source) {
     const completed = new Set(saved.ids.slice(0, saved.index));
     const validIds = ids => Array.isArray(ids) ? Array.from(new Set(ids.filter(id => completed.has(id)))) : [];
     result.session = {
-      kind: saved.kind, mode: 'en', title: groupTitles[saved.kind] || '重点回练', source: 'today', ids: saved.ids, firstPass,
-      index: saved.index, summary: { good: 0, hard: 0, bad: 0 },
+      kind: saved.kind, mode: saved.kind === 'scheduled' && reviewModes.includes(saved.mode) ? saved.mode : 'en',
+      title: groupTitles[saved.kind] || '重点回练', source: 'today', ids: saved.ids, firstPass,
+      index: saved.index, flow: saved.flow === true || (saved.flow === undefined && saved.kind === 'daily'),
+      summary: { good: 0, hard: 0, bad: 0 },
       badIds: validIds(saved.badIds), hardIds: validIds(saved.hardIds), lastAnswer: null
     };
     Object.keys(grades).forEach(grade => {
@@ -107,13 +138,16 @@ function normalizeState(source) {
         Number.isFinite(last.updated) && (previous || last.previous === null)) {
       result.session.lastAnswer = { id: last.id, grade: last.grade, previous, updated: last.updated,
         previousWeak: ['bad', 'hard'].includes(last.previousWeak) ? last.previousWeak : null };
+      if (Object.prototype.hasOwnProperty.call(last, 'previousTicket')) {
+        result.session.lastAnswer.previousTicket = normalizedTicket(last.previousTicket);
+      }
     }
   }
   return result;
 }
 
 let state = { records: {}, notes: {}, limit: 20, reviewLimit: 40, groupSize: 10,
-  plan: Object.assign({}, newPlan), session: null, autoSpeak: true };
+  plan: Object.assign({}, newPlan), session: null, autoSpeak: true, reviewQueue: {} };
 let noteTimer = null;
 try {
   const stored = (native && native.loadProgress()) || localStorage.getItem(storageKey);
@@ -180,15 +214,55 @@ function reviewedOn(record, today) {
 
 function dailyWork() {
   const today = dateKey();
-  const records = Object.values(state.records);
+  const records = words.map(word => state.records[word.id]).filter(Boolean);
   const learned = records.filter(record => record.first === today).length;
   const reviewed = records.filter(record => reviewedOn(record, today)).length;
   const scope = scopeWords(state.plan);
-  const due = mixedReviews(dueWords(scope));
+  const due = mixedReviews(dueWords(scope)).filter(word => !state.reviewQueue[reviewKey(word.id, 'en')]);
   const fresh = scope.filter(word => !state.records[word.id]);
   const pending = due.filter(word => !reviewedOn(state.records[word.id], today) && state.records[word.id].first !== today);
   return { learned, reviewed, due, fresh, dailyNew: fresh.slice(0, Math.max(0, state.limit - learned)),
     dailyReview: pending.slice(0, Math.max(0, state.reviewLimit - reviewed)) };
+}
+
+function reviewTasks() {
+  const today = dateKey();
+  const now = Date.now();
+  const sameDay = [];
+  const later = [];
+  Object.keys(state.reviewQueue).forEach(key => {
+    const ticket = state.reviewQueue[key];
+    const split = key.indexOf(':');
+    const word = wordById.get(key.slice(split + 1));
+    if (!word) return;
+    const task = { word, mode: key.slice(0, split), due: ticket.due };
+    if (ticket.day === today && !ticket.repeated) sameDay.push(task);
+    else if (ticket.day < today && ticket.due <= now) later.push(task);
+  });
+  later.sort((a, b) => a.due - b.due);
+  return { sameDay, later };
+}
+
+function nextReviewGroup(dueOnly = false) {
+  const tasks = reviewTasks();
+  // Mix available directions over successive groups while keeping each set of prompts consistent.
+  const pool = !dueOnly && tasks.sameDay.length ? shuffled(tasks.sameDay) : tasks.later;
+  if (!pool.length) return null;
+  const mode = pool[0].mode;
+  return { pool: pool.filter(task => task.mode === mode).slice(0, state.groupSize).map(task => task.word),
+    kind: 'scheduled', mode };
+}
+
+function trackReview(id, mode, rating, previous) {
+  const key = reviewKey(id, mode);
+  const ticket = freshTicket();
+  if (previous && previous.day === ticket.day) {
+    state.reviewQueue[key] = Object.assign({}, previous, { repeated: true });
+  } else if (rating !== 'good') {
+    state.reviewQueue[key] = ticket;
+  } else {
+    delete state.reviewQueue[key];
+  }
 }
 
 function pickGroup(fresh, review, preferenceNew, preferenceReview) {
@@ -202,10 +276,15 @@ function pickGroup(fresh, review, preferenceNew, preferenceReview) {
   return review.slice(0, amount - pickedNew).concat(fresh.slice(0, pickedNew));
 }
 
+function nextDailyGroup(work) {
+  if (work.dailyNew.length) return { pool: work.dailyNew.slice(0, state.groupSize), kind: 'daily' };
+  return nextReviewGroup() || (work.dailyReview.length ? { pool: work.dailyReview.slice(0, state.groupSize), kind: 'due' } : null);
+}
+
 function nextStudyGroup(work, dueOnly = false) {
-  if (dueOnly && work.due.length) return { pool: work.due.slice(0, state.groupSize), kind: 'due' };
-  const planned = pickGroup(work.dailyNew, work.dailyReview, work.dailyNew.length, work.dailyReview.length);
-  if (planned.length) return { pool: planned, kind: 'daily' };
+  if (dueOnly) return nextReviewGroup(true) || (work.due.length ? { pool: work.due.slice(0, state.groupSize), kind: 'due' } : null);
+  const planned = nextDailyGroup(work);
+  if (planned) return planned;
   const extra = pickGroup(state.limit ? work.fresh : [], state.reviewLimit ? work.due : [], state.limit, state.reviewLimit);
   return extra.length ? { pool: extra, kind: 'extra' } : null;
 }
@@ -294,7 +373,9 @@ let round = null;
 let phase = 'prompt';
 let grade = null;
 let feedback = '';
+let answerReviewBefore = null;
 let results = null;
+let answerSpelling = null;
 
 function go(page, replace) {
   if (location.hash === '#' + page) { renderRoute(); return; }
@@ -308,21 +389,30 @@ function go(page, replace) {
 
 function renderRoute() {
   const requested = location.hash.slice(1);
-  if (current === 'study' && requested !== 'study') stopSpeech();
+  if (['study', 'specimen'].includes(current) && requested !== current) stopSpeech();
   if (noteTimer !== null) save();
   current = screens.includes(requested) ? requested : 'today';
+  if (current === 'answer-spell' && (!answerSpelling || !round || phase !== 'answer' ||
+      answerSpelling.round !== round || answerSpelling.word.id !== round.ids[round.index])) {
+    go('study', true);
+    return;
+  }
   const restoredRound = current === 'study' && !round && state.session;
   if (restoredRound) round = state.session;
   if ((current === 'study' && !round) || (current === 'results' && !results)) {
     go('today', true);
     return;
   }
+  if (current === 'specimen' && !specimenCard()) {
+    go('specimens', true);
+    return;
+  }
   screens.forEach(page => { $('screen-' + page).hidden = page !== current; });
-  const focus = current === 'study' || current === 'results';
+  const focus = ['study', 'answer-spell', 'results', 'specimen'].includes(current);
   $('app-header').hidden = focus;
   $('nav').hidden = focus;
   $('nav').querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + current) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + (current === 'specimens' ? 'practice' : current)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   if (current === 'today') renderToday();
@@ -337,8 +427,11 @@ function renderRoute() {
     if (restoredRound && native) pronounceCard();
   }
   if (current === 'results') renderResults();
+  if (current === 'specimens') renderSpecimenLibrary();
+  if (current === 'specimen') renderSpecimenCard();
   window.scrollTo(0, 0);
-  $(pageHeadings[current]).focus();
+  if (current === 'answer-spell' && !$('answer-spell-input').readOnly) $('answer-spell-input').focus();
+  else $(pageHeadings[current]).focus();
 }
 
 function renderToday() {
@@ -346,7 +439,7 @@ function renderToday() {
   const work = dailyWork();
   const studied = pool.filter(word => state.records[word.id]).length;
   $('today-date').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
-  $('learned-total').textContent = Object.keys(state.records).length;
+  $('learned-total').textContent = words.filter(word => state.records[word.id]).length;
   $('plan-book').textContent = bookName(state.plan.book);
   $('plan-scope').textContent = (state.plan.chapter || '全部章节') + ' · ' + tiers[state.plan.tier];
   $('book-progress').max = Math.max(1, pool.length);
@@ -357,19 +450,26 @@ function renderToday() {
   $('book-progress-text').textContent = '已学 ' + studied + ' / ' + pool.length + ' 词';
   $('daily-new').textContent = work.learned + ' / ' + state.limit;
   $('daily-due').textContent = work.reviewed + ' / ' + state.reviewLimit;
-  $('due-available').textContent = ' · ' + work.due.length + ' 词';
+  const tasks = reviewTasks();
+  const dueCount = work.due.length + tasks.later.length;
+  $('due-available').textContent = ' · ' + dueCount + ' 词';
   const next = nextStudyGroup(work);
   $('start-label').textContent = state.session ? '继续学习' : next && next.kind === 'extra' ? '加练一组' : '开始学习';
-  $('start-due').disabled = Boolean(state.session) || !work.due.length;
+  $('start-due').disabled = Boolean(state.session) || !dueCount;
+  const focus = $('focus-review-count');
+  focus.hidden = !tasks.sameDay.length && !tasks.later.length;
+  focus.textContent = '待回练 ' + tasks.sameDay.length + ' · 重点到期 ' + tasks.later.length;
 }
 
 function scopeLabel(word) {
+  if (word.figure) return '解剖标本 · ' + word.chapter + ' · 图 ' + word.figure.id;
   return bookName(word.book) + ' · ' + word.chapter;
 }
 
 function wordRow(word, detail) {
   return '<article class="word-row"><strong lang="en">' + escapeHtml(word.en) + '</strong><span>' + escapeHtml(word.cn) +
-    '</span><small>' + escapeHtml(detail) + '</small></article>';
+    '</span><small>' + escapeHtml(detail) + '</small><button type="button" class="quiet" data-word-spell="' +
+    escapeHtml(word.id) + '">练习拼写</button></article>';
 }
 
 function setLibrary(scope) {
@@ -433,10 +533,11 @@ function resetCard() {
   phase = 'prompt';
   grade = null;
   feedback = '';
+  answerReviewBefore = null;
 }
 
-function begin(pool, kind, mode, title, source) {
-  round = { kind, mode, title, source, ids: pool.map(word => word.id), index: 0,
+function begin(pool, kind, mode, title, source, flow = false) {
+  round = { kind, mode, title, source, flow, ids: pool.map(word => word.id), index: 0,
     firstPass: pool.length, summary: { good: 0, hard: 0, bad: 0 }, badIds: [], hardIds: [], lastAnswer: null };
   resetCard();
   if (!round.ids.length) { finish(); return; }
@@ -457,7 +558,7 @@ function startToday() {
     return;
   }
   const next = nextStudyGroup(dailyWork());
-  if (next) begin(next.pool, next.kind, 'en', groupTitles[next.kind], 'today');
+  if (next) begin(next.pool, next.kind, next.mode || 'en', groupTitles[next.kind], 'today', next.kind !== 'extra');
   else begin([], 'daily', 'en', groupTitles.daily, 'today');
 }
 
@@ -488,6 +589,12 @@ function pronounceCard() {
 
 function showAnswer(rating, caption) {
   const firstReveal = phase !== 'answer';
+  const key = reviewKey(round.ids[round.index], round.mode);
+  if (firstReveal) answerReviewBefore = state.reviewQueue[key] || null;
+  if (rating !== 'good' && (!answerReviewBefore || answerReviewBefore.day !== dateKey())) {
+    state.reviewQueue[key] = freshTicket();
+    save();
+  }
   grade = rating;
   feedback = caption || grades[rating];
   phase = 'answer';
@@ -498,6 +605,99 @@ function showAnswer(rating, caption) {
 
 function spellingKey(value) {
   return value.toLowerCase().trim().replace(/[’']/g, '').replace(/[-–…]/g, ' ').replace(/\s+/g, ' ');
+}
+
+function spellingResult(word, value, assisted) {
+  const match = [word.en].concat(aliasesFor(word)).some(term => spellingKey(value) === spellingKey(term));
+  return match ? (assisted ? 'hard' : 'good') : 'bad';
+}
+
+const spellingInputAttrs = ' type="text" lang="en" inputmode="text" placeholder="写出对应英文" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"';
+
+function openAnswerSpelling() {
+  if (current !== 'study' || !round || phase !== 'answer' || round.mode === 'spell') return;
+  const word = wordById.get(round.ids[round.index]);
+  answerSpelling = { word, round, assisted: false };
+  $('answer-spell-prompt').textContent = word.cn;
+  $('answer-spell-input').value = '';
+  $('answer-spell-input').readOnly = false;
+  $('answer-spell-hint').disabled = false;
+  $('answer-spell-check').hidden = false;
+  $('answer-spell-done').hidden = true;
+  $('answer-spell-status').textContent = '';
+  $('answer-spell-solution').textContent = '';
+  $('answer-spell-solution').hidden = true;
+  go('answer-spell');
+}
+
+function bindSpellingSwipe() {
+  const body = $('study-body');
+  let start = null;
+  body.addEventListener('touchstart', event => {
+    start = null;
+    const entry = $('open-answer-spell');
+    if (event.touches.length !== 1 || !entry ||
+        event.target.closest('button, a, input, textarea, select, summary, [contenteditable]')) return;
+    const touch = event.touches[0];
+    if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) return;
+    start = { entry, finger: touch.identifier, x: touch.clientX, y: touch.clientY };
+  }, { passive: true });
+
+  body.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+
+  body.addEventListener('touchend', event => {
+    const gesture = start;
+    start = null;
+    if (!gesture || event.touches.length || !body.contains(gesture.entry) ||
+        (window.getSelection() && !window.getSelection().isCollapsed)) return;
+    const touch = event.changedTouches[0];
+    if (!touch || touch.identifier !== gesture.finger) return;
+    const left = gesture.x - touch.clientX;
+    const vertical = Math.abs(gesture.y - touch.clientY);
+    if (left < 64 || left < vertical * 1.7) return;
+    openAnswerSpelling();
+  }, { passive: true });
+}
+
+function bindAnswerSpelling() {
+  const form = $('answer-spell-form');
+  const input = $('answer-spell-input');
+  const hint = $('answer-spell-hint');
+  const status = $('answer-spell-status');
+  const solution = $('answer-spell-solution');
+  $('exit-answer-spell').onclick = $('answer-spell-done').onclick = () => history.back();
+  hint.onclick = () => {
+    if (!answerSpelling || input.readOnly) return;
+    answerSpelling.assisted = true;
+    status.textContent = '首字母 ' + answerSpelling.word.en.charAt(0);
+    input.focus();
+  };
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (!answerSpelling || input.readOnly || !input.value.trim()) return;
+    const { word, assisted } = answerSpelling;
+    const rating = spellingResult(word, input.value, assisted);
+    recordGrade(word, rating, 'spelling');
+    const key = reviewKey(word.id, 'spell');
+    trackReview(word.id, 'spell', rating, state.reviewQueue[key]);
+    status.textContent = rating === 'good' ? '拼写正确' : rating === 'hard' ? '拼写正确（使用提示），已安排回练' :
+      '拼写有误，已安排回练。';
+    solution.textContent = word.en;
+    solution.hidden = false;
+    input.readOnly = true;
+    hint.disabled = true;
+    $('answer-spell-check').hidden = true;
+    $('answer-spell-done').hidden = false;
+    save();
+    $('answer-spell-done').focus();
+  };
+}
+
+function specimenStudyImage(word, revealed) {
+  if (!word.figure || (!revealed && word.figure.labelledOnly)) return '';
+  const file = specimenAssetPath + encodeURIComponent(word.figure.id) + (revealed ? '' : '-quiz') + '.jpg';
+  return '<figure class="study-specimen"><img src="' + escapeHtml(file) + '" alt="' +
+    (revealed ? '标本图及原图标注' : '标本图，已遮住名称') + '"></figure>';
 }
 
 function choiceItems(word) {
@@ -583,9 +783,12 @@ function renderStudy() {
   const isRepeat = round.index >= round.firstPass;
   const stageIndex = isRepeat ? round.index - round.firstPass : round.index;
   const stageLength = isRepeat ? round.ids.length - round.firstPass : round.firstPass;
-  const kind = round.kind === 'relearn' || isRepeat ? '本组回练' : !state.records[word.id] ? '新词' :
-    (round.kind === 'daily' || round.kind === 'due') ? '到期复习' : '已学词';
-  const context = '<p class="study-context">' + escapeHtml(scopeLabel(word)) + ' · ' + (word.core ? '必背' : '拓展') + '</p>';
+  const ticket = state.reviewQueue[reviewKey(word.id, round.mode)];
+  const kind = round.kind === 'scheduled' ? (ticket && ticket.day === dateKey() ? '今日回练' : '跨日复习') :
+    (round.kind === 'relearn' || isRepeat ? '本组回练' : !state.records[word.id] ? '新词' :
+      (round.kind === 'daily' || round.kind === 'due') ? '到期复习' : '已学词');
+  const context = '<p class="study-context">' + escapeHtml(scopeLabel(word)) +
+    (word.figure ? '' : ' · ' + (word.core ? '必背' : '拓展')) + '</p>';
   const term = '<h2 class="study-term" lang="en">' + escapeHtml(word.en) + '</h2>';
   const audio = '<button type="button" id="play-word" class="voice-button" aria-label="播放发音"><span class="voice-icon" aria-hidden="true"></span></button>';
   const row = (left, right) => '<div class="action-row">' + left + right + '</div>';
@@ -617,21 +820,24 @@ function renderStudy() {
     const aliases = synonyms.length ? '<p class="muted">同义词 <span lang="en">' + escapeHtml(synonyms.join(' / ')) + '</span></p>' : '';
     const correction = (round.mode === 'en' || round.mode === 'cn') && grade !== 'bad' ?
       action('mark-missed', '改为没记住', 'quiet correction') : '';
-    const more = round.index + 1 < round.ids.length ||
-      (round.kind !== 'relearn' && round.index < round.firstPass && (grade !== 'good' || relearnIds(round).length));
+    const more = round.flow || round.index + 1 < round.ids.length ||
+      (round.kind !== 'relearn' && round.index < round.firstPass && (grade !== 'good' || pendingRepeats(round).length));
     setContent('<div class="answer-head">' + context + '<div class="term-and-audio">' + term + audio + '</div><div class="answer-summary">' +
       '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p><p class="answer-label" data-grade="' + grade + '">' +
       escapeHtml(feedback) + '</p></div></div><section class="answer-module definition-module"><h3>' +
-      reference.heading + '</h3>' + definition + aliases + '</section>' + parts + example + courseReview(word) + personalNoteMarkup(word),
+      reference.heading + '</h3>' + definition + aliases + '</section>' + specimenStudyImage(word, true) +
+      (round.mode !== 'spell' ? action('open-answer-spell', '练习拼写 <small>也可左滑</small>', 'secondary answer-spell-entry') : '') +
+      parts + example + courseReview(word) + personalNoteMarkup(word),
       correction + action('next-word', more ? '下一词' : '结束本轮', 'primary wide'));
     $('next-word').onclick = advance;
     if ($('mark-missed')) $('mark-missed').onclick = () => showAnswer('bad');
     if ($('play-example')) $('play-example').onclick = () => speak(reference.example);
+    if ($('open-answer-spell')) $('open-answer-spell').onclick = openAnswerSpelling;
     bindPersonalNote(word);
   } else if (round.mode === 'spell') {
     setContent('<div class="spell-stage">' + context + '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>' +
       '<form id="spell-form"><label for="typed" class="sr-only">写出对应英文</label>' +
-      '<input id="typed" type="text" lang="en" inputmode="text" placeholder="写出对应英文" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">' +
+      '<input id="typed"' + spellingInputAttrs + '>' +
       '<p id="spell-clue" role="status" hidden></p></form></div>',
       '<div class="spell-controls">' + action('spell-hint', '提示', 'secondary') + audio +
       action('spell-check', '核对拼写', 'primary') + '</div>' +
@@ -647,10 +853,9 @@ function renderStudy() {
     function checkSpelling() {
       const value = $('typed').value.trim();
       if (!value) { $('typed').focus(); return; }
-      const match = [word.en].concat(aliasesFor(word)).some(term => spellingKey(value) === spellingKey(term));
-      const assisted = !$('spell-clue').hidden;
-      showAnswer(match ? assisted ? 'hard' : 'good' : 'bad',
-        match ? assisted ? '拼写正确（使用提示）' : '拼写正确' : '你的答案：' + value);
+      const assisted = !$('spell-clue').hidden || $('spell-clue').dataset.assisted === 'true';
+      const rating = spellingResult(word, value, assisted);
+      showAnswer(rating, rating === 'good' ? '拼写正确' : rating === 'hard' ? '拼写正确（使用提示）' : '你的答案：' + value);
     }
     $('spell-form').onsubmit = event => { event.preventDefault(); checkSpelling(); };
     $('spell-check').onclick = checkSpelling;
@@ -666,10 +871,12 @@ function renderStudy() {
   } else {
     const prompt = '<div class="recall-focus"><p class="study-kind">' + kind + '</p>' +
       (forward ? term : '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>') +
-      '<div class="recall-details">' + context + (forward ? audio : '') + '</div></div>';
+      '<div class="recall-details">' + context + (forward ? audio : '') + '</div>' +
+      specimenStudyImage(word, false) + '</div>';
     if (phase === 'hint') {
       const example = forward && explainWord(word).example;
-      const cue = forward ? (example || word.note).split(word.cn).join('…') : '以 ' + word.en.charAt(0) + ' 开头。';
+      const cue = forward ? (word.figure ? '中文名称以「' + word.cn.charAt(0) + '」开头。' :
+        (example || word.note).split(word.cn).join('…')) : '以 ' + word.en.charAt(0) + ' 开头。';
       setContent('<div class="recall-stage">' + prompt + '<div class="note"><div class="module-heading"><strong>' +
         (example ? '例句提示' : '回忆提示') + '</strong>' +
         (example ? action('play-hint', '朗读例句', 'quiet') : '') + '</div><p>' +
@@ -688,7 +895,10 @@ function renderStudy() {
       $('show-hint').onclick = hint;
     }
   }
-  if ($('play-word')) $('play-word').onclick = () => speak(word.en);
+  if ($('play-word')) $('play-word').onclick = () => {
+    if (round.mode === 'spell' && $('spell-clue')) $('spell-clue').dataset.assisted = 'true';
+    speak(word.en);
+  };
 }
 
 function advance() {
@@ -697,18 +907,20 @@ function advance() {
   const previous = state.records[word.id] || null;
   const errors = errorModes(previous);
   let errorKind = round.mode === 'spell' ? 'spelling' : 'recognition';
-  if (['missed', 'relearn'].includes(round.kind) && round.mode === 'en' && errors.context && !errors.recognition) errorKind = 'context';
+  if (['missed', 'relearn', 'scheduled'].includes(round.kind) && round.mode === 'en' && errors.context && !errors.recognition) errorKind = 'context';
   recordGrade(word, grade, errorKind);
+  trackReview(word.id, round.mode, grade, answerReviewBefore);
   const previousWeak = round.badIds.includes(word.id) ? 'bad' : round.hardIds.includes(word.id) ? 'hard' : null;
-  round.lastAnswer = { id: word.id, grade, previous, previousWeak, updated: state.records[word.id].updated };
+  round.lastAnswer = { id: word.id, grade, previous, previousWeak, previousTicket: answerReviewBefore,
+    updated: state.records[word.id].updated };
   round.summary[grade]++;
   round.badIds = round.badIds.filter(id => id !== word.id);
   round.hardIds = round.hardIds.filter(id => id !== word.id);
   if (grade === 'bad') round.badIds.push(word.id);
   if (grade === 'hard') round.hardIds.push(word.id);
   round.index++;
-  if (round.index === round.firstPass && round.kind !== 'relearn') {
-    const repeats = shuffled(relearnIds(round));
+  if (round.index === round.firstPass && !round.flow && round.kind !== 'relearn') {
+    const repeats = shuffled(pendingRepeats(round));
     if (repeats.length > 1 && repeats[0] === word.id) repeats.push(repeats.shift());
     round.ids.push(...repeats);
   }
@@ -732,6 +944,11 @@ function undoAnswer(study) {
   const last = study.lastAnswer;
   if (last.previous) state.records[last.id] = last.previous;
   else delete state.records[last.id];
+  if (Object.prototype.hasOwnProperty.call(last, 'previousTicket')) {
+    const key = reviewKey(last.id, study.mode);
+    if (last.previousTicket) state.reviewQueue[key] = last.previousTicket;
+    else delete state.reviewQueue[key];
+  }
   study.index--;
   study.summary[last.grade]--;
   study.badIds = study.badIds.filter(id => id !== last.id);
@@ -751,6 +968,13 @@ function undoAnswer(study) {
 }
 
 function finish() {
+  if (round.flow && round.ids.length) {
+    const next = nextDailyGroup(dailyWork());
+    if (next) {
+      begin(next.pool, next.kind, next.mode || 'en', groupTitles[next.kind], 'today', true);
+      return;
+    }
+  }
   results = round;
   if (state.session === round) state.session = null;
   round = null;
@@ -760,6 +984,13 @@ function finish() {
 
 function relearnIds(study) {
   return study.badIds.concat(study.hardIds);
+}
+
+function pendingRepeats(study) {
+  return relearnIds(study).filter(id => {
+    const ticket = state.reviewQueue[reviewKey(id, study.mode)];
+    return ticket && ticket.day === dateKey() && !ticket.repeated;
+  });
 }
 
 function renderResults() {
@@ -812,6 +1043,7 @@ function renderExam() {
       const word = wordById.get(question[1].toLowerCase());
       if (word && (!right || errorModes(state.records[word.id]).context)) {
         recordGrade(word, right ? 'good' : 'bad', 'context');
+        trackReview(word.id, 'en', right ? 'good' : 'bad', state.reviewQueue[reviewKey(word.id, 'en')]);
         save();
       }
       $('exam-feedback').innerHTML = '<p>' + (right ? '正确。' : '回答错误。') + escapeHtml(question[5]) +
@@ -874,7 +1106,8 @@ $('open-settings').onclick = () => go('settings');
 $('plan-settings').onclick = () => go('settings');
 $('start').onclick = startToday;
 $('start-due').onclick = () => {
-  if (!state.session) begin(dailyWork().due.slice(0, state.groupSize), 'due', 'en', groupTitles.due, 'today');
+  const next = nextStudyGroup(dailyWork(), true);
+  if (!state.session && next) begin(next.pool, next.kind, next.mode || 'en', groupTitles[next.kind], 'today');
 };
 $('change-book').onclick = () => setLibrary(state.plan);
 $('open-active-book').onclick = () => setLibrary(state.plan);
@@ -902,6 +1135,11 @@ $('use-book').onclick = () => {
   go('today');
 };
 $('start-chapter').onclick = () => begin(shuffled(libraryMatches()).slice(0, 30), 'chapter', 'en', library.chapter || bookName(library.book), 'books');
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-word-spell]');
+  const word = button && wordById.get(button.dataset.wordSpell);
+  if (word) begin([word], 'word-spell', 'spell', '单词拼写', current);
+});
 $('mistake-kind').onchange = renderMistakes;
 $('start-mistakes').onclick = () => {
   const pool = missedWords();
@@ -916,7 +1154,7 @@ $('study-undo').onclick = () => undoAnswer(round);
 $('result-undo').onclick = () => undoAnswer(results);
 $('result-continue').onclick = () => {
   const next = nextStudyGroup(dailyWork(), results.kind === 'due');
-  if (next) begin(next.pool, next.kind, 'en', groupTitles[next.kind], 'today');
+  if (next) begin(next.pool, next.kind, next.mode || 'en', groupTitles[next.kind], 'today', !results.flow && results.kind !== 'due' && next.kind !== 'extra');
   else renderResults();
 };
 $('result-retry').onclick = () => begin(shuffled(relearnIds(results)).map(id => wordById.get(id)), 'relearn', results.mode, '重点回练', results.source);
@@ -939,6 +1177,10 @@ $('export').onclick = exportProgress;
 $('import').onclick = () => $('file').click();
 $('file').onchange = importProgress;
 document.querySelectorAll('[data-route]').forEach(button => { button.onclick = () => go(button.dataset.route); });
+bindSpecimens();
+bindUpdates();
+bindSpellingSwipe();
+bindAnswerSpelling();
 document.querySelectorAll('[data-practice]').forEach(button => { button.onclick = () =>
   begin(shuffled(scopeWords(state.plan)).slice(0, 30), 'practice', button.dataset.practice, button.querySelector('strong').textContent, 'practice'); });
 $('exam-start').onclick = () => { examRound = { items: shuffled(questions), index: 0, correct: 0 }; renderExam(); };

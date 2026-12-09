@@ -130,6 +130,57 @@ progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 5
 .practice-list button { display: block; width: 100%; min-height: 64px; text-align: left; border: 1px solid var(--border); background: var(--surface); margin-bottom: 8px; }
 .practice-list button strong, .practice-list button span { display: block; }
 .practice-list button span { color: var(--muted); font-size: 14px; }
+.practice-list .specimen-entry { border-color: #cfbde8; background: var(--soft); color: var(--accent-dark); }
+.specimen-library { display: grid; gap: 12px; }
+.specimen-library select { margin-top: 4px; }
+.specimen-list-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.specimen-quiz-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.specimen-term-actions { display: flex; flex-direction: column; flex-shrink: 0; }
+.study-specimen { margin: 12px 0; }
+.study-specimen img { display: block; max-width: 100%; width: auto; max-height: 28vh; margin: 0 auto; object-fit: contain; background: white; border-radius: 9px; }
+.answer-spell-entry { width: 100%; margin-top: 12px; }
+.answer-spell-entry small { margin-left: 6px; color: var(--muted); font-weight: 400; }
+.study-body[data-phase="answer"] { touch-action: pan-y pinch-zoom; }
+#answer-spell-input { min-height: 54px; border-color: #d4c8e8; font-size: 18px; }
+#answer-spell-status { margin-top: 9px; }
+#answer-spell-solution { margin-top: 5px; font-size: 20px; font-weight: 700; overflow-wrap: break-word; }
+#focus-review-count { grid-column: 1 / -1; text-align: center; font-size: 13px; }
+#check-update, .update-link { margin-top: 10px; }
+.update-link { display: inline-block; padding: 9px 14px; border: 1px solid var(--border); border-radius: 14px; }
+#specimen-list { display: grid; gap: 7px; }
+.specimen-list-item { display: grid; grid-template-columns: 55px minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; padding: 12px; text-align: left; background: var(--surface); border-color: var(--border); }
+.specimen-list-item > span:last-child > * { display: block; overflow-wrap: break-word; }
+.specimen-list-item small { color: var(--muted); margin-top: 2px; }
+.specimen-number { color: var(--accent-dark); background: var(--soft); border-radius: 8px; padding: 3px 5px; text-align: center; font-variant-numeric: tabular-nums; }
+.specimen-screen .focus-header { grid-template-columns: minmax(95px, 1fr) minmax(0, 1.2fr) minmax(65px, 1fr); }
+#specimen-position { justify-self: end; font-variant-numeric: tabular-nums; font-size: 13px; }
+.specimen-display-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.specimen-display-mode [aria-pressed="true"] { background: var(--soft); color: var(--accent-dark); border-color: #cfbde8; }
+.specimen-term-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 7px; }
+.specimen-term-tools h2 { font-size: 16px; }
+.specimen-term-tools select { width: auto; font-size: 14px; }
+.specimen-term-nav { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 6px; margin: 8px 0; }
+.specimen-term-nav button { padding-left: 4px; padding-right: 4px; }
+.specimen-screen[data-view="term"] #specimen-image-frame:not(.zoomed) img { max-height: 35vh; }
+.specimen-screen[data-view="term"] .specimen-actions { grid-template-columns: 1fr 1fr; }
+#specimen-title, #specimen-instruction { margin: 5px 0 0; overflow-wrap: break-word; }
+#specimen-instruction:empty { display: none; }
+.specimen-figure { margin: 12px 0; }
+#specimen-image-frame { overflow: auto; background: #fff; border: 1px solid var(--border); border-radius: 13px; }
+#specimen-image { display: block; width: 100%; height: auto; min-height: 70px; max-height: 62vh; object-fit: contain; }
+#specimen-image-frame.zoomed { max-height: 69vh; }
+#specimen-image-frame.zoomed img { width: 175%; max-height: none; }
+.specimen-figure figcaption { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; }
+#specimen-zoom { white-space: nowrap; padding-right: 0; font-size: 13px; }
+#specimen-answers h2 { margin: 3px 0 8px; }
+#specimen-answers ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 15px; }
+#specimen-answers li { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 9px 12px; overflow-wrap: anywhere; }
+#specimen-answers li + li { border-top: 1px solid var(--border); }
+#specimen-answers li small { display: block; color: var(--muted); margin-top: 2px; }
+#specimen-answers li .specimen-note { color: var(--bad); }
+#specimen-answers button { flex-shrink: 0; padding: 4px 7px; }
+.specimen-actions { position: sticky; bottom: 0; display: grid; grid-template-columns: minmax(66px, 1fr) minmax(104px, 1.5fr) minmax(66px, 1fr); gap: 6px; margin-top: auto; padding: 10px 0 14px; background: var(--study-paper); }
+.specimen-actions button { padding-right: 4px; padding-left: 4px; }
 .focus-screen { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 0 20px; background: linear-gradient(165deg, #ebe3f8 0%, var(--study-paper) 400px); }
 .focus-header { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr); min-height: 57px; gap: 4px; }
 .focus-header h1 { text-align: center; font-size: 16px; letter-spacing: normal; }
