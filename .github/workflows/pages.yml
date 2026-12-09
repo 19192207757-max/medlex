@@ -19,7 +19,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // empty')
+          tag=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            --jq '.[] | select((.draft or .prerelease) | not) | select(any(.assets[]; .name == "Medlex.apk")) | .tag_name' |
+            sed -n '1p')
           if [ -n "$tag" ]; then
             gh release download "$tag" --pattern Medlex.apk --dir web/downloads
           fi
