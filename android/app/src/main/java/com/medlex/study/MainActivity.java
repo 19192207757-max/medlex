@@ -1,6 +1,9 @@
 package com.medlex.study;
 import android.app.Activity;import android.os.Bundle;import android.content.Intent;import android.net.Uri;import android.webkit.*;import android.speech.tts.TextToSpeech;import android.widget.Toast;import java.util.Locale;import java.io.OutputStream;import java.nio.charset.StandardCharsets;
 import android.util.Base64;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
+import android.os.Build;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.URL;
@@ -62,6 +65,14 @@ public class MainActivity extends Activity {
   }));
   web.loadUrl("file:///android_asset/index.html");
  }
+
+ @Override protected void onNewIntent(Intent intent) {
+  super.onNewIntent(intent);
+  if (StudyWidget.OPEN_TODAY.equals(intent.getAction())) {
+   web.evaluateJavascript("if (window.medlexOpenToday) window.medlexOpenToday()", null);
+  }
+ }
+
  private void playSpeech(String text, boolean automatic) {
   if (!voiceInitialized) {
    pendingSpeech = text;
@@ -99,6 +110,25 @@ public class MainActivity extends Activity {
  }
 
  public class Bridge {
+  @JavascriptInterface public void updateStudyWidget(String day, String status, int learned, int reviewed) {
+   StudyWidget.saveToday(getApplicationContext(), day, status, learned, reviewed);
+  }
+
+  @JavascriptInterface public void addStudyWidget() {
+   runOnUiThread(() -> {
+    if (isDestroyed() || isFinishing()) return;
+    AppWidgetManager manager = AppWidgetManager.getInstance(MainActivity.this);
+    if (Build.VERSION.SDK_INT >= 26 && manager.isRequestPinAppWidgetSupported()) {
+     try {
+      if (manager.requestPinAppWidget(new ComponentName(MainActivity.this, StudyWidget.class), null, null)) return;
+     } catch (IllegalStateException | SecurityException error) {
+      // Some launchers decline direct pinning. The widget is still available in their picker.
+     }
+    }
+    Toast.makeText(MainActivity.this, R.string.study_widget_pin_help, Toast.LENGTH_LONG).show();
+   });
+  }
+
   @JavascriptInterface public void checkForUpdates() {
    new Thread(() -> {
     String encoded = fetchReleases();

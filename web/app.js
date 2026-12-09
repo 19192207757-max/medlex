@@ -168,7 +168,9 @@ function save() {
     message('');
   } catch (error) {
     message('进度未能保存，请在设置中导出备份。');
+    return;
   }
+  syncStudyWidget();
 }
 
 function dateKey(now = new Date()) {
@@ -279,6 +281,22 @@ function pickGroup(fresh, review, preferenceNew, preferenceReview) {
 function nextDailyGroup(work) {
   if (work.dailyNew.length) return { pool: work.dailyNew.slice(0, state.groupSize), kind: 'daily' };
   return nextReviewGroup() || (work.dailyReview.length ? { pool: work.dailyReview.slice(0, state.groupSize), kind: 'due' } : null);
+}
+
+function syncStudyWidget() {
+  if (!native || typeof native.updateStudyWidget !== 'function') return;
+  const day = dateKey();
+  const work = dailyWork();
+  const tasks = reviewTasks();
+  const hasWork = work.dailyNew.length || work.dailyReview.length || tasks.sameDay.length || tasks.later.length ||
+    (state.session && state.session.flow);
+  const studied = work.learned + work.reviewed > 0 || Object.values(state.records).some(record => reviewedOn(record, day) || record.first === day);
+  const status = hasWork ? (studied ? 'active' : 'pending') : (studied ? 'done' : 'empty');
+  try {
+    native.updateStudyWidget(day, status, work.learned, work.reviewed);
+  } catch (error) {
+    console.warn('Unable to update the study widget', error);
+  }
 }
 
 function nextStudyGroup(work, dueOnly = false) {
@@ -1179,6 +1197,11 @@ $('file').onchange = importProgress;
 document.querySelectorAll('[data-route]').forEach(button => { button.onclick = () => go(button.dataset.route); });
 bindSpecimens();
 bindUpdates();
+if (native && typeof native.addStudyWidget === 'function') {
+  $('study-widget-settings').hidden = false;
+  $('add-study-widget').onclick = () => native.addStudyWidget();
+  window.medlexOpenToday = () => go('today', true);
+}
 bindSpellingSwipe();
 bindAnswerSpelling();
 document.querySelectorAll('[data-practice]').forEach(button => { button.onclick = () =>
@@ -1204,8 +1227,15 @@ document.addEventListener('keydown', event => {
 });
 window.addEventListener('hashchange', renderRoute);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', fitSpellingViewport);
-document.addEventListener('visibilitychange', () => { if (document.hidden && noteTimer !== null) save(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && noteTimer !== null) save();
+  if (!document.hidden) {
+    if (current === 'today') renderToday();
+    syncStudyWidget();
+  }
+});
 renderRoute();
+syncStudyWidget();
 
 if (!native && (location.protocol === 'https:' || location.protocol === 'http:') && window.isSecureContext && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(console.warn);

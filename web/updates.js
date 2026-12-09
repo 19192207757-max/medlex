@@ -1,6 +1,6 @@
 'use strict';
 
-const medlexVersion = '1.9.3';
+const medlexVersion = '1.9.4';
 const releaseApi = 'https://api.github.com/repos/19192207757-max/medlex/releases?per_page=10';
 const releaseBase = 'https://github.com/19192207757-max/medlex/releases/download/';
 

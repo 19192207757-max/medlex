@@ -1,0 +1,13 @@
+<resources>
+    <string name="study_widget_name">医词打卡</string>
+    <string name="study_widget_description">查看今日医学英语学习状态，点击打开今日任务。</string>
+    <string name="study_widget_brand">MEDLEX · 医词</string>
+    <string name="study_widget_pending">今日待打卡</string>
+    <string name="study_widget_active">今日学习中</string>
+    <string name="study_widget_done">今日已打卡</string>
+    <string name="study_widget_empty">今日暂无待学</string>
+    <string name="study_widget_open">打开今日任务</string>
+    <string name="study_widget_progress">新词 %1$d · 复习 %2$d</string>
+    <string name="study_widget_arrow">↗</string>
+    <string name="study_widget_pin_help">请在桌面的「窗口小工具」中添加医词打卡</string>
+</resources>

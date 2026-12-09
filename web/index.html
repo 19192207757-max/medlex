@@ -8,15 +8,15 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.3">
-  <script defer src="terms.js?v=1.9.3"></script>
-  <script defer src="details.js?v=1.9.3"></script>
-  <script defer src="definitions.js?v=1.9.3"></script>
-  <script defer src="associations.js?v=1.9.3"></script>
+  <link rel="stylesheet" href="app.css?v=1.9.4">
+  <script defer src="terms.js?v=1.9.4"></script>
+  <script defer src="details.js?v=1.9.4"></script>
+  <script defer src="definitions.js?v=1.9.4"></script>
+  <script defer src="associations.js?v=1.9.4"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.3"></script>
-  <script defer src="updates.js?v=1.9.3"></script>
-  <script defer src="app.js?v=1.9.3"></script>
+  <script defer src="specimen.js?v=1.9.4"></script>
+  <script defer src="updates.js?v=1.9.4"></script>
+  <script defer src="app.js?v=1.9.4"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -190,6 +190,11 @@
         </form>
         <label class="check-setting"><input id="auto-speak" type="checkbox"> 切词和查看释义时自动发音</label>
         <p class="muted keyboard-help">电脑快捷键：1 不认识，2 我认识，空格看提示或下一词，Z 撤回上一词。</p>
+      </div>
+      <div id="study-widget-settings" class="surface" hidden>
+        <h2>桌面打卡提醒</h2>
+        <p class="muted">在桌面看今日进度，点击小组件可打开今日任务。也可以从桌面的「窗口小工具」添加医词打卡。</p>
+        <button id="add-study-widget" class="secondary" type="button">添加小组件</button>
       </div>
       <div class="surface">
         <h2>学习进度备份</h2>
