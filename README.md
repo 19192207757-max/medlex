@@ -7,6 +7,10 @@
 
 学习时可以撤回上一词的评分，恢复原有复习时间和错词状态。完成一轮后，可立即回练没认出或靠提示认出的词。电脑端支持 `1`、`2`、空格和 `Z`，对应的操作可在设置中查看。
 
+每日新词、复习和每组词数可单独调整。今日任务按剩余额度分组，组末可继续学习或加练。完成的词即时保存，未完成的当日学习或加练组可续学。
+
+词卡释义页提供同义词、课程联想和成组对照。个人课程笔记在设备本机保存，并随进度 JSON 导出。
+
 网页版首次在线加载后可离线使用。支持 PWA 的浏览器可以把网页添加到主屏幕。安卓应用支持 Android 6.0 及以上，安装包自带词库。英语发音依赖设备的语音服务。进度保存在使用的浏览器或应用内，可在设置中导出或导入 JSON。
 
 ## 开发
@@ -14,6 +18,8 @@
 网页和 Android WebView 共用 `web` 下的学习界面和词库。`web/terms.js` 保存词条、词根和全英题。给词条分章时保留已有的 `id`，以便接续学习进度。`medlex_anki.tsv` 是对应的 Anki 词库，三列依次为英文、释义与提示、标签。解剖名词的参考框架可查阅 [IFAA 解剖学术语](https://ifaa.net/committees/anatomical-terminology-fipat/fipat-ifaa-terminologies/)，必背范围以本课程资料为准。
 
 `web/details.js` 保存重点词的中英名词解释、原创双语医学例句和人工标注的构词拆解。构词可参考 [MedlinePlus 医学构词表](https://medlineplus.gov/appendixa.html)，组织学和发育用语可参考 [OpenStax Anatomy and Physiology 2e](https://openstax.org/details/books/anatomy-and-physiology-2e)。
+
+`web/associations.js` 保存同义词和课程对照组。组内词条用已有的 `id` 引用，以便在相关词卡共享同一组记忆线索。
 
 网页可用静态文件服务器预览，PWA 离线缓存需要 HTTPS 或本地回环地址。更改网页资源时，更新 `index.html` 中的版本参数和 `sw.js` 的缓存清单。
 

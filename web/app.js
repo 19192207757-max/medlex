@@ -3,11 +3,16 @@
 const $ = id => document.getElementById(id);
 const storageKey = 'medlex.study.v1';
 const native = window.MedlexNative;
-const limits = [10, 15, 20, 30, 40];
+const groupTitles = { daily: '今日学习', extra: '加练一组', due: '到期复习' };
 const tiers = { all: '全部', core: '必背', extra: '拓展' };
 const grades = { good: '认识', hard: '提示后想起', bad: '不认识' };
 const errorLabels = { recognition: '认词与回忆', spelling: '拼写', context: '全英题干' };
 const wordById = new Map(words.map(word => [word.id, word]));
+const groupsByWord = new Map();
+associations.forEach(group => group.rows.forEach(([id]) => {
+  if (!groupsByWord.has(id)) groupsByWord.set(id, []);
+  groupsByWord.get(id).push(group);
+}));
 const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'results', 'exam', 'roots'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
@@ -43,24 +48,33 @@ function normalizeRecord(record) {
     lapses: Math.max(0, Number(record.lapses) || 0), updated: Number(record.updated) || 0, errors };
 }
 
+function validCount(value, minimum = 0) {
+  return Number.isInteger(value) && value >= minimum && value <= words.length;
+}
+
 function normalizeState(source) {
-  if (!source || !source.records || typeof source.records !== 'object' || Array.isArray(source.records) || !limits.includes(source.limit)) {
+  if (!source || !source.records || typeof source.records !== 'object' || Array.isArray(source.records) || !validCount(source.limit)) {
     throw new Error('Invalid progress');
   }
   const records = {};
+  const notes = {};
   words.forEach(word => {
     const record = normalizeRecord(source.records[word.id]);
     if (record) records[word.id] = record;
+    const note = source.notes && source.notes[word.id];
+    if (typeof note === 'string' && note.trim()) notes[word.id] = note.slice(0, 4000);
   });
-  const result = { records, limit: source.limit, plan: validPlan(source.plan, allWords), session: null,
+  const result = { records, notes, limit: source.limit, reviewLimit: validCount(source.reviewLimit) ? source.reviewLimit : 40,
+    groupSize: validCount(source.groupSize, 1) ? source.groupSize : 10, plan: validPlan(source.plan, allWords), session: null,
     autoSpeak: source.autoSpeak !== false };
   const saved = source.session;
-  if (saved && saved.kind === 'daily' && Array.isArray(saved.ids) && saved.ids.every(id => wordById.has(id)) &&
+  if (saved && Object.prototype.hasOwnProperty.call(groupTitles, saved.kind) &&
+      Array.isArray(saved.ids) && saved.ids.every(id => wordById.has(id)) &&
       new Set(saved.ids).size === saved.ids.length && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < saved.ids.length) {
     const completed = new Set(saved.ids.slice(0, saved.index));
     const validIds = ids => Array.isArray(ids) ? Array.from(new Set(ids.filter(id => completed.has(id)))) : [];
     result.session = {
-      kind: 'daily', mode: 'en', title: '今日学习', source: 'today', ids: saved.ids,
+      kind: saved.kind, mode: 'en', title: groupTitles[saved.kind], source: 'today', ids: saved.ids,
       index: saved.index, summary: { good: 0, hard: 0, bad: 0 },
       badIds: validIds(saved.badIds), hardIds: validIds(saved.hardIds), lastAnswer: null
     };
@@ -78,7 +92,9 @@ function normalizeState(source) {
   return result;
 }
 
-let state = { records: {}, limit: 20, plan: Object.assign({}, newPlan), session: null, autoSpeak: true };
+let state = { records: {}, notes: {}, limit: 20, reviewLimit: 40, groupSize: 10,
+  plan: Object.assign({}, newPlan), session: null, autoSpeak: true };
+let noteTimer = null;
 try {
   const stored = (native && native.loadProgress()) || localStorage.getItem(storageKey);
   if (stored) state = normalizeState(JSON.parse(stored));
@@ -87,6 +103,7 @@ try {
 }
 
 function save() {
+  if (noteTimer !== null) { clearTimeout(noteTimer); noteTimer = null; }
   try {
     const json = JSON.stringify(state);
     if (native) {
@@ -100,8 +117,7 @@ function save() {
   }
 }
 
-function dateKey() {
-  const now = new Date();
+function dateKey(now = new Date()) {
   const two = number => ('0' + number).slice(-2);
   return now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
 }
@@ -122,10 +138,40 @@ function dueWords(pool) {
     .sort((a, b) => state.records[a.id].due - state.records[b.id].due);
 }
 
-function newWords(pool) {
+function reviewedOn(record, today) {
+  return record.first !== today && record.updated > 0 && dateKey(new Date(record.updated)) === today;
+}
+
+function dailyWork() {
   const today = dateKey();
-  const already = Object.values(state.records).filter(record => record.first === today).length;
-  return pool.filter(word => !state.records[word.id]).slice(0, Math.max(0, state.limit - already));
+  const records = Object.values(state.records);
+  const learned = records.filter(record => record.first === today).length;
+  const reviewed = records.filter(record => reviewedOn(record, today)).length;
+  const scope = scopeWords(state.plan);
+  const due = dueWords(scope);
+  const fresh = scope.filter(word => !state.records[word.id]);
+  const pending = due.filter(word => !reviewedOn(state.records[word.id], today) && state.records[word.id].first !== today);
+  return { learned, reviewed, due, fresh, dailyNew: fresh.slice(0, Math.max(0, state.limit - learned)),
+    dailyReview: pending.slice(0, Math.max(0, state.reviewLimit - reviewed)) };
+}
+
+function pickGroup(fresh, review, preferenceNew, preferenceReview) {
+  const amount = Math.min(state.groupSize, fresh.length + review.length);
+  if (!amount) return [];
+  const newShare = preferenceNew + preferenceReview ? preferenceNew / (preferenceNew + preferenceReview) : .5;
+  const target = Math.round(amount * newShare);
+  const minimum = Math.max(0, amount - review.length);
+  const maximum = Math.min(amount, fresh.length);
+  const pickedNew = Math.min(maximum, Math.max(minimum, target));
+  return review.slice(0, amount - pickedNew).concat(fresh.slice(0, pickedNew));
+}
+
+function nextStudyGroup(work, dueOnly = false) {
+  if (dueOnly && work.due.length) return { pool: work.due.slice(0, state.groupSize), kind: 'due' };
+  const planned = pickGroup(work.dailyNew, work.dailyReview, work.dailyNew.length, work.dailyReview.length);
+  if (planned.length) return { pool: planned, kind: 'daily' };
+  const extra = pickGroup(state.limit ? work.fresh : [], state.reviewLimit ? work.due : [], state.limit, state.reviewLimit);
+  return extra.length ? { pool: extra, kind: 'extra' } : null;
 }
 
 function recordGrade(word, grade, kind) {
@@ -197,6 +243,7 @@ function go(page, replace) {
 function renderRoute() {
   const requested = location.hash.slice(1);
   if (current === 'study' && requested !== 'study') stopSpeech();
+  if (noteTimer !== null) save();
   current = screens.includes(requested) ? requested : 'today';
   const restoredRound = current === 'study' && !round && state.session;
   if (restoredRound) round = state.session;
@@ -217,8 +264,7 @@ function renderRoute() {
   if (current === 'practice') $('practice-scope').textContent = '当前范围 · ' + bookName(state.plan.book) + ' · ' + (state.plan.chapter || '全部章节') + ' · ' + tiers[state.plan.tier];
   if (current === 'mistakes') renderMistakes();
   if (current === 'settings') {
-    $('limit').value = String(state.limit);
-    $('auto-speak').checked = state.autoSpeak;
+    renderSettings();
   }
   if (current === 'study') {
     renderStudy();
@@ -231,18 +277,20 @@ function renderRoute() {
 
 function renderToday() {
   const pool = scopeWords(state.plan);
-  const today = dateKey();
+  const work = dailyWork();
   const studied = pool.filter(word => state.records[word.id]).length;
-  const fresh = pool.filter(word => state.records[word.id] && state.records[word.id].first === today).length;
   $('today-date').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
   $('plan-book').textContent = bookName(state.plan.book);
   $('plan-scope').textContent = (state.plan.chapter || '全部章节') + ' · ' + tiers[state.plan.tier];
   $('book-progress').max = Math.max(1, pool.length);
   $('book-progress').value = studied;
   $('book-progress-text').textContent = '已学 ' + studied + ' / ' + pool.length + ' 词';
-  $('daily-new').textContent = fresh + ' / ' + (fresh + newWords(pool).length);
-  $('daily-due').textContent = String(dueWords(pool).length);
-  $('start').firstChild.nodeValue = state.session ? '继续学习 ' : '开始学习 ';
+  $('daily-new').textContent = work.learned + ' / ' + state.limit;
+  $('daily-due').textContent = work.reviewed + ' / ' + state.reviewLimit;
+  $('due-available').textContent = '当前范围 ' + work.due.length + ' 词到期';
+  const next = nextStudyGroup(work);
+  $('start').firstChild.nodeValue = state.session ? '继续学习 ' : next && next.kind === 'extra' ? '加练一组 ' : '开始学习 ';
+  $('start-due').disabled = Boolean(state.session) || !work.due.length;
 }
 
 function scopeLabel(word) {
@@ -277,7 +325,7 @@ function renderLibrary() {
 
 function libraryMatches() {
   const query = $('search').value.trim().toLowerCase();
-  return scopeWords(library).filter(word => [word.en, word.cn, word.note].concat(word.aliases || [])
+  return scopeWords(library).filter(word => [word.en, word.cn, word.note].concat(aliasesFor(word))
     .some(value => value.toLowerCase().includes(query)));
 }
 
@@ -318,11 +366,11 @@ function begin(pool, kind, mode, title, source) {
     summary: { good: 0, hard: 0, bad: 0 }, badIds: [], hardIds: [], lastAnswer: null };
   resetCard();
   if (!round.ids.length) { finish(); return; }
-  if (kind === 'daily') {
+  if (Object.prototype.hasOwnProperty.call(groupTitles, kind)) {
     state.session = round;
     save();
   }
-  go('study');
+  go('study', current === 'results');
   pronounceCard();
 }
 
@@ -334,8 +382,9 @@ function startToday() {
     pronounceCard();
     return;
   }
-  const pool = scopeWords(state.plan);
-  begin(dueWords(pool).slice(0, 40).concat(newWords(pool)), 'daily', 'en', '今日学习', 'today');
+  const next = nextStudyGroup(dailyWork());
+  if (next) begin(next.pool, next.kind, 'en', groupTitles[next.kind], 'today');
+  else begin([], 'daily', 'en', groupTitles.daily, 'today');
 }
 
 function setContent(html, actions) {
@@ -386,6 +435,44 @@ function explainWord(word) {
     translation: curated ? curated[2] : '' };
 }
 
+function aliasesFor(word) {
+  return Array.from(new Set((word.aliases || []).concat(courseAliases[word.id] || [])));
+}
+
+function courseReview(word) {
+  const groups = groupsByWord.get(word.id) || [];
+  return groups.map(group => '<details class="answer-module course-module" open><summary>' + escapeHtml(group.title) +
+    '</summary><p>' + escapeHtml(group.cue) + '</p><dl>' + group.rows.map(([id, clue]) => {
+      const item = wordById.get(id);
+      return '<div' + (id === word.id ? ' class="current-term"' : '') + '><dt><span lang="en">' +
+        escapeHtml(item.en) + '</span> <span>' + escapeHtml(item.cn) + '</span></dt><dd>' + escapeHtml(clue) + '</dd></div>';
+    }).join('') + '</dl></details>').join('');
+}
+
+function personalNoteMarkup(word) {
+  return '<details class="answer-module personal-note"><summary>个人课程笔记</summary>' +
+    '<label for="personal-note">可摘录讲义或记录自己的记忆提示</label><textarea id="personal-note" rows="4" maxlength="4000">' +
+    escapeHtml(state.notes[word.id] || '') + '</textarea><button id="save-note" type="button" class="secondary">保存笔记</button> ' +
+    '<small id="note-status" class="muted" role="status"></small></details>';
+}
+
+function bindPersonalNote(word) {
+  const input = $('personal-note');
+  const status = $('note-status');
+  function saveNote() {
+    save();
+    status.textContent = $('warning').hidden ? '已保存到本机' : '保存失败';
+  }
+  input.oninput = () => {
+    if (input.value.trim()) state.notes[word.id] = input.value;
+    else delete state.notes[word.id];
+    status.textContent = '正在保存…';
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(saveNote, 350);
+  };
+  $('save-note').onclick = saveNote;
+}
+
 function highlightTerm(sentence, term) {
   const pattern = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return sentence.split(new RegExp('(' + pattern + ')', 'ig')).map((piece, index) =>
@@ -417,18 +504,20 @@ function renderStudy() {
     const parts = reference.parts.length ? '<section class="answer-module"><h3>词根拆解</h3><dl class="word-parts">' +
       reference.parts.map(part => '<div><dt lang="en">' + escapeHtml(part[0]) + '</dt><dd>' +
         escapeHtml(part[1]) + '</dd></div>').join('') + '</dl></section>' : '';
-    const aliases = word.aliases ? '<p>同义名：<span lang="en">' + escapeHtml(word.aliases.join(' / ')) + '</span></p>' : '';
+    const synonyms = aliasesFor(word);
+    const aliases = synonyms.length ? '<p class="muted">同义词 <span lang="en">' + escapeHtml(synonyms.join(' / ')) + '</span></p>' : '';
     const correction = (round.mode === 'en' || round.mode === 'cn') && grade !== 'bad' ?
       action('mark-missed', '改为没记住', 'quiet correction') : '';
     setContent(context + term + '<p class="answer-label" data-grade="' + grade + '">' + escapeHtml(feedback) + '</p>' +
       '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p>' + audio + '<section class="answer-module"><h3>' +
       reference.heading + '</h3><p' + (reference.englishDefinition ? ' lang="zh-CN"' : '') + '>' + escapeHtml(reference.definition) + '</p>' +
       (reference.englishDefinition ? '<p class="definition-en" lang="en">' + escapeHtml(reference.englishDefinition) + '</p>' : '') +
-      aliases + '</section>' + parts + example,
+      aliases + '</section>' + parts + example + courseReview(word) + personalNoteMarkup(word),
       correction + action('next-word', round.index + 1 === round.ids.length ? '结束本轮' : '下一词', 'primary wide'));
     $('next-word').onclick = advance;
     if ($('mark-missed')) $('mark-missed').onclick = () => showAnswer('bad');
     if ($('play-example')) $('play-example').onclick = () => speak(reference.example);
+    bindPersonalNote(word);
   } else if (round.mode === 'spell') {
     setContent(context + '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>' +
       '<form id="spell-form"><label for="typed">写出对应英文</label><input id="typed" type="text" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></form>',
@@ -436,7 +525,7 @@ function renderStudy() {
     function checkSpelling() {
       const value = $('typed').value.trim();
       if (!value) { $('typed').focus(); return; }
-      const match = [word.en].concat(word.aliases || []).some(term => spellingKey(value) === spellingKey(term));
+      const match = [word.en].concat(aliasesFor(word)).some(term => spellingKey(value) === spellingKey(term));
       showAnswer(match ? 'good' : 'bad', match ? '拼写正确' : '你的答案：' + value);
     }
     $('spell-form').onsubmit = event => { event.preventDefault(); checkSpelling(); };
@@ -511,7 +600,7 @@ function undoAnswer(study) {
   study.badIds = study.badIds.filter(id => id !== last.id);
   study.hardIds = study.hardIds.filter(id => id !== last.id);
   study.lastAnswer = null;
-  if (study.kind === 'daily') state.session = study;
+  if (Object.prototype.hasOwnProperty.call(groupTitles, study.kind)) state.session = study;
   round = study;
   results = null;
   resetCard();
@@ -523,7 +612,7 @@ function undoAnswer(study) {
 
 function finish() {
   results = round;
-  if (round.kind === 'daily') state.session = null;
+  if (state.session === round) state.session = null;
   round = null;
   save();
   go('results', current === 'study');
@@ -541,10 +630,18 @@ function renderResults() {
     '</strong><span>' + grades[key] + '</span></div>').join('') : '';
   $('result-counts').hidden = !results.ids.length;
   const count = relearnIds().length;
+  const next = results.source === 'today' && nextStudyGroup(dailyWork(), results.kind === 'due');
+  const continuing = next && next.kind !== 'extra';
+  $('result-continue').hidden = !next;
+  $('result-continue').textContent = next ? (continuing ? '继续下一组' : '加练一组') + ' · ' + next.pool.length + ' 词' : '';
+  $('result-continue').classList.toggle('primary', Boolean(next) && (continuing || !count));
+  $('result-continue').classList.toggle('secondary', Boolean(next) && !continuing && count > 0);
   $('result-retry').hidden = !count;
   $('result-retry').textContent = '立即回练 ' + count + ' 词';
-  $('result-done').classList.toggle('primary', count === 0);
-  $('result-done').classList.toggle('secondary', count > 0);
+  $('result-retry').classList.toggle('primary', count > 0 && !continuing);
+  $('result-retry').classList.toggle('secondary', count > 0 && Boolean(continuing));
+  $('result-done').classList.toggle('primary', !count && !next);
+  $('result-done').classList.toggle('secondary', Boolean(count || next));
   $('result-undo').hidden = !canUndo(results);
 }
 
@@ -594,6 +691,20 @@ function exportProgress() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function ratioLabel() {
+  const fresh = Number($('limit').value);
+  const reviews = Number($('review-limit').value);
+  $('quota-ratio').textContent = '新词 ∶ 复习 = ' + fresh + ' ∶ ' + reviews;
+}
+
+function renderSettings() {
+  $('limit').value = String(state.limit);
+  $('review-limit').value = String(state.reviewLimit);
+  $('group-size').value = String(state.groupSize);
+  $('auto-speak').checked = state.autoSpeak;
+  ratioLabel();
+}
+
 function importProgress() {
   const input = $('file');
   const file = input.files[0];
@@ -608,7 +719,7 @@ function importProgress() {
       state = restored;
       library = Object.assign({}, state.plan);
       round = null;
-      $('limit').value = String(state.limit);
+      renderSettings();
       save();
       if ($('warning').hidden) alert('已导入');
     } catch (error) {
@@ -619,8 +730,11 @@ function importProgress() {
 }
 
 $('open-settings').onclick = () => go('settings');
+$('plan-settings').onclick = () => go('settings');
 $('start').onclick = startToday;
-$('start-due').onclick = () => begin(dueWords(scopeWords(state.plan)).slice(0, 40), 'due', 'en', '到期复习', 'today');
+$('start-due').onclick = () => {
+  if (!state.session) begin(dueWords(scopeWords(state.plan)).slice(0, state.groupSize), 'due', 'en', groupTitles.due, 'today');
+};
 $('change-book').onclick = () => setLibrary(state.plan);
 $('open-active-book').onclick = () => setLibrary(state.plan);
 $('open-search').onclick = () => { setLibrary(allWords); setTimeout(() => $('search').focus(), 0); };
@@ -658,8 +772,26 @@ $('exit-study').onclick = () => go(round.source, true);
 $('exit-results').onclick = $('result-done').onclick = () => go(results.source, true);
 $('study-undo').onclick = () => undoAnswer(round);
 $('result-undo').onclick = () => undoAnswer(results);
+$('result-continue').onclick = () => {
+  const next = nextStudyGroup(dailyWork(), results.kind === 'due');
+  if (next) begin(next.pool, next.kind, 'en', groupTitles[next.kind], 'today');
+  else renderResults();
+};
 $('result-retry').onclick = () => begin(relearnIds().map(id => wordById.get(id)), 'relearn', results.mode, '重点回练', results.source);
-$('limit').onchange = () => { state.limit = Number($('limit').value); state.session = null; save(); };
+$('limit').oninput = $('review-limit').oninput = ratioLabel;
+['limit', 'review-limit', 'group-size'].forEach(id => { $(id).max = words.length; });
+$('quota-form').onsubmit = event => {
+  event.preventDefault();
+  const fresh = $('limit').valueAsNumber;
+  const review = $('review-limit').valueAsNumber;
+  const size = $('group-size').valueAsNumber;
+  if (!validCount(fresh) || !validCount(review) || !validCount(size, 1)) return;
+  state.limit = fresh;
+  state.reviewLimit = review;
+  state.groupSize = size;
+  save();
+  go('today');
+};
 $('auto-speak').onchange = () => { state.autoSpeak = $('auto-speak').checked; save(); };
 $('export').onclick = exportProgress;
 $('import').onclick = () => $('file').click();
@@ -687,6 +819,7 @@ document.addEventListener('keydown', event => {
   button.click();
 });
 window.addEventListener('hashchange', renderRoute);
+document.addEventListener('visibilitychange', () => { if (document.hidden && noteTimer !== null) save(); });
 renderRoute();
 
 if (!native && (location.protocol === 'https:' || location.protocol === 'http:') && window.isSecureContext && 'serviceWorker' in navigator) {

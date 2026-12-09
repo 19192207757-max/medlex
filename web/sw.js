@@ -1,5 +1,6 @@
-const CACHE = 'medlex-v1.3.0';
-const ASSETS = ['./', './index.html', './app.css?v=1.3.0', './terms.js?v=1.3.0', './details.js?v=1.3.0', './app.js?v=1.3.0',
+const CACHE = 'medlex-v1.4.0';
+const ASSETS = ['./', './index.html', './app.css?v=1.4.0', './terms.js?v=1.4.0', './details.js?v=1.4.0',
+  './associations.js?v=1.4.0', './app.js?v=1.4.0',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

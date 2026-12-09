@@ -8,10 +8,11 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.3.0">
-  <script defer src="terms.js?v=1.3.0"></script>
-  <script defer src="details.js?v=1.3.0"></script>
-  <script defer src="app.js?v=1.3.0"></script>
+  <link rel="stylesheet" href="app.css?v=1.4.0">
+  <script defer src="terms.js?v=1.4.0"></script>
+  <script defer src="details.js?v=1.4.0"></script>
+  <script defer src="associations.js?v=1.4.0"></script>
+  <script defer src="app.js?v=1.4.0"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -40,13 +41,14 @@
         <p id="book-progress-text" class="plan-progress"></p>
         <div class="daily-counts">
           <div><span>今日新词</span><strong id="daily-new"></strong></div>
-          <div><span>待复习</span><strong id="daily-due"></strong></div>
+          <div><span>今日复习</span><strong id="daily-due"></strong><small id="due-available"></small></div>
         </div>
         <button id="start" class="primary start" type="button">开始学习 <span aria-hidden="true">→</span></button>
       </div>
       <div class="today-links">
         <button id="start-due" class="secondary" type="button">只复习到期词</button>
         <button id="open-active-book" class="secondary" type="button">查看词表</button>
+        <button id="plan-settings" class="quiet wide" type="button">调整学习计划</button>
       </div>
     </section>
 
@@ -94,8 +96,17 @@
     <section id="screen-settings" class="page" aria-labelledby="settings-heading" hidden>
       <h1 id="settings-heading" tabindex="-1">学习设置</h1>
       <div class="surface">
-        <label>每天新词上限<select id="limit"><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option></select></label>
-        <p class="muted">今日学习先安排到期复习，每轮最多 40 个到期词。</p>
+        <form id="quota-form">
+          <h2>每日计划</h2>
+          <div class="quota-fields">
+            <label>每天新词<input type="number" id="limit" inputmode="numeric" min="0" step="1" required></label>
+            <label>每天复习<input type="number" id="review-limit" inputmode="numeric" min="0" step="1" required></label>
+          </div>
+          <label>每组词数<input type="number" id="group-size" inputmode="numeric" min="1" step="1" required></label>
+          <p id="quota-ratio" class="muted"></p>
+          <p class="muted">两项目标决定新词与复习的比例，保存后从下一组开始生效。</p>
+          <button class="primary wide" type="submit">保存计划</button>
+        </form>
         <label class="check-setting"><input id="auto-speak" type="checkbox"> 切换单词时自动发音</label>
         <p class="muted keyboard-help">电脑快捷键：1 不认识，2 我认识，空格看提示或下一词，Z 撤回上一词。</p>
       </div>
@@ -125,8 +136,11 @@
         <h1 id="results-heading" tabindex="-1">本轮完成</h1>
         <p id="result-note" class="muted"></p>
         <div id="result-counts" class="result-counts"></div>
-        <button id="result-retry" type="button" class="primary wide" hidden>立即回练</button>
-        <button id="result-done" type="button" class="primary wide">完成</button>
+        <div class="result-actions">
+          <button id="result-continue" type="button" class="primary wide" hidden>继续下一组</button>
+          <button id="result-retry" type="button" class="primary wide" hidden>立即回练</button>
+          <button id="result-done" type="button" class="primary wide">完成</button>
+        </div>
         <button id="result-undo" class="quiet wide" aria-keyshortcuts="Z" type="button" hidden>撤回上一词</button>
       </div>
     </section>
