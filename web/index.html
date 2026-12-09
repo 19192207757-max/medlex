@@ -2,18 +2,18 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f8f6f2">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#eee8f7">
   <title>医词 MEDLEX · 医学英语</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.6.0">
-  <script defer src="terms.js?v=1.6.0"></script>
-  <script defer src="details.js?v=1.6.0"></script>
-  <script defer src="definitions.js?v=1.6.0"></script>
-  <script defer src="associations.js?v=1.6.0"></script>
-  <script defer src="app.js?v=1.6.0"></script>
+  <link rel="stylesheet" href="app.css?v=1.7.0">
+  <script defer src="terms.js?v=1.7.0"></script>
+  <script defer src="details.js?v=1.7.0"></script>
+  <script defer src="definitions.js?v=1.7.0"></script>
+  <script defer src="associations.js?v=1.7.0"></script>
+  <script defer src="app.js?v=1.7.0"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -24,11 +24,13 @@
   <p id="warning" class="warning" role="status" hidden></p>
   <main id="main">
     <section id="screen-today" class="page" aria-labelledby="today-heading" hidden>
-      <div class="today-head">
-        <p id="today-date" class="date"></p>
-        <h1 id="today-heading" tabindex="-1">今日学习</h1>
-      </div>
+      <h1 id="today-heading" class="sr-only" tabindex="-1">今日学习</h1>
       <button id="open-search" class="search-link" type="button"><span class="search-icon" aria-hidden="true"></span>查找中英文术语</button>
+      <div class="today-head">
+        <p class="learned-label">累计已学词</p>
+        <p id="learned-total" class="learned-total"></p>
+        <p id="today-date" class="date"></p>
+      </div>
       <div class="daily-plan">
         <div class="plan-book">
           <div>
@@ -41,23 +43,23 @@
         <div class="plan-footer">
           <progress id="book-progress" class="sr-only" max="1" value="0" aria-label="当前词书已学进度"></progress>
           <p id="book-progress-text" class="plan-progress"></p>
-          <button id="change-book" class="plan-link" type="button">更换词书 <span aria-hidden="true">›</span></button>
+          <div class="plan-shortcuts">
+            <button id="open-active-book" class="plan-link" type="button">词表 <span aria-hidden="true">↗</span></button>
+            <button id="change-book" class="plan-link" type="button">换词书 <span aria-hidden="true">›</span></button>
+          </div>
         </div>
       </div>
       <section class="daily-tasks" aria-labelledby="tasks-heading">
-        <div class="tasks-heading">
-          <h2 id="tasks-heading">今日任务</h2>
-          <button id="plan-settings" class="quiet" type="button">调整学习计划</button>
-        </div>
+        <h2 id="tasks-heading" class="sr-only">今日任务</h2>
         <div class="daily-counts">
-          <div class="daily-count"><span>新词</span><strong id="daily-new"></strong></div>
-          <div class="daily-count"><span>复习</span><strong id="daily-due"></strong><small id="due-available"></small></div>
+          <div class="daily-count"><span>今日新词</span><strong id="daily-new"></strong></div>
+          <div class="daily-count"><span>今日复习</span><strong id="daily-due"></strong></div>
         </div>
         <button id="start" class="primary start" type="button"><span id="start-label">开始学习</span><span class="start-arrow" aria-hidden="true">→</span></button>
       </section>
       <div class="today-links">
-        <button id="start-due" class="quiet" type="button">只复习到期词</button>
-        <button id="open-active-book" class="quiet" type="button">查看词表 <span aria-hidden="true">↗</span></button>
+        <button id="start-due" class="quiet" type="button">只复习到期词<span id="due-available"></span></button>
+        <button id="plan-settings" class="quiet" type="button">调整学习计划</button>
       </div>
     </section>
 
@@ -96,6 +98,7 @@
 
     <section id="screen-mistakes" class="page" aria-labelledby="mistakes-heading" hidden>
       <h1 id="mistakes-heading" tabindex="-1">错词</h1>
+      <p class="muted">在两个不同的后续学习日独立答对后，错词会移出这一页，仍会按计划到期复习。</p>
       <div class="tool-row">
         <label>题型<select id="mistake-kind"><option value="all">全部错词</option><option value="recognition">认词与回忆</option><option value="spelling">拼写</option><option value="context">全英题干</option></select></label>
         <button id="start-mistakes" class="primary" type="button">复习错词</button>
@@ -117,7 +120,7 @@
           <p class="muted">两项目标决定新词与复习的比例，保存后从下一组开始生效。</p>
           <button class="primary wide" type="submit">保存计划</button>
         </form>
-        <label class="check-setting"><input id="auto-speak" type="checkbox"> 切换单词时自动发音</label>
+        <label class="check-setting"><input id="auto-speak" type="checkbox"> 切词和查看释义时自动发音</label>
         <p class="muted keyboard-help">电脑快捷键：1 不认识，2 我认识，空格看提示或下一词，Z 撤回上一词。</p>
       </div>
       <div class="surface">
@@ -132,10 +135,16 @@
       <header class="focus-header">
         <button id="exit-study" class="quiet back" type="button"><span aria-hidden="true">←</span> 返回</button>
         <h1 id="round-title" tabindex="-1">今日学习</h1>
-        <span id="round-progress-text" class="round-position"></span>
+        <button id="study-undo" class="quiet" aria-keyshortcuts="Z" type="button" hidden>撤回上一词</button>
       </header>
-      <progress id="round-progress" class="round-progress" max="1" value="0" aria-label="本轮学习进度"></progress>
-      <div class="study-tools"><span id="study-kind"></span><button id="study-undo" class="quiet" aria-keyshortcuts="Z" type="button" hidden>撤回上一词</button></div>
+      <div class="study-progress">
+        <dl class="study-stats">
+          <div><dt>今日新词</dt><dd id="study-new"></dd></div>
+          <div><dt>今日复习</dt><dd id="study-review"></dd></div>
+          <div><dt id="study-progress-label">本组进度</dt><dd id="round-progress-text"></dd></div>
+        </dl>
+        <progress id="round-progress" class="round-progress" max="1" value="0" aria-label="本轮学习进度"></progress>
+      </div>
       <div id="study-body" class="study-body"></div>
       <div id="study-actions" class="study-actions"></div>
     </section>

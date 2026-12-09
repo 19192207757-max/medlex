@@ -1,7 +1,7 @@
 <resources>
     <style name="MedlexTheme" parent="android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">#F8F6F2</item>
-        <item name="android:statusBarColor">#F8F6F2</item>
+        <item name="android:windowBackground">#EEE8F7</item>
+        <item name="android:statusBarColor">#EEE8F7</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:navigationBarColor">#302447</item>
         <item name="android:colorAccent">#583FA7</item>
