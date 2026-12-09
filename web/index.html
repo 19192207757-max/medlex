@@ -8,10 +8,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.2.1">
-  <script defer src="terms.js?v=1.2.1"></script>
-  <script defer src="details.js?v=1.2.1"></script>
-  <script defer src="app.js?v=1.2.1"></script>
+  <link rel="stylesheet" href="app.css?v=1.3.0">
+  <script defer src="terms.js?v=1.3.0"></script>
+  <script defer src="details.js?v=1.3.0"></script>
+  <script defer src="app.js?v=1.3.0"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -97,6 +97,7 @@
         <label>每天新词上限<select id="limit"><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option></select></label>
         <p class="muted">今日学习先安排到期复习，每轮最多 40 个到期词。</p>
         <label class="check-setting"><input id="auto-speak" type="checkbox"> 切换单词时自动发音</label>
+        <p class="muted keyboard-help">电脑快捷键：1 不认识，2 我认识，空格看提示或下一词，Z 撤回上一词。</p>
       </div>
       <div class="surface">
         <h2>学习进度备份</h2>
@@ -113,6 +114,7 @@
         <span id="round-progress-text" class="round-position"></span>
       </header>
       <progress id="round-progress" class="round-progress" max="1" value="0" aria-label="本轮学习进度"></progress>
+      <div class="study-tools"><span id="study-kind"></span><button id="study-undo" class="quiet" aria-keyshortcuts="Z" type="button" hidden>撤回上一词</button></div>
       <div id="study-body" class="study-body"></div>
       <div id="study-actions" class="study-actions"></div>
     </section>
@@ -123,8 +125,9 @@
         <h1 id="results-heading" tabindex="-1">本轮完成</h1>
         <p id="result-note" class="muted"></p>
         <div id="result-counts" class="result-counts"></div>
+        <button id="result-retry" type="button" class="primary wide" hidden>立即回练</button>
         <button id="result-done" type="button" class="primary wide">完成</button>
-        <button id="result-retry" type="button" class="secondary wide" hidden>再练本轮错词</button>
+        <button id="result-undo" class="quiet wide" aria-keyshortcuts="Z" type="button" hidden>撤回上一词</button>
       </div>
     </section>
 

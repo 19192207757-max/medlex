@@ -99,6 +99,8 @@ progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 5
 .surface .action-row { margin-bottom: 0; }
 .check-setting { padding-top: 10px; font-size: 15px; }
 .check-setting input { width: 17px; height: 17px; min-height: 0; padding: 0; vertical-align: middle; accent-color: var(--accent); }
+.keyboard-help { display: none; font-size: 13px; }
+@media (hover: hover) and (pointer: fine) { .keyboard-help { display: block; } }
 .practice-list button { display: block; width: 100%; text-align: left; border: 1px solid var(--border); background: var(--surface); margin-bottom: 8px; }
 .practice-list button strong, .practice-list button span { display: block; }
 .practice-list button span { color: var(--muted); font-size: 14px; }
@@ -112,6 +114,8 @@ progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 5
 .round-progress::-webkit-progress-bar { background: var(--soft); }
 .round-progress::-webkit-progress-value { background: var(--accent); }
 .round-progress::-moz-progress-bar { background: var(--accent); }
+.study-tools { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: var(--muted); font-size: 13px; }
+.study-tools button { padding-right: 0; }
 .study-body { flex: 1 0 auto; min-height: 210px; padding: 32px 0 10px; }
 .study-body[data-mode="en"][data-phase="prompt"], .study-body[data-mode="en"][data-phase="hint"] {
   padding-top: 56px;
@@ -161,7 +165,7 @@ progress { display: block; width: 100%; height: 7px; border: 0; border-radius: 5
 .result-counts > div { background: var(--soft); padding: 12px 9px; border-radius: 12px; text-align: center; }
 .result-counts strong { display: block; font-size: 26px; }
 .result-counts span { color: var(--muted); font-size: 13px; }
-#result-retry, #exam-next { margin-top: 9px; }
+#result-retry:not([hidden]) + #result-done, #result-undo, #exam-next { margin-top: 9px; }
 .exam-question { margin: 4px 0 14px; }
 
 @media (min-width: 600px) {

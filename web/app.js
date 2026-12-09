@@ -34,33 +34,46 @@ function errorModes(record) {
   return record.last === 'bad' ? { recognition: true } : {};
 }
 
+function normalizeRecord(record) {
+  if (!record || !Number.isFinite(record.due) || !Number.isInteger(record.level) || record.level < 0 || record.level > 5 ||
+      !Object.prototype.hasOwnProperty.call(grades, record.last) || typeof record.first !== 'string') return null;
+  const errors = {};
+  Object.keys(errorLabels).forEach(kind => { if (errorModes(record)[kind]) errors[kind] = true; });
+  return { first: record.first, due: record.due, last: record.last, level: record.level,
+    lapses: Math.max(0, Number(record.lapses) || 0), updated: Number(record.updated) || 0, errors };
+}
+
 function normalizeState(source) {
   if (!source || !source.records || typeof source.records !== 'object' || Array.isArray(source.records) || !limits.includes(source.limit)) {
     throw new Error('Invalid progress');
   }
   const records = {};
   words.forEach(word => {
-    const record = source.records[word.id];
-    if (!record || !Number.isFinite(record.due) || !Number.isInteger(record.level) || record.level < 0 || record.level > 5 ||
-        !Object.prototype.hasOwnProperty.call(grades, record.last) || typeof record.first !== 'string') return;
-    const errors = {};
-    Object.keys(errorLabels).forEach(kind => { if (errorModes(record)[kind]) errors[kind] = true; });
-    records[word.id] = { first: record.first, due: record.due, last: record.last, level: record.level,
-      lapses: Math.max(0, Number(record.lapses) || 0), updated: Number(record.updated) || 0, errors };
+    const record = normalizeRecord(source.records[word.id]);
+    if (record) records[word.id] = record;
   });
   const result = { records, limit: source.limit, plan: validPlan(source.plan, allWords), session: null,
     autoSpeak: source.autoSpeak !== false };
   const saved = source.session;
   if (saved && saved.kind === 'daily' && Array.isArray(saved.ids) && saved.ids.every(id => wordById.has(id)) &&
       new Set(saved.ids).size === saved.ids.length && Number.isInteger(saved.index) && saved.index >= 0 && saved.index < saved.ids.length) {
+    const completed = new Set(saved.ids.slice(0, saved.index));
+    const validIds = ids => Array.isArray(ids) ? Array.from(new Set(ids.filter(id => completed.has(id)))) : [];
     result.session = {
       kind: 'daily', mode: 'en', title: '今日学习', source: 'today', ids: saved.ids,
       index: saved.index, summary: { good: 0, hard: 0, bad: 0 },
-      badIds: Array.isArray(saved.badIds) ? saved.badIds.filter(id => wordById.has(id)) : []
+      badIds: validIds(saved.badIds), hardIds: validIds(saved.hardIds), lastAnswer: null
     };
     Object.keys(grades).forEach(grade => {
       result.session.summary[grade] = Math.min(saved.index, Math.max(0, Math.floor(Number(saved.summary && saved.summary[grade]) || 0)));
     });
+    const last = saved.lastAnswer;
+    const previous = last && normalizeRecord(last.previous);
+    if (last && Object.prototype.hasOwnProperty.call(grades, last.grade) && result.session.summary[last.grade] &&
+        last.id === saved.ids[saved.index - 1] &&
+        Number.isFinite(last.updated) && (previous || last.previous === null)) {
+      result.session.lastAnswer = { id: last.id, grade: last.grade, previous, updated: last.updated };
+    }
   }
   return result;
 }
@@ -302,7 +315,7 @@ function resetCard() {
 
 function begin(pool, kind, mode, title, source) {
   round = { kind, mode, title, source, ids: pool.map(word => word.id), index: 0,
-    summary: { good: 0, hard: 0, bad: 0 }, badIds: [] };
+    summary: { good: 0, hard: 0, bad: 0 }, badIds: [], hardIds: [], lastAnswer: null };
   resetCard();
   if (!round.ids.length) { finish(); return; }
   if (kind === 'daily') {
@@ -391,6 +404,9 @@ function renderStudy() {
   $('round-progress').max = round.ids.length;
   $('round-progress').value = round.index;
   $('round-progress-text').textContent = (round.index + 1) + ' / ' + round.ids.length;
+  $('study-undo').hidden = !canUndo(round);
+  $('study-kind').textContent = round.kind === 'relearn' ? '本轮回练' : !state.records[word.id] ? '新词' :
+    (round.kind === 'daily' || round.kind === 'due') ? '到期复习' : '已学词';
 
   if (phase === 'answer') {
     const reference = explainWord(word);
@@ -460,12 +476,15 @@ function renderStudy() {
 function advance() {
   stopSpeech();
   const word = wordById.get(round.ids[round.index]);
-  const errors = errorModes(state.records[word.id]);
+  const previous = state.records[word.id] || null;
+  const errors = errorModes(previous);
   let errorKind = round.mode === 'spell' ? 'spelling' : 'recognition';
-  if (round.kind === 'missed' && round.mode === 'en' && errors.context && !errors.recognition) errorKind = 'context';
+  if (['missed', 'relearn'].includes(round.kind) && round.mode === 'en' && errors.context && !errors.recognition) errorKind = 'context';
   recordGrade(word, grade, errorKind);
+  round.lastAnswer = { id: word.id, grade, previous, updated: state.records[word.id].updated };
   round.summary[grade]++;
   if (grade === 'bad') round.badIds.push(word.id);
+  if (grade === 'hard') round.hardIds.push(word.id);
   round.index++;
   if (round.index === round.ids.length) { finish(); return; }
   resetCard();
@@ -473,6 +492,33 @@ function advance() {
   renderStudy();
   pronounceCard();
   window.scrollTo(0, 0);
+}
+
+function canUndo(study) {
+  const last = study && study.lastAnswer;
+  const record = last && state.records[last.id];
+  return Boolean(record && record.updated === last.updated && record.last === last.grade &&
+    study.ids[study.index - 1] === last.id && study.summary[last.grade] > 0);
+}
+
+function undoAnswer(study) {
+  if (!canUndo(study)) return;
+  const last = study.lastAnswer;
+  if (last.previous) state.records[last.id] = last.previous;
+  else delete state.records[last.id];
+  study.index--;
+  study.summary[last.grade]--;
+  study.badIds = study.badIds.filter(id => id !== last.id);
+  study.hardIds = study.hardIds.filter(id => id !== last.id);
+  study.lastAnswer = null;
+  if (study.kind === 'daily') state.session = study;
+  round = study;
+  results = null;
+  resetCard();
+  save();
+  stopSpeech();
+  go('study', current === 'results');
+  pronounceCard();
 }
 
 function finish() {
@@ -483,6 +529,10 @@ function finish() {
   go('results', current === 'study');
 }
 
+function relearnIds() {
+  return Array.from(new Set(results.badIds.concat(results.hardIds)));
+}
+
 function renderResults() {
   $('results-heading').textContent = results.ids.length ? '本轮完成' : '暂时没有待学词';
   $('result-note').textContent = results.ids.length ? '已记录 ' + results.index + ' 个词的学习结果。' :
@@ -490,7 +540,12 @@ function renderResults() {
   $('result-counts').innerHTML = results.ids.length ? Object.keys(grades).map(key => '<div><strong>' + results.summary[key] +
     '</strong><span>' + grades[key] + '</span></div>').join('') : '';
   $('result-counts').hidden = !results.ids.length;
-  $('result-retry').hidden = !results.badIds.length;
+  const count = relearnIds().length;
+  $('result-retry').hidden = !count;
+  $('result-retry').textContent = '立即回练 ' + count + ' 词';
+  $('result-done').classList.toggle('primary', count === 0);
+  $('result-done').classList.toggle('secondary', count > 0);
+  $('result-undo').hidden = !canUndo(results);
 }
 
 let examRound = null;
@@ -601,7 +656,9 @@ $('start-mistakes').onclick = () => {
 };
 $('exit-study').onclick = () => go(round.source, true);
 $('exit-results').onclick = $('result-done').onclick = () => go(results.source, true);
-$('result-retry').onclick = () => begin(results.badIds.map(id => wordById.get(id)), 'missed', results.mode, '本轮错词', results.source);
+$('study-undo').onclick = () => undoAnswer(round);
+$('result-undo').onclick = () => undoAnswer(results);
+$('result-retry').onclick = () => begin(relearnIds().map(id => wordById.get(id)), 'relearn', results.mode, '重点回练', results.source);
 $('limit').onchange = () => { state.limit = Number($('limit').value); state.session = null; save(); };
 $('auto-speak').onchange = () => { state.autoSpeak = $('auto-speak').checked; save(); };
 $('export').onclick = exportProgress;
@@ -615,6 +672,20 @@ $('exam-info').textContent = questions.length + ' 道自编医学题';
 $('root-info').textContent = roots.length + ' 组常用构词线索';
 $('root-list').innerHTML = roots.map(root => '<article class="word-row"><strong>' + escapeHtml(root[0]) + ' · ' +
   escapeHtml(root[1]) + '</strong><span>' + escapeHtml(root[2]) + '</span></article>').join('');
+document.addEventListener('keydown', event => {
+  if (!['study', 'results'].includes(current) || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target.closest('input, select, textarea, [contenteditable]')) return;
+  const key = event.key.toLowerCase();
+  if (key === ' ' && event.target.closest('button, a')) return;
+  const buttons = {
+    '1': $('unknown') || $('not-recalled'), '2': $('known') || $('recalled'),
+    ' ': $('next-word') || $('show-hint'), 'z': current === 'study' ? $('study-undo') : $('result-undo')
+  };
+  const button = buttons[key];
+  if (!button || button.hidden) return;
+  event.preventDefault();
+  button.click();
+});
 window.addEventListener('hashchange', renderRoute);
 renderRoute();
 
