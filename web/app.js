@@ -367,7 +367,7 @@ function explainWord(word) {
   const parts = wordParts[word.id] || roots.filter(root => root[2].split(',').some(example =>
     word.en.toLowerCase().split(' ').includes(example.trim().toLowerCase()))).map(root => root.slice(0, 2));
   const literal = word.book === 'exam' && word.note.match(/(?:^|；)\s*([A-Z][A-Za-z0-9 ,’'()\-]+\.)/);
-  return { definition: curated ? curated[0] : word.note,
+  return { definition: curated ? curated[0] : word.note, englishDefinition: curated ? curated[3] : '',
     heading: word.book === 'exam' ? '用法说明' : curated ? '名词解释' : '释义要点', parts,
     example: curated ? curated[1] : word.example || (literal ? literal[1] : ''),
     translation: curated ? curated[2] : '' };
@@ -406,7 +406,9 @@ function renderStudy() {
       action('mark-missed', '改为没记住', 'quiet correction') : '';
     setContent(context + term + '<p class="answer-label" data-grade="' + grade + '">' + escapeHtml(feedback) + '</p>' +
       '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p>' + audio + '<section class="answer-module"><h3>' +
-      reference.heading + '</h3><p>' + escapeHtml(reference.definition) + '</p>' + aliases + '</section>' + parts + example,
+      reference.heading + '</h3><p' + (reference.englishDefinition ? ' lang="zh-CN"' : '') + '>' + escapeHtml(reference.definition) + '</p>' +
+      (reference.englishDefinition ? '<p class="definition-en" lang="en">' + escapeHtml(reference.englishDefinition) + '</p>' : '') +
+      aliases + '</section>' + parts + example,
       correction + action('next-word', round.index + 1 === round.ids.length ? '结束本轮' : '下一词', 'primary wide'));
     $('next-word').onclick = advance;
     if ($('mark-missed')) $('mark-missed').onclick = () => showAnswer('bad');
