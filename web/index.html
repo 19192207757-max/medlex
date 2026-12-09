@@ -3,53 +3,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f1f4fa">
+  <meta name="theme-color" content="#f8f6f2">
   <title>医词 MEDLEX · 医学英语</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.5.0">
-  <script defer src="terms.js?v=1.5.0"></script>
-  <script defer src="details.js?v=1.5.0"></script>
-  <script defer src="definitions.js?v=1.5.0"></script>
-  <script defer src="associations.js?v=1.5.0"></script>
-  <script defer src="app.js?v=1.5.0"></script>
+  <link rel="stylesheet" href="app.css?v=1.6.0">
+  <script defer src="terms.js?v=1.6.0"></script>
+  <script defer src="details.js?v=1.6.0"></script>
+  <script defer src="definitions.js?v=1.6.0"></script>
+  <script defer src="associations.js?v=1.6.0"></script>
+  <script defer src="app.js?v=1.6.0"></script>
 </head>
 <body>
 <div id="app" class="app">
   <header id="app-header" class="app-header">
-    <a href="#today" class="wordmark" aria-label="医词 MEDLEX 首页">医词 <span>MEDLEX</span></a>
-    <button id="open-settings" class="quiet" type="button">设置</button>
+    <a href="#today" class="wordmark" aria-label="医词 MEDLEX 首页"><span class="brand-mark" aria-hidden="true">M</span><span class="brand-name">医词 <small>MEDLEX</small></span></a>
+    <button id="open-settings" class="quiet header-button" type="button">设置</button>
   </header>
   <p id="warning" class="warning" role="status" hidden></p>
   <main id="main">
     <section id="screen-today" class="page" aria-labelledby="today-heading" hidden>
-      <button id="open-search" class="search-link" type="button"><span aria-hidden="true">⌕</span> 查找中英文术语</button>
       <div class="today-head">
         <p id="today-date" class="date"></p>
         <h1 id="today-heading" tabindex="-1">今日学习</h1>
       </div>
+      <button id="open-search" class="search-link" type="button"><span class="search-icon" aria-hidden="true"></span>查找中英文术语</button>
       <div class="daily-plan">
-        <div class="plan-heading">
+        <div class="plan-book">
           <div>
             <span class="plan-label">当前词书</span>
             <h2 id="plan-book"></h2>
-            <p id="plan-scope"></p>
+            <p class="plan-scope" id="plan-scope"></p>
           </div>
+          <div id="book-ring" class="book-ring" aria-hidden="true"><span id="book-percent"></span></div>
+        </div>
+        <div class="plan-footer">
+          <progress id="book-progress" class="sr-only" max="1" value="0" aria-label="当前词书已学进度"></progress>
+          <p id="book-progress-text" class="plan-progress"></p>
           <button id="change-book" class="plan-link" type="button">更换词书 <span aria-hidden="true">›</span></button>
         </div>
-        <progress id="book-progress" class="book-progress" max="1" value="0" aria-label="当前词书已学进度"></progress>
-        <p id="book-progress-text" class="plan-progress"></p>
-        <div class="daily-counts">
-          <div><span>今日新词</span><strong id="daily-new"></strong></div>
-          <div><span>今日复习</span><strong id="daily-due"></strong><small id="due-available"></small></div>
-        </div>
-        <button id="start" class="primary start" type="button">开始学习 <span aria-hidden="true">→</span></button>
       </div>
+      <section class="daily-tasks" aria-labelledby="tasks-heading">
+        <div class="tasks-heading">
+          <h2 id="tasks-heading">今日任务</h2>
+          <button id="plan-settings" class="quiet" type="button">调整学习计划</button>
+        </div>
+        <div class="daily-counts">
+          <div class="daily-count"><span>新词</span><strong id="daily-new"></strong></div>
+          <div class="daily-count"><span>复习</span><strong id="daily-due"></strong><small id="due-available"></small></div>
+        </div>
+        <button id="start" class="primary start" type="button"><span id="start-label">开始学习</span><span class="start-arrow" aria-hidden="true">→</span></button>
+      </section>
       <div class="today-links">
-        <button id="start-due" class="secondary" type="button">只复习到期词</button>
-        <button id="open-active-book" class="secondary" type="button">查看词表</button>
-        <button id="plan-settings" class="quiet wide" type="button">调整学习计划</button>
+        <button id="start-due" class="quiet" type="button">只复习到期词</button>
+        <button id="open-active-book" class="quiet" type="button">查看词表 <span aria-hidden="true">↗</span></button>
       </div>
     </section>
 
@@ -160,10 +168,10 @@
     </section>
   </main>
   <nav id="nav" class="bottom-nav" aria-label="主导航">
-    <a href="#today"><span aria-hidden="true">◉</span>今日</a>
-    <a href="#books"><span aria-hidden="true">▤</span>词书</a>
-    <a href="#practice"><span aria-hidden="true">✦</span>专项</a>
-    <a href="#mistakes"><span aria-hidden="true">↺</span>错词</a>
+    <a href="#today"><span class="nav-icon nav-today" aria-hidden="true"></span>今日</a>
+    <a href="#books"><span class="nav-icon nav-books" aria-hidden="true"></span>词书</a>
+    <a href="#practice"><span class="nav-icon nav-practice" aria-hidden="true"></span>专项</a>
+    <a href="#mistakes"><span class="nav-icon nav-mistakes" aria-hidden="true">↺</span>错词</a>
   </nav>
 </div>
 </body>

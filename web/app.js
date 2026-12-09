@@ -284,12 +284,15 @@ function renderToday() {
   $('plan-scope').textContent = (state.plan.chapter || '全部章节') + ' · ' + tiers[state.plan.tier];
   $('book-progress').max = Math.max(1, pool.length);
   $('book-progress').value = studied;
+  const completion = pool.length ? Math.round(studied * 100 / pool.length) : 0;
+  $('book-ring').style.setProperty('--completion', completion + '%');
+  $('book-percent').textContent = completion + '%';
   $('book-progress-text').textContent = '已学 ' + studied + ' / ' + pool.length + ' 词';
   $('daily-new').textContent = work.learned + ' / ' + state.limit;
   $('daily-due').textContent = work.reviewed + ' / ' + state.reviewLimit;
   $('due-available').textContent = '当前范围 ' + work.due.length + ' 词到期';
   const next = nextStudyGroup(work);
-  $('start').firstChild.nodeValue = state.session ? '继续学习 ' : next && next.kind === 'extra' ? '加练一组 ' : '开始学习 ';
+  $('start-label').textContent = state.session ? '继续学习' : next && next.kind === 'extra' ? '加练一组' : '开始学习';
   $('start-due').disabled = Boolean(state.session) || !work.due.length;
 }
 
@@ -395,6 +398,7 @@ function setContent(html, actions) {
   $('study-body').dataset.phase = phase;
   $('study-body').dataset.mode = round.mode;
   $('study-body').innerHTML = html;
+  $('study-actions').classList.toggle('split-answer', phase === 'answer' && (round.mode === 'en' || round.mode === 'cn') && grade !== 'bad');
   $('study-actions').innerHTML = actions;
 }
 
@@ -498,7 +502,7 @@ function renderStudy() {
   const word = wordById.get(round.ids[round.index]);
   const context = '<p class="study-context">' + escapeHtml(scopeLabel(word)) + ' · ' + (word.core ? '必背' : '拓展') + '</p>';
   const term = '<h2 class="study-term" lang="en">' + escapeHtml(word.en) + '</h2>';
-  const audio = '<button type="button" id="play-word" class="voice-button">播放发音</button>';
+  const audio = '<button type="button" id="play-word" class="voice-button" aria-label="播放发音"><span class="voice-icon" aria-hidden="true"></span></button>';
   const row = (left, right) => '<div class="action-row">' + left + right + '</div>';
   const action = (id, label, style) => '<button type="button" id="' + id + '" class="' + style + '">' + label + '</button>';
   const forward = round.mode === 'en' || round.mode === 'choice';
@@ -513,8 +517,8 @@ function renderStudy() {
   if (phase === 'answer') {
     const reference = explainWord(word);
     const definition = reference.englishDefinition ?
-      '<div class="definition-body"><h4>中文作答</h4><p lang="zh-CN">' + escapeHtml(reference.definition) +
-      '</p><h4 lang="en">English answer</h4><p lang="en">' + escapeHtml(reference.englishDefinition) + '</p></div>' :
+      '<div class="definition-body"><div><h4>中文作答</h4><p lang="zh-CN">' + escapeHtml(reference.definition) +
+      '</p></div><div lang="en"><h4>English answer</h4><p lang="en">' + escapeHtml(reference.englishDefinition) + '</p></div></div>' :
       '<p>' + escapeHtml(reference.definition) + '</p>';
     const example = reference.example ? '<section class="answer-module example"><div class="module-heading">' +
       '<h3>例句</h3><button type="button" class="quiet" id="play-example">朗读例句</button></div><p lang="en">' +
@@ -527,8 +531,9 @@ function renderStudy() {
     const aliases = synonyms.length ? '<p class="muted">同义词 <span lang="en">' + escapeHtml(synonyms.join(' / ')) + '</span></p>' : '';
     const correction = (round.mode === 'en' || round.mode === 'cn') && grade !== 'bad' ?
       action('mark-missed', '改为没记住', 'quiet correction') : '';
-    setContent(context + term + '<p class="answer-label" data-grade="' + grade + '">' + escapeHtml(feedback) + '</p>' +
-      '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p>' + audio + '<section class="answer-module"><h3>' +
+    setContent('<div class="answer-head">' + context + '<div class="term-and-audio">' + term + audio + '</div><div class="answer-summary">' +
+      '<p class="answer-meaning">' + escapeHtml(word.cn) + '</p><p class="answer-label" data-grade="' + grade + '">' +
+      escapeHtml(feedback) + '</p></div></div><section class="answer-module definition-module"><h3>' +
       reference.heading + '</h3>' + definition + aliases + '</section>' + parts + example + courseReview(word) + personalNoteMarkup(word),
       correction + action('next-word', round.index + 1 === round.ids.length ? '结束本轮' : '下一词', 'primary wide'));
     $('next-word').onclick = advance;
@@ -536,8 +541,8 @@ function renderStudy() {
     if ($('play-example')) $('play-example').onclick = () => speak(reference.example);
     bindPersonalNote(word);
   } else if (round.mode === 'spell') {
-    setContent(context + '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>' +
-      '<form id="spell-form"><label for="typed">写出对应英文</label><input id="typed" type="text" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></form>',
+    setContent('<div class="exercise-card">' + context + '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>' +
+      '<form id="spell-form"><label for="typed">写出对应英文</label><input id="typed" type="text" lang="en" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"></form></div>',
       row(action('spell-skip', '想不起来', 'secondary wrong'), action('spell-check', '核对拼写', 'primary')));
     function checkSpelling() {
       const value = $('typed').value.trim();
@@ -550,25 +555,26 @@ function renderStudy() {
     $('spell-skip').onclick = () => showAnswer('bad', '本词加入拼写错词');
   } else if (round.mode === 'choice') {
     const options = choiceItems(word);
-    setContent(context + term + audio + options.map((item, index) =>
+    setContent('<div class="exercise-card">' + context + '<div class="term-and-audio">' + term + audio + '</div></div>' + options.map((item, index) =>
       action('choice-' + index, escapeHtml(item.cn), 'secondary choice')).join(''),
       action('choice-skip', '想不起来', 'secondary wide wrong'));
     options.forEach((item, index) => { $('choice-' + index).onclick = () =>
       showAnswer(item === word ? 'good' : 'bad', item === word ? '选择正确' : '你的选择：' + item.cn); });
     $('choice-skip').onclick = () => showAnswer('bad');
   } else {
-    const prompt = forward ? term + audio : '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>';
+    const prompt = '<div class="recall-top">' + context + (forward ? audio : '') + '</div>' +
+      (forward ? term : '<h2 class="study-term">' + escapeHtml(word.cn) + '</h2>');
     if (phase === 'hint') {
       const example = forward && explainWord(word).example;
       const cue = forward ? (example || word.note).split(word.cn).join('…') : '以 ' + word.en.charAt(0) + ' 开头。';
-      setContent(context + prompt + '<div class="note"><strong>' + (example ? '例句提示' : '回忆提示') +
-        '</strong><p>' + escapeHtml(cue) + '</p></div>',
+      setContent('<div class="recall-card">' + prompt + '<div class="note"><strong>' + (example ? '例句提示' : '回忆提示') +
+        '</strong><p>' + escapeHtml(cue) + '</p></div></div>',
         row(action('not-recalled', '还没想起', 'secondary wrong'), action('recalled', '想起来了', 'primary')));
       $('not-recalled').onclick = () => showAnswer('bad');
       $('recalled').onclick = () => showAnswer('hard');
     } else {
-      setContent(context + prompt + '<p class="instruction">' + (forward ? '试着回想中文释义' : '试着回想英文术语') +
-        '</p>' + action('show-hint', '查看提示', 'quiet'),
+      setContent('<div class="recall-card">' + prompt + '<div class="recall-footer"><p class="instruction">' +
+        (forward ? '试着回想中文释义' : '试着回想英文术语') + '</p>' + action('show-hint', '查看提示', 'quiet') + '</div></div>',
         row(action('unknown', '不认识', 'secondary wrong'), action('known', '我认识', 'primary')));
       function hint() { phase = 'hint'; renderStudy(); }
       $('known').onclick = () => showAnswer('good');
