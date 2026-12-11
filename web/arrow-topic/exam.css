@@ -16,6 +16,9 @@
 .arrow-exam-region-list label {display:flex;gap:7px;min-height:44px;align-items:center;padding:4px;color:var(--ink);cursor:pointer}
 .arrow-exam-region-list input {flex:none;width:18px;height:18px;min-height:auto;margin:0;accent-color:var(--accent)}
 .arrow-exam-history-region-count {display:block;font-size:12px}
+.arrow-exam-history-region-accuracy {display:block;font-size:13px;font-weight:680;color:var(--accent-dark)}
+.arrow-exam-history-region-accuracy.muted {color:var(--muted);font-weight:450}
+.arrow-exam-history-rate-note {font-size:13px;margin:0 0 5px}
 .arrow-exam-screen {padding-bottom:calc(15px + env(safe-area-inset-bottom))}
 .arrow-exam-bar {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 0 6px}
 .arrow-exam-bar h1 {font-size:20px}

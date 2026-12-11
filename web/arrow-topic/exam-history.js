@@ -36,23 +36,37 @@ function normalizeArrowExamHistoryRegions(source) {
   return arrowExamRegions.filter(region => !selected || selected.has(region.index)).map(region => region.index);
 }
 
-function recordArrowExamHistory(questions) {
+function normalizeArrowExamRegionStats(source) {
+  const stats = {};
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return stats;
+  arrowExamRegions.forEach(({ index }) => {
+    const tally = source[index];
+    if (!tally || !Number.isSafeInteger(tally.total) || tally.total < 1 ||
+        !Number.isSafeInteger(tally.correct) || tally.correct < 0 || tally.correct > tally.total) return;
+    stats[index] = { total: tally.total, correct: tally.correct };
+  });
+  return stats;
+}
+
+function recordArrowExamResults(questions) {
   const history = state.arrowExamHistory;
+  const stats = state.arrowExamRegionStats;
   const now = Date.now();
-  let changed = false;
   questions.forEach(question => {
     const id = arrowExamHistoryId(question.mark);
     const kind = arrowExamMissType(question);
     const previous = history[id];
+    const region = question.figure.region;
+    const tally = stats[region] || (stats[region] = { total: 0, correct: 0 });
+    tally.total++;
     if (kind) {
       history[id] = { misses: previous ? previous.misses + 1 : 1, lastMissed: now, kind, pending: true };
-      changed = true;
-    } else if (previous && previous.pending) {
-      previous.pending = false;
-      changed = true;
+    } else {
+      tally.correct++;
+      if (previous && previous.pending) previous.pending = false;
     }
   });
-  if (changed) save();
+  save();
 }
 
 function renderArrowExamHistoryCount(id) {
@@ -77,6 +91,31 @@ function arrowExamHistoryIds() {
     .sort((a, b) => Number(history[b].pending) - Number(history[a].pending) || history[b].lastMissed - history[a].lastMissed);
 }
 
+function renderArrowExamRegionChoices(selected, counts) {
+  const stats = state.arrowExamRegionStats;
+  const rate = index => stats[index] ? stats[index].correct / stats[index].total : Infinity;
+  const ordered = arrowExamHistoryRegionChoices.slice().sort((a, b) => {
+    const left = rate(a.index);
+    const right = rate(b.index);
+    return left === right ? a.index - b.index : left - right;
+  });
+  const list = $('arrow-exam-history-regions');
+  let next = list.firstElementChild;
+  let available = 0;
+  ordered.forEach(({ index, label, checkbox, accuracy, count }) => {
+    if (label === next) next = next.nextElementSibling;
+    else list.insertBefore(label, next);
+    const tally = stats[index];
+    const quantity = counts.get(index) || 0;
+    checkbox.checked = selected.has(index);
+    accuracy.classList.toggle('muted', !tally);
+    accuracy.textContent = tally ? Math.round(rate(index) * 1000) / 10 + '%（' + tally.correct + '/' + tally.total + '）' : '暂无统计';
+    count.textContent = quantity + ' 题';
+    if (checkbox.checked) available += quantity;
+  });
+  return available;
+}
+
 function renderArrowExamHistory() {
   renderArrowExamHistoryCount('arrow-exam-history-count');
   const active = Boolean(arrowExamQuestion());
@@ -88,13 +127,7 @@ function renderArrowExamHistory() {
     const region = arrowExamHistoryCatalog.get(id).figure.region;
     counts.set(region, (counts.get(region) || 0) + 1);
   });
-  let available = 0;
-  arrowExamHistoryRegionChoices.forEach(({ index, checkbox, count }) => {
-    const quantity = counts.get(index) || 0;
-    checkbox.checked = selected.has(index);
-    count.textContent = quantity + ' 题';
-    if (checkbox.checked) available += quantity;
-  });
+  const available = renderArrowExamRegionChoices(selected, counts);
   const amount = $('arrow-exam-history-amount');
   amount.max = String(available);
   amount.disabled = !available;
@@ -135,12 +168,14 @@ function bindArrowExamHistory() {
     checkbox.type = 'checkbox';
     checkbox.value = String(region.index);
     const text = document.createElement('span');
+    const accuracy = document.createElement('span');
+    accuracy.className = 'arrow-exam-history-region-accuracy';
     const count = document.createElement('small');
     count.className = 'muted arrow-exam-history-region-count';
-    text.append(document.createTextNode(region.name), count);
+    text.append(document.createTextNode(region.name), accuracy, count);
     label.append(checkbox, text);
     regions.appendChild(label);
-    arrowExamHistoryRegionChoices.push({ index: region.index, checkbox, count });
+    arrowExamHistoryRegionChoices.push({ index: region.index, label, checkbox, accuracy, count });
   });
   regions.onchange = () => setArrowExamHistoryRegions(arrowExamHistoryRegionChoices.filter(row => row.checkbox.checked).map(row => row.index));
   $('arrow-exam-history-all-regions').onclick = () => setArrowExamHistoryRegions(arrowExamRegions.map(region => region.index));

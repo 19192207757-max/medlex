@@ -104,7 +104,8 @@ function normalizeState(source) {
     groupSize: validCount(source.groupSize, 1) ? source.groupSize : 10, plan: validPlan(source.plan, allWords), session: null,
     autoSpeak: source.autoSpeak !== false, reviewQueue: {}, arrowDrillHistory: normalizeArrowDrillHistory(source.arrowDrillHistory),
     arrowExamHistory: normalizeArrowExamHistory(source.arrowExamHistory),
-    arrowExamHistoryRegions: normalizeArrowExamHistoryRegions(source.arrowExamHistoryRegions) };
+    arrowExamHistoryRegions: normalizeArrowExamHistoryRegions(source.arrowExamHistoryRegions),
+    arrowExamRegionStats: normalizeArrowExamRegionStats(source.arrowExamRegionStats) };
   for (const key of Object.keys(source.reviewQueue || {})) {
     const split = key.indexOf(':');
     const ticket = normalizedTicket(source.reviewQueue[key]);
@@ -156,7 +157,7 @@ function normalizeState(source) {
 
 let state = { records: {}, notes: {}, limit: 20, reviewLimit: 40, groupSize: 10,
   plan: Object.assign({}, newPlan), session: null, autoSpeak: true, reviewQueue: {}, arrowDrillHistory: {}, arrowExamHistory: {},
-  arrowExamHistoryRegions: normalizeArrowExamHistoryRegions() };
+  arrowExamHistoryRegions: normalizeArrowExamHistoryRegions(), arrowExamRegionStats: {} };
 let noteTimer = null;
 try {
   const stored = (native && native.loadProgress()) || localStorage.getItem(storageKey);

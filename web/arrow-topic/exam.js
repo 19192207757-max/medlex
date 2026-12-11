@@ -302,7 +302,7 @@ function submitArrowExamQuestion(reason) {
   if (arrowExam.session.index >= arrowExam.session.queue.length || reason === 'finish') {
     arrowExam.session.done = true;
     arrowExam.result = arrowExam.session;
-    recordArrowExamHistory(arrowExam.result.queue);
+    recordArrowExamResults(arrowExam.result.queue);
     routeScroll.delete('arrow-exam-results');
     $('arrow-exam-answer').blur();
     go('arrow-exam-results', true);
