@@ -397,6 +397,9 @@ let feedback = '';
 let answerReviewBefore = null;
 let results = null;
 let answerSpelling = null;
+const scrollableRoutes = new Set(['today', 'practice', 'specimens', 'arrow-topic', 'arrow-exam-results']);
+const routeScroll = new Map();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 function go(page, replace) {
   if (location.hash === '#' + page) { renderRoute(); return; }
@@ -410,6 +413,9 @@ function go(page, replace) {
 
 function renderRoute() {
   const requested = location.hash.slice(1);
+  if (scrollableRoutes.has(current) && !$('screen-' + current).hidden) {
+    routeScroll.set(current, window.pageYOffset);
+  }
   if (['study', 'specimen', 'arrow-study'].includes(current) && requested !== current) stopSpeech();
   if (noteTimer !== null) save();
   current = screens.includes(requested) ? requested : 'today';
@@ -468,9 +474,13 @@ function renderRoute() {
   if (current === 'arrow-exam-setup') renderArrowExamSetup();
   if (current === 'arrow-exam') renderArrowExam();
   if (current === 'arrow-exam-results') renderArrowExamResults();
-  window.scrollTo(0, 0);
-  if (current === 'answer-spell' && !$('answer-spell-input').readOnly) $('answer-spell-input').focus();
-  else $(pageHeadings[current]).focus();
+  if (current === 'answer-spell' && !$('answer-spell-input').readOnly) {
+    window.scrollTo(0, 0);
+    $('answer-spell-input').focus();
+  } else {
+    $(pageHeadings[current]).focus({ preventScroll: true });
+    window.scrollTo(0, routeScroll.get(current) || 0);
+  }
 }
 
 function renderToday() {

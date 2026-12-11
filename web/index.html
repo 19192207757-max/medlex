@@ -8,23 +8,23 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.8">
+  <link rel="stylesheet" href="app.css?v=1.9.9">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
-  <script defer src="terms.js?v=1.9.8"></script>
-  <script defer src="details.js?v=1.9.8"></script>
-  <script defer src="definitions.js?v=1.9.8"></script>
-  <script defer src="associations.js?v=1.9.8"></script>
+  <script defer src="terms.js?v=1.9.9"></script>
+  <script defer src="details.js?v=1.9.9"></script>
+  <script defer src="definitions.js?v=1.9.9"></script>
+  <script defer src="associations.js?v=1.9.9"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.8"></script>
+  <script defer src="specimen.js?v=1.9.9"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/topic.js"></script>
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
-  <script defer src="updates.js?v=1.9.8"></script>
-  <script defer src="app.js?v=1.9.8"></script>
+  <script defer src="updates.js?v=1.9.9"></script>
+  <script defer src="app.js?v=1.9.9"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -124,12 +124,19 @@
     </section>
 
     <section id="screen-arrow-study" class="focus-screen arrow-study" aria-labelledby="arrow-study-heading" hidden>
-      <header class="focus-header">
-        <button id="arrow-study-library" type="button" class="quiet back" data-route="arrow-topic">← 专题图册</button>
-        <button id="arrow-study-results" type="button" class="quiet back" data-route="arrow-exam-results" hidden>← 返回成绩</button>
-        <h1 id="arrow-study-heading" tabindex="-1">标本箭头精讲</h1>
+      <header id="arrow-study-top">
+        <div class="focus-header">
+          <button id="arrow-study-library" type="button" class="quiet back" data-route="arrow-topic">← 专题图册</button>
+          <button id="arrow-study-results" type="button" class="quiet back" data-route="arrow-exam-results" hidden>← 返回成绩</button>
+          <h1 id="arrow-study-heading" tabindex="-1">标本箭头精讲</h1>
+        </div>
+        <div class="arrow-figure-nav" role="group" aria-label="切换标本图">
+          <button id="arrow-figure-prev" type="button" class="secondary">‹ 上一图</button>
+          <select id="arrow-figure-select" aria-label="选择标本图"></select>
+          <button id="arrow-figure-next" type="button" class="secondary">下一图 ›</button>
+        </div>
       </header>
-      <h2 id="arrow-figure-title"></h2>
+      <h2 id="arrow-figure-title" aria-live="polite"></h2>
       <p id="arrow-figure-source" class="muted arrow-figure-source" hidden></p>
       <p class="muted arrow-how">点图上的箭头或空心圈。箭头挤在一起时，从下方名单选。</p>
       <div id="arrow-picture">
@@ -170,8 +177,8 @@
         </form>
         <p id="arrow-feedback" role="status"></p>
         <footer class="arrow-details-head">
-          <button type="button" id="arrow-prev" class="secondary">← 上一个</button>
-          <button type="button" id="arrow-next" class="secondary">下一个 →</button>
+          <button type="button" id="arrow-prev" class="secondary">← 上一个结构</button>
+          <button type="button" id="arrow-next" class="secondary">下一个结构 →</button>
         </footer>
       </article>
     </section>

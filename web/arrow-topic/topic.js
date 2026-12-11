@@ -1,20 +1,25 @@
 'use strict';
 
-const arrowTopic = { figure: null, index: -1, closeUp: false, hideEnglish: false, resume: null };
+const arrowTopic = { figure: null, sequence: [], index: -1, closeUp: false, hideEnglish: false, resume: null };
 
-function renderArrowLibrary() {
+function arrowLibraryMatches() {
   const { regions } = window.medlexArrowTopic;
   const figures = window.medlexYhzFigures;
   const region = $('arrow-region').value;
   const query = $('arrow-query').value.trim().toLowerCase();
   const pageQuery = /^(?:p\.?\s*|第\s*)(\d+)\s*页?$/.exec(query) || /^(\d+)\s*页$/.exec(query);
   const figureQuery = query.replace(/^(?:图|fig(?:ure)?\.?)[\s]*/, '');
-  const matches = figures.filter(figure =>
+  return figures.filter(figure =>
     (region === '' || Number(region) === figure.region) &&
     (pageQuery ? figure.page === Number(pageQuery[1]) :
       (!query || figure.plate.toLowerCase() === figureQuery ||
         [figure.title, regions[figure.region]].some(text => text.toLowerCase().includes(query)) ||
         figure.points.some(point => point.cn.includes(query) || point.check.toLowerCase().includes(query)))));
+}
+
+function renderArrowLibrary() {
+  const { regions } = window.medlexArrowTopic;
+  const matches = arrowLibraryMatches();
   $('arrow-topic-count').textContent = matches.length ? matches.length + ' 张图' : '没有符合条件的标本图。';
   const list = $('arrow-topic-list');
   list.textContent = '';
@@ -31,11 +36,39 @@ function renderArrowLibrary() {
   });
 }
 
+function openArrowFigure(figure, matches, resume = null) {
+  arrowTopic.figure = figure;
+  arrowTopic.sequence = matches.length > 1 ? matches : window.medlexYhzFigures.filter(card => card.region === figure.region);
+  arrowTopic.resume = resume;
+  const select = $('arrow-figure-select');
+  select.textContent = '';
+  arrowTopic.sequence.forEach(card => select.add(new Option('图 ' + card.plate + ' · ' + card.title, String(card.id))));
+  go('arrow-study');
+}
+
+function showNearbyArrowFigure(index) {
+  const figure = arrowTopic.sequence[index];
+  if (!figure || arrowTopic.figure === figure) return;
+  stopSpeech();
+  arrowTopic.figure = figure;
+  if (arrowTopic.resume) arrowTopic.resume = { index: null };
+  renderArrowFigure();
+  window.scrollTo(0, 0);
+}
+
+function scrollBelowArrowHeader(element) {
+  const y = window.pageYOffset + element.getBoundingClientRect().top - $('arrow-study-top').offsetHeight - 8;
+  window.scrollTo(0, Math.max(0, y));
+}
+
 function renderArrowFigure() {
   const figure = arrowTopic.figure;
   const resume = arrowTopic.resume;
   $('arrow-study-library').hidden = Boolean(resume);
   $('arrow-study-results').hidden = !resume;
+  $('arrow-figure-select').value = String(figure.id);
+  $('arrow-figure-prev').disabled = figure === arrowTopic.sequence[0];
+  $('arrow-figure-next').disabled = figure === arrowTopic.sequence[arrowTopic.sequence.length - 1];
   $('arrow-figure-title').textContent = figure.title;
   const source = $('arrow-figure-source');
   source.hidden = !figure.page;
@@ -46,7 +79,9 @@ function renderArrowFigure() {
   arrowTopic.index = -1;
   const image = $('arrow-full');
   image.alt = figure.title + '标本图';
-  image.src = 'arrow-topic/' + (figure.page ? 'yhz-figures/' : 'figures/') + figure.image;
+  const path = 'arrow-topic/' + (figure.page ? 'yhz-figures/' : 'figures/') + figure.image;
+  if (image.getAttribute('src') !== path) image.src = path;
+  $('arrow-picture').setAttribute('aria-busy', String(!image.complete));
   const pins = [];
   const choices = figure.points.map((point, index) => {
     if (point.at) {
@@ -70,7 +105,7 @@ function renderArrowFigure() {
   pins.forEach(pin => $('arrow-pins').appendChild(pin));
   choices.forEach(choice => $('arrow-choices').appendChild(choice));
   $('arrow-directory-count').textContent = pins.length + ' 处';
-  if (resume) requestAnimationFrame(() => {
+  if (resume && Number.isInteger(resume.index)) requestAnimationFrame(() => {
     if (current !== 'arrow-study' || arrowTopic.resume !== resume) return;
     arrowTopic.hideEnglish = false;
     selectArrow(resume.index);
@@ -89,7 +124,7 @@ function arrowSegmentDistance(x, y, a, b, width, height) {
 function arrowHit(event) {
   const image = $('arrow-full');
   const box = image.getBoundingClientRect();
-  if (!image.naturalWidth || !box.width || !box.height) return -1;
+  if (!image.complete || !image.naturalWidth || !box.width || !box.height) return -1;
   const x = event.clientX - box.left;
   const y = event.clientY - box.top;
   let target = -1;
@@ -126,7 +161,7 @@ function drawArrowCrop() {
   const canvas = $('arrow-canvas');
   const status = $('arrow-crop-status');
   if (!point || !point.at || $('arrow-details').hidden) return;
-  if (!image.naturalWidth) {
+  if (!image.complete || !image.naturalWidth) {
     canvas.hidden = true;
     status.hidden = false;
     status.textContent = image.complete ? '局部图未能加载。请先看文字讲解。' : '正在打开局部图…';
@@ -216,8 +251,8 @@ function selectArrow(index) {
   article.hidden = false;
   showArrowAnswer();
   setArrowZoom(false);
-  article.scrollIntoView({ block: 'start' });
   $('arrow-name').focus({ preventScroll: true });
+  scrollBelowArrowHeader(article);
 }
 
 function scoreArrowAnswer(value, key) {
@@ -253,23 +288,31 @@ function bindArrowTopic() {
   $('arrow-topic-list').onclick = event => {
     const button = event.target.closest('[data-arrow-figure]');
     if (!button) return;
-    arrowTopic.resume = null;
-    arrowTopic.figure = window.medlexYhzFigures.find(figure => figure.id === Number(button.dataset.arrowFigure));
-    go('arrow-study');
+    const matches = arrowLibraryMatches();
+    const figure = matches.find(card => card.id === Number(button.dataset.arrowFigure));
+    if (figure) openArrowFigure(figure, matches);
   };
+  const selector = $('arrow-figure-select');
+  selector.onchange = () => showNearbyArrowFigure(selector.selectedIndex);
+  $('arrow-figure-prev').onclick = () => showNearbyArrowFigure(selector.selectedIndex - 1);
+  $('arrow-figure-next').onclick = () => showNearbyArrowFigure(selector.selectedIndex + 1);
   $('arrow-picture').onclick = event => selectArrow(arrowHit(event));
   $('arrow-choices').onclick = event => {
     const button = event.target.closest('[data-arrow-choice]');
     if (button) selectArrow(Number(button.dataset.arrowChoice));
   };
-  $('arrow-full').onload = drawArrowCrop;
+  $('arrow-full').onload = () => {
+    $('arrow-picture').setAttribute('aria-busy', 'false');
+    drawArrowCrop();
+  };
   $('arrow-full').onerror = () => {
+    $('arrow-picture').setAttribute('aria-busy', 'false');
     $('arrow-picture-error').hidden = false;
     drawArrowCrop();
   };
   $('arrow-back-picture').onclick = () => {
-    $('arrow-picture').scrollIntoView({ block: 'start' });
     $('arrow-directory').querySelector('summary').focus({ preventScroll: true });
+    scrollBelowArrowHeader($('arrow-picture'));
   };
   $('arrow-magnify').onclick = () => setArrowZoom(!arrowTopic.closeUp);
   $('arrow-reveal').onclick = () => {

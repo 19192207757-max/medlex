@@ -201,6 +201,7 @@ function submitArrowExamQuestion(reason) {
   if (arrowExam.session.index >= arrowExam.session.queue.length || reason === 'finish') {
     arrowExam.session.done = true;
     arrowExam.result = arrowExam.session.queue;
+    routeScroll.delete('arrow-exam-results');
     $('arrow-exam-answer').blur();
     go('arrow-exam-results', true);
     return;
@@ -269,9 +270,7 @@ function bindArrowExam() {
     const button = event.target.closest('[data-arrow-exam-review]');
     if (!button) return;
     const question = arrowExam.result[Number(button.dataset.arrowExamReview)];
-    arrowTopic.figure = question.figure;
-    arrowTopic.resume = { index: question.mark.index };
-    go('arrow-study');
+    openArrowFigure(question.figure, [], { index: question.mark.index });
   };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopArrowExamTimer();
