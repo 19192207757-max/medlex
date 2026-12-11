@@ -1,43 +1,113 @@
 'use strict';
 
 const arrowExam = { session: null, result: null, timer: null, active: null, photos: new Map() };
+const arrowExamRegions = buildArrowExamRegions();
+
+function buildArrowExamRegions() {
+  const figures = new Map(window.medlexYhzFigures.map(figure => [figure.id, figure]));
+  const regions = window.medlexArrowTopic.regions.map((name, index) => ({
+    index, name, capacity: 0, figures: new Map()
+  }));
+  for (const mark of window.medlexYhzExam) {
+    const figure = figures.get(mark.figure);
+    const region = regions[figure.region];
+    if (!region.figures.has(figure.id)) region.figures.set(figure.id, { figure, marks: [] });
+    region.figures.get(figure.id).marks.push(mark);
+    region.capacity++;
+  }
+  return regions;
+}
+
+function distributeArrowExamTotal(total, regions) {
+  const counts = new Map(regions.map(region => [region.index, 0]));
+  const order = shuffled(regions);
+  while (total > 0) {
+    for (const region of order) {
+      if (counts.get(region.index) >= region.capacity) continue;
+      counts.set(region.index, counts.get(region.index) + 1);
+      if (--total === 0) break;
+    }
+  }
+  return regions.map(region => ({ region, count: counts.get(region.index) }));
+}
+
+function arrowExamPlan() {
+  const regions = arrowExamRegions.filter(region => region.checkbox.checked);
+  if (!regions.length) return { total: 0, error: '请选择板块。' };
+  const mode = $('arrow-exam-quantity-mode').value;
+  const totalCapacity = regions.reduce((sum, region) => sum + region.capacity, 0);
+  if (mode === 'total') {
+    const total = $('arrow-exam-total-count').valueAsNumber;
+    if (!Number.isInteger(total) || total < 1 || total > totalCapacity) {
+      return { total: 0, error: '请输入 1 到 ' + totalCapacity + ' 之间的整数。' };
+    }
+    return { total, regions, hint: '共可抽 ' + totalCapacity + ' 题，会尽量均分到所选板块。' };
+  }
+  const uniform = $('arrow-exam-uniform-count').valueAsNumber;
+  const allocation = regions.map(region => ({ region, count: mode === 'custom' ? region.quota.valueAsNumber : uniform }));
+  for (const { region, count } of allocation) {
+    if (!Number.isInteger(count) || count < 1 || count > region.capacity) {
+      const min = Math.min(...regions.map(item => item.capacity));
+      const error = mode === 'custom' ? region.name + '可设 1 到 ' + region.capacity + ' 题。' :
+        '所选板块的统一题量可设 1 到 ' + min + ' 题。';
+      return { total: 0, error };
+    }
+  }
+  return { total: allocation.reduce((sum, item) => sum + item.count, 0), allocation };
+}
 
 function renderArrowExamSetup() {
-  const count = $('arrow-exam-regions').querySelectorAll('input:checked').length;
-  $('arrow-exam-start').disabled = !count;
-  $('arrow-exam-start').textContent = count ? '开始答题 · ' + count * 2 + ' 题' : '请选择板块';
+  const mode = $('arrow-exam-quantity-mode').value;
+  const regions = arrowExamRegions.filter(region => region.checkbox.checked);
+  $('arrow-exam-uniform-row').hidden = mode !== 'uniform';
+  $('arrow-exam-total-row').hidden = mode !== 'total';
+  $('arrow-exam-custom-counts').hidden = mode !== 'custom';
+  $('arrow-exam-uniform-count').max = regions.length ? Math.min(...regions.map(region => region.capacity)) : 0;
+  $('arrow-exam-total-count').max = regions.reduce((sum, region) => sum + region.capacity, 0);
+  for (const region of arrowExamRegions) region.quota.parentElement.hidden = !region.checkbox.checked;
+  const plan = arrowExamPlan();
+  const status = $('arrow-exam-quota-status');
+  status.textContent = plan.error || plan.hint || '';
+  status.hidden = !status.textContent;
+  status.classList.toggle('arrow-quota-error', Boolean(plan.error));
+  $('arrow-exam-start').disabled = !plan.total;
+  $('arrow-exam-start').textContent = plan.total ? '开始答题 · ' + plan.total + ' 题' : '开始答题';
   $('arrow-exam-resume').hidden = !arrowExam.session || arrowExam.session.done;
   $('arrow-exam-last').hidden = !arrowExam.result;
 }
 
 function chooseArrowExamRegions(test) {
-  $('arrow-exam-regions').querySelectorAll('input').forEach((input, index) => { input.checked = test(index); });
+  arrowExamRegions.forEach(region => { region.checkbox.checked = test(region.index); });
   renderArrowExamSetup();
 }
 
-function createArrowExam() {
-  const figures = window.medlexYhzFigures;
-  const bank = window.medlexYhzExam;
-  const byFigure = new Map();
-  for (const question of bank) {
-    if (!byFigure.has(question.figure)) byFigure.set(question.figure, []);
-    byFigure.get(question.figure).push(question);
-  }
-  const queue = [];
-  $('arrow-exam-regions').querySelectorAll('input:checked').forEach(input => {
-    const region = Number(input.value);
-    const pool = figures.filter(figure => figure.region === region && byFigure.has(figure.id));
-    const usedNames = new Set();
-    for (const figure of shuffled(pool).slice(0, 2)) {
-      const questions = byFigure.get(figure.id);
-      const unused = questions.filter(q => !usedNames.has(figure.points[q.index].cn));
-      const pick = shuffled(unused.length ? unused : questions)[0];
-      const target = figure.points[pick.index];
+function drawArrowExamQuestions(region, count) {
+  const questions = [];
+  const usedNames = new Set();
+  let round = shuffled(Array.from(region.figures.values())).map(entry => ({
+    figure: entry.figure, marks: shuffled(entry.marks)
+  }));
+  while (questions.length < count && round.length) {
+    const next = [];
+    for (const { figure, marks } of round) {
+      const unused = marks.findIndex(mark => !usedNames.has(figure.points[mark.index].cn));
+      const [mark] = marks.splice(unused < 0 ? 0 : unused, 1);
+      const target = figure.points[mark.index];
       usedNames.add(target.cn);
-      queue.push({ figure, target, mark: pick, draft: '', answer: '', deadline: 0, outcome: null, reason: '' });
+      questions.push({ figure, target, mark, draft: '', answer: '', deadline: 0, outcome: null, reason: '' });
+      if (marks.length) next.push({ figure, marks });
+      if (questions.length === count) break;
     }
-  });
-  if (!queue.length) return;
+    round = shuffled(next);
+  }
+  return questions;
+}
+
+function createArrowExam() {
+  const plan = arrowExamPlan();
+  if (!plan.total) return;
+  const allocation = plan.allocation || distributeArrowExamTotal(plan.total, plan.regions);
+  const queue = [].concat(...allocation.map(({ region, count }) => drawArrowExamQuestions(region, count)));
   stopArrowExamTimer();
   arrowExam.active = null;
   arrowExam.photos.clear();
@@ -161,6 +231,11 @@ function renderArrowExam() {
   }
   const active = { question, image: null };
   arrowExam.active = active;
+  const next = session.queue[session.index + 1];
+  const currentPhoto = question.mark.photo;
+  for (const name of arrowExam.photos.keys()) {
+    if (name !== currentPhoto && (!next || name !== next.mark.photo)) arrowExam.photos.delete(name);
+  }
   $('arrow-exam-position').textContent = (session.index + 1) + ' / ' + session.queue.length;
   $('arrow-exam-region-name').textContent = window.medlexArrowTopic.regions[question.figure.region];
   $('arrow-exam-answer').value = question.draft;
@@ -174,7 +249,7 @@ function renderArrowExam() {
   status.textContent = '正在打开题图…';
   $('arrow-exam-progress').max = session.limit;
   showArrowExamClock(session.limit);
-  getArrowExamPhoto(question.mark.photo).then(photo => {
+  getArrowExamPhoto(currentPhoto).then(photo => {
     if (active !== arrowExam.active || question !== arrowExamQuestion()) return;
     if (photo) {
       active.image = photo;
@@ -185,7 +260,6 @@ function renderArrowExam() {
       $('arrow-exam-next').textContent = '跳过此题';
     }
   });
-  const next = session.queue[session.index + 1];
   if (next) getArrowExamPhoto(next.mark.photo);
 }
 
@@ -238,16 +312,33 @@ function renderArrowExamResults() {
 
 function bindArrowExam() {
   const checks = $('arrow-exam-regions');
-  window.medlexArrowTopic.regions.forEach((name, index) => {
+  arrowExamRegions.forEach(region => {
     const label = document.createElement('label');
     const box = document.createElement('input');
     box.type = 'checkbox';
-    box.value = index;
+    box.value = region.index;
     box.checked = true;
-    label.append(box, document.createTextNode(name));
+    region.checkbox = box;
+    label.append(box, document.createTextNode(region.name));
     checks.appendChild(label);
+    const quotaLabel = document.createElement('label');
+    const quota = document.createElement('input');
+    quota.type = 'number';
+    quota.inputMode = 'numeric';
+    quota.min = 1;
+    quota.max = region.capacity;
+    quota.step = 1;
+    quota.value = 2;
+    quota.dataset.arrowQuota = region.index;
+    quotaLabel.append(document.createTextNode(region.name + '题数'), quota);
+    $('arrow-exam-custom-counts').appendChild(quotaLabel);
+    region.quota = quota;
   });
   checks.onchange = renderArrowExamSetup;
+  $('arrow-exam-quantity-mode').onchange = renderArrowExamSetup;
+  $('arrow-exam-uniform-count').oninput = renderArrowExamSetup;
+  $('arrow-exam-total-count').oninput = renderArrowExamSetup;
+  $('arrow-exam-custom-counts').oninput = renderArrowExamSetup;
   $('arrow-exam-all').onclick = () => chooseArrowExamRegions(() => true);
   $('arrow-exam-six').onclick = () => chooseArrowExamRegions(index => index < 6);
   $('arrow-exam-none').onclick = () => chooseArrowExamRegions(() => false);

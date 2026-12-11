@@ -1,5 +1,10 @@
 .arrow-exam-entry {margin:0 0 12px}
 #arrow-exam-config {display:grid;gap:10px}
+.arrow-exam-quantity-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.arrow-exam-quantity-grid label {min-width:0}
+.arrow-exam-quantity-grid input {display:block;margin-top:4px}
+#arrow-exam-quota-status {font-size:13px}
+#arrow-exam-quota-status.arrow-quota-error {color:var(--bad)}
 .arrow-exam-regions {margin:0;padding:9px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
 .arrow-exam-regions legend {padding:0 4px;font-weight:700}
 .arrow-exam-presets {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}

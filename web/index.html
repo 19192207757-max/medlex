@@ -8,23 +8,23 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.9">
+  <link rel="stylesheet" href="app.css?v=1.9.10">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
-  <script defer src="terms.js?v=1.9.9"></script>
-  <script defer src="details.js?v=1.9.9"></script>
-  <script defer src="definitions.js?v=1.9.9"></script>
-  <script defer src="associations.js?v=1.9.9"></script>
+  <script defer src="terms.js?v=1.9.10"></script>
+  <script defer src="details.js?v=1.9.10"></script>
+  <script defer src="definitions.js?v=1.9.10"></script>
+  <script defer src="associations.js?v=1.9.10"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.9"></script>
+  <script defer src="specimen.js?v=1.9.10"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/topic.js"></script>
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
-  <script defer src="updates.js?v=1.9.9"></script>
-  <script defer src="app.js?v=1.9.9"></script>
+  <script defer src="updates.js?v=1.9.10"></script>
+  <script defer src="app.js?v=1.9.10"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -186,8 +186,8 @@
     <section id="screen-arrow-exam-setup" class="page" aria-labelledby="arrow-exam-setup-heading" hidden>
       <button type="button" class="quiet" data-route="arrow-topic">← 专题图册</button>
       <h1 id="arrow-exam-setup-heading" tabindex="-1">限时识图</h1>
-      <p class="muted">每个选中板块随机抽两张图。每图只标一个目标。时间到会收下已输入的答案，交卷后统一核对。</p>
-      <form id="arrow-exam-config">
+      <p class="muted">选好板块、题量和用时后随机抽题。时间到自动提交，交卷后统一核对。</p>
+      <form id="arrow-exam-config" novalidate>
         <fieldset class="arrow-exam-regions">
           <legend>选择板块</legend>
           <div class="arrow-exam-presets">
@@ -197,7 +197,14 @@
           </div>
           <div id="arrow-exam-regions"></div>
         </fieldset>
-        <label>每题用时<select id="arrow-exam-limit"><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option></select></label>
+        <label>题量方式<select id="arrow-exam-quantity-mode"><option value="uniform">每个板块题数相同</option><option value="total">只设本轮总题数</option><option value="custom">各板块分别设置</option></select></label>
+        <div class="arrow-exam-quantity-grid">
+          <label id="arrow-exam-uniform-row">每个板块题数<input id="arrow-exam-uniform-count" type="number" inputmode="numeric" min="1" step="1" value="2"></label>
+          <label id="arrow-exam-total-row" hidden>本轮总题数<input id="arrow-exam-total-count" type="number" inputmode="numeric" min="1" step="1" value="20"></label>
+          <label>每题用时<select id="arrow-exam-limit"><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option></select></label>
+        </div>
+        <div id="arrow-exam-custom-counts" class="arrow-exam-quantity-grid" hidden></div>
+        <p id="arrow-exam-quota-status" class="muted" role="status"></p>
         <button id="arrow-exam-start" class="primary wide" type="submit">开始答题</button>
         <button id="arrow-exam-resume" class="secondary wide" type="button" data-route="arrow-exam" hidden>继续上轮</button>
         <button id="arrow-exam-last" class="secondary wide" type="button" data-route="arrow-exam-results" hidden>查看上轮成绩</button>
