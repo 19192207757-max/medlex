@@ -1,6 +1,6 @@
 'use strict';
 
-const arrowTopic = { figure: null, index: -1, closeUp: false, hideEnglish: false };
+const arrowTopic = { figure: null, index: -1, closeUp: false, hideEnglish: false, resume: null };
 
 function renderArrowLibrary() {
   const { regions, figures } = window.medlexArrowTopic;
@@ -28,6 +28,9 @@ function renderArrowLibrary() {
 
 function renderArrowFigure() {
   const figure = arrowTopic.figure;
+  const resume = arrowTopic.resume;
+  $('arrow-study-library').hidden = Boolean(resume);
+  $('arrow-study-results').hidden = !resume;
   $('arrow-figure-title').textContent = figure.title;
   $('arrow-picture-error').hidden = true;
   $('arrow-details').hidden = true;
@@ -59,6 +62,11 @@ function renderArrowFigure() {
   pins.forEach(pin => $('arrow-pins').appendChild(pin));
   choices.forEach(choice => $('arrow-choices').appendChild(choice));
   $('arrow-directory-count').textContent = pins.length + ' 处';
+  if (resume) requestAnimationFrame(() => {
+    if (current !== 'arrow-study' || arrowTopic.resume !== resume) return;
+    arrowTopic.hideEnglish = false;
+    selectArrow(resume.index);
+  });
 }
 
 function arrowSegmentDistance(x, y, a, b, width, height) {
@@ -200,24 +208,30 @@ function selectArrow(index) {
   $('arrow-name').focus({ preventScroll: true });
 }
 
-function gradeArrow(event) {
-  event.preventDefault();
+function scoreArrowAnswer(value, key) {
   const normalize = value => value.normalize('NFKC').toLowerCase()
     .replace(/\(\s*(?:cn|cranial nerve)\s+[ivx0-9]+\s*\)/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, ' ').trim().replace(/\s+/g, ' ');
-  const input = $('arrow-input');
-  const answer = normalize(input.value);
-  if (!answer) return;
-  const accepted = currentArrow().check.split(' / ').map(normalize);
-  const correct = accepted.includes(answer);
-  const stripDirection = value => value
+  const answer = normalize(value);
+  if (!answer) return 'blank';
+  const accepted = key.split(' / ').map(normalize);
+  if (accepted.includes(answer)) return 'correct';
+  const stripDirection = phrase => phrase
     .replace(/\b(left|right|medial|lateral|anterior|posterior|proximal|distal|superior|inferior|internal|external|upper|lower|middle)\b/g, ' ')
     .trim().replace(/\s+/g, ' ');
-  const direction = accepted.some(value => stripDirection(value) === stripDirection(answer));
+  return accepted.some(phrase => stripDirection(phrase) === stripDirection(answer)) ? 'direction' : 'incorrect';
+}
+
+function gradeArrow(event) {
+  event.preventDefault();
+  const input = $('arrow-input');
+  const rating = scoreArrowAnswer(input.value, currentArrow().check);
+  if (rating === 'blank') return;
+  const correct = rating === 'correct';
   const feedback = $('arrow-feedback');
   input.setAttribute('aria-invalid', String(!correct));
   feedback.className = correct ? 'arrow-correct' : 'arrow-retry';
-  feedback.textContent = correct ? '拼写正确。' : direction ? '检查方向或侧别。' : '检查拼写或结构名称。';
+  feedback.textContent = correct ? '拼写正确。' : rating === 'direction' ? '检查方向或侧别。' : '检查拼写或结构名称。';
 }
 
 function bindArrowTopic() {
@@ -226,6 +240,7 @@ function bindArrowTopic() {
   $('arrow-topic-list').onclick = event => {
     const button = event.target.closest('[data-arrow-figure]');
     if (!button) return;
+    arrowTopic.resume = null;
     arrowTopic.figure = window.medlexArrowTopic.figures.find(figure => figure.id === Number(button.dataset.arrowFigure));
     go('arrow-study');
   };

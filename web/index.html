@@ -8,18 +8,21 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.5">
+  <link rel="stylesheet" href="app.css?v=1.9.6">
   <link rel="stylesheet" href="arrow-topic/topic.css">
-  <script defer src="terms.js?v=1.9.5"></script>
-  <script defer src="details.js?v=1.9.5"></script>
-  <script defer src="definitions.js?v=1.9.5"></script>
-  <script defer src="associations.js?v=1.9.5"></script>
+  <link rel="stylesheet" href="arrow-topic/exam.css">
+  <script defer src="terms.js?v=1.9.6"></script>
+  <script defer src="details.js?v=1.9.6"></script>
+  <script defer src="definitions.js?v=1.9.6"></script>
+  <script defer src="associations.js?v=1.9.6"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.5"></script>
+  <script defer src="specimen.js?v=1.9.6"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/topic.js"></script>
-  <script defer src="updates.js?v=1.9.5"></script>
-  <script defer src="app.js?v=1.9.5"></script>
+  <script defer src="arrow-topic/exam-data.js"></script>
+  <script defer src="arrow-topic/exam.js"></script>
+  <script defer src="updates.js?v=1.9.6"></script>
+  <script defer src="app.js?v=1.9.6"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -108,6 +111,7 @@
     <section id="screen-arrow-topic" class="page" aria-labelledby="arrow-topic-heading" hidden>
       <button type="button" class="quiet" data-route="practice">← 返回专项</button>
       <h1 id="arrow-topic-heading" tabindex="-1">标本箭头精讲</h1>
+      <button type="button" class="primary wide arrow-exam-entry" data-route="arrow-exam-setup">开始限时识图</button>
       <div class="arrow-topic-filters">
         <label>部位<select id="arrow-region"><option value="">全部部位</option></select></label>
         <label for="arrow-query" class="sr-only">搜索结构或图号</label>
@@ -119,7 +123,8 @@
 
     <section id="screen-arrow-study" class="focus-screen arrow-study" aria-labelledby="arrow-study-heading" hidden>
       <header class="focus-header">
-        <button type="button" class="quiet back" data-route="arrow-topic">← 专题图册</button>
+        <button id="arrow-study-library" type="button" class="quiet back" data-route="arrow-topic">← 专题图册</button>
+        <button id="arrow-study-results" type="button" class="quiet back" data-route="arrow-exam-results" hidden>← 返回成绩</button>
         <h1 id="arrow-study-heading" tabindex="-1">标本箭头精讲</h1>
       </header>
       <h2 id="arrow-figure-title"></h2>
@@ -165,6 +170,60 @@
           <button type="button" id="arrow-next" class="secondary">下一个 →</button>
         </footer>
       </article>
+    </section>
+
+    <section id="screen-arrow-exam-setup" class="page" aria-labelledby="arrow-exam-setup-heading" hidden>
+      <button type="button" class="quiet" data-route="arrow-topic">← 专题图册</button>
+      <h1 id="arrow-exam-setup-heading" tabindex="-1">限时识图</h1>
+      <p class="muted">每个选中板块随机抽两张图。每图只标一个目标。时间到会收下已输入的答案，交卷后统一核对。</p>
+      <form id="arrow-exam-config">
+        <fieldset class="arrow-exam-regions">
+          <legend>选择板块</legend>
+          <div class="arrow-exam-presets">
+            <button class="secondary" type="button" id="arrow-exam-all">全选</button>
+            <button class="secondary" type="button" id="arrow-exam-six">前六板块</button>
+            <button class="secondary" type="button" id="arrow-exam-none">清空</button>
+          </div>
+          <div id="arrow-exam-regions"></div>
+        </fieldset>
+        <label>每题用时<select id="arrow-exam-limit"><option value="10">10 秒</option><option value="15" selected>15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option><option value="45">45 秒</option></select></label>
+        <button id="arrow-exam-start" class="primary wide" type="submit">开始答题</button>
+        <button id="arrow-exam-resume" class="secondary wide" type="button" data-route="arrow-exam" hidden>继续上轮</button>
+        <button id="arrow-exam-last" class="secondary wide" type="button" data-route="arrow-exam-results" hidden>查看上轮成绩</button>
+      </form>
+    </section>
+
+    <section id="screen-arrow-exam" class="focus-screen arrow-exam-screen" aria-labelledby="arrow-exam-heading" hidden>
+      <header class="arrow-exam-bar">
+        <h1 id="arrow-exam-heading" tabindex="-1">限时识图</h1>
+        <span id="arrow-exam-position"></span>
+        <strong id="arrow-exam-clock" role="timer" aria-live="off"></strong>
+      </header>
+      <progress id="arrow-exam-progress" aria-label="本题剩余时间"></progress>
+      <p id="arrow-exam-region-name" class="muted"></p>
+      <div id="arrow-exam-image">
+        <canvas id="arrow-exam-canvas" role="img" aria-label="标本题图，黄色箭头指向待辨认的结构"></canvas>
+        <p id="arrow-exam-load" class="muted" role="status" hidden></p>
+      </div>
+      <form id="arrow-exam-submit">
+        <label for="arrow-exam-answer">写出箭头所指结构的英文</label>
+        <input id="arrow-exam-answer" type="text" lang="en" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="输入完整英文，必要时写左右">
+        <div class="arrow-exam-actions">
+          <button type="button" class="quiet" id="arrow-exam-end">提前交卷</button>
+          <button type="submit" class="primary" id="arrow-exam-next">下一题 →</button>
+        </div>
+      </form>
+      <div id="arrow-exam-confirm" class="arrow-exam-actions" hidden>
+        <button class="secondary" id="arrow-exam-continue" type="button">继续答题</button>
+        <button class="primary" id="arrow-exam-finalize" type="button">交卷看答案</button>
+      </div>
+    </section>
+
+    <section id="screen-arrow-exam-results" class="page" aria-labelledby="arrow-exam-results-heading" hidden>
+      <button type="button" class="quiet" data-route="arrow-exam-setup">← 限时设置</button>
+      <h1 id="arrow-exam-results-heading" tabindex="-1">限时识图成绩</h1>
+      <p id="arrow-exam-score"></p>
+      <div id="arrow-exam-results-list"></div>
     </section>
 
     <section id="screen-specimens" class="page" aria-labelledby="specimens-heading" hidden>

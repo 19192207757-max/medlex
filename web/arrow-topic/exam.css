@@ -1,0 +1,34 @@
+.arrow-exam-entry {margin:0 0 12px}
+#arrow-exam-config {display:grid;gap:10px}
+.arrow-exam-regions {margin:0;padding:9px;border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+.arrow-exam-regions legend {padding:0 4px;font-weight:700}
+.arrow-exam-presets {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.arrow-exam-presets button {padding:5px 9px;font-size:14px}
+#arrow-exam-regions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+#arrow-exam-regions label {display:flex;gap:7px;min-height:44px;align-items:center;padding:4px;color:var(--ink);cursor:pointer}
+#arrow-exam-regions input {width:18px;height:18px;min-height:auto;margin:0;accent-color:var(--accent)}
+.arrow-exam-screen {padding-bottom:calc(15px + env(safe-area-inset-bottom))}
+.arrow-exam-bar {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 0 6px}
+.arrow-exam-bar h1 {font-size:20px}
+#arrow-exam-position,#arrow-exam-clock {font-variant-numeric:tabular-nums}
+#arrow-exam-position {color:var(--muted)}
+#arrow-exam-clock {padding:3px 7px;border-radius:7px;background:var(--soft);color:var(--accent-dark);min-width:63px;text-align:center}
+#arrow-exam-clock.arrow-exam-urgent {background:#ffe9db;color:#843719}
+#arrow-exam-progress {display:block;width:100%;height:5px;margin:0 0 5px;accent-color:var(--accent)}
+#arrow-exam-progress::-webkit-progress-bar {background:var(--border);border-radius:4px}
+#arrow-exam-progress::-webkit-progress-value {background:var(--accent);border-radius:4px}
+#arrow-exam-region-name {margin:3px 0 6px;font-size:13px}
+#arrow-exam-image {position:relative;height:44vh;min-height:172px;max-height:520px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#fff}
+#arrow-exam-canvas,#arrow-exam-load {position:absolute;top:0;left:0;width:100%;height:100%}
+#arrow-exam-load {display:grid;place-items:center;font-size:14px;text-align:center;padding:12px}
+#arrow-exam-submit {margin-top:9px}
+#arrow-exam-submit > label {margin:0 0 4px}
+.arrow-exam-actions {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px}
+#arrow-exam-confirm {padding:6px;background:var(--soft);border-radius:10px}
+#arrow-exam-score {font-weight:680;margin-bottom:10px}
+.arrow-exam-result {border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-bottom:8px;padding:0 9px 7px}
+.arrow-exam-result summary {min-height:44px;padding:9px 0;cursor:pointer}
+.arrow-exam-result summary strong {margin-left:9px;font-size:14px}
+.arrow-exam-result p {font-size:14px;margin-bottom:6px;overflow-wrap:anywhere}
+.arrow-exam-result small {color:var(--muted)}
+.arrow-exam-result button {padding:6px 9px;font-size:14px}

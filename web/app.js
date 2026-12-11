@@ -15,13 +15,14 @@ associations.forEach(group => group.rows.forEach(([id]) => {
   groupsByWord.get(id).push(group);
 }));
 const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen',
-  'arrow-topic', 'arrow-study'];
+  'arrow-topic', 'arrow-study', 'arrow-exam-setup', 'arrow-exam', 'arrow-exam-results'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
 const pageHeadings = { today: 'today-heading', books: 'books-heading', practice: 'practice-heading',
   mistakes: 'mistakes-heading', settings: 'settings-heading', study: 'round-title', 'answer-spell': 'answer-spell-heading', results: 'results-heading',
   exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading',
-  'arrow-topic': 'arrow-topic-heading', 'arrow-study': 'arrow-study-heading' };
+  'arrow-topic': 'arrow-topic-heading', 'arrow-study': 'arrow-study-heading', 'arrow-exam-setup': 'arrow-exam-setup-heading',
+  'arrow-exam': 'arrow-exam-heading', 'arrow-exam-results': 'arrow-exam-results-heading' };
 const reviewDays = [0, 1, 3, 7, 14, 30];
 const reviewModes = ['en', 'cn', 'spell'];
 
@@ -431,12 +432,21 @@ function renderRoute() {
     go('arrow-topic', true);
     return;
   }
+  if (current === 'arrow-exam' && (!arrowExam.session || arrowExam.session.done)) {
+    go('arrow-exam-setup', true);
+    return;
+  }
+  if (current === 'arrow-exam-results' && !arrowExam.result) {
+    go('arrow-exam-setup', true);
+    return;
+  }
+  if (current !== 'arrow-exam') stopArrowExamTimer();
   screens.forEach(page => { $('screen-' + page).hidden = page !== current; });
-  const focus = ['study', 'answer-spell', 'results', 'specimen', 'arrow-study'].includes(current);
+  const focus = ['study', 'answer-spell', 'results', 'specimen', 'arrow-study', 'arrow-exam'].includes(current);
   $('app-header').hidden = focus;
   $('nav').hidden = focus;
   $('nav').querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + (['specimens', 'arrow-topic'].includes(current) ? 'practice' : current)) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + (['specimens', 'arrow-topic', 'arrow-exam-setup', 'arrow-exam-results'].includes(current) ? 'practice' : current)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   if (current === 'today') renderToday();
@@ -455,6 +465,9 @@ function renderRoute() {
   if (current === 'specimen') renderSpecimenCard();
   if (current === 'arrow-topic') renderArrowLibrary();
   if (current === 'arrow-study') renderArrowFigure();
+  if (current === 'arrow-exam-setup') renderArrowExamSetup();
+  if (current === 'arrow-exam') renderArrowExam();
+  if (current === 'arrow-exam-results') renderArrowExamResults();
   window.scrollTo(0, 0);
   if (current === 'answer-spell' && !$('answer-spell-input').readOnly) $('answer-spell-input').focus();
   else $(pageHeadings[current]).focus();
@@ -1205,6 +1218,7 @@ $('file').onchange = importProgress;
 document.querySelectorAll('[data-route]').forEach(button => { button.onclick = () => go(button.dataset.route); });
 bindSpecimens();
 bindArrowTopic();
+bindArrowExam();
 bindUpdates();
 if (native && typeof native.addStudyWidget === 'function') {
   $('study-widget-settings').hidden = false;
