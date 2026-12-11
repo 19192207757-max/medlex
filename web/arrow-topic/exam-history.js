@@ -4,6 +4,7 @@ const arrowExamHistoryCatalog = new Map();
 const arrowExamHistoryRegionChoices = [];
 let arrowExamHistoryFrom = 'arrow-exam-setup';
 let arrowExamHistoryPreferredAmount;
+let arrowExamHistoryPreferredWeakCount = 2;
 for (const region of arrowExamRegions) {
   for (const { figure, marks } of region.figures.values()) {
     marks.forEach(mark => arrowExamHistoryCatalog.set(arrowExamHistoryId(mark), { figure, mark }));
@@ -91,14 +92,51 @@ function arrowExamHistoryIds() {
     .sort((a, b) => Number(history[b].pending) - Number(history[a].pending) || history[b].lastMissed - history[a].lastMissed);
 }
 
-function renderArrowExamRegionChoices(selected, counts) {
-  const stats = state.arrowExamRegionStats;
-  const rate = index => stats[index] ? stats[index].correct / stats[index].total : Infinity;
-  const ordered = arrowExamHistoryRegionChoices.slice().sort((a, b) => {
-    const left = rate(a.index);
-    const right = rate(b.index);
+function arrowExamHistoryRegionCounts() {
+  const counts = new Map();
+  arrowExamHistoryScopeIds().forEach(id => {
+    const region = arrowExamHistoryCatalog.get(id).figure.region;
+    counts.set(region, (counts.get(region) || 0) + 1);
+  });
+  return counts;
+}
+
+function arrowExamHistoryRegionRate(index) {
+  const tally = state.arrowExamRegionStats[index];
+  return tally ? tally.correct / tally.total : Infinity;
+}
+
+function orderedArrowExamHistoryRegions() {
+  return arrowExamHistoryRegionChoices.slice().sort((a, b) => {
+    const left = arrowExamHistoryRegionRate(a.index);
+    const right = arrowExamHistoryRegionRate(b.index);
     return left === right ? a.index - b.index : left - right;
   });
+}
+
+function weakArrowExamHistoryRegions(ordered, counts) {
+  return ordered.filter(({ index }) => counts.has(index) && state.arrowExamRegionStats[index]);
+}
+
+function renderArrowExamWeakControls(candidates, counts) {
+  const select = $('arrow-exam-history-weak-count');
+  if (!candidates.length) {
+    select.options.length = 0;
+    select.add(new Option('暂不可选', ''));
+  } else if (select.options.length !== candidates.length || !select.options[0].value) {
+    select.options.length = 0;
+    candidates.forEach((_, index) => select.add(new Option(index + 1 + ' 章', String(index + 1))));
+  }
+  if (candidates.length) select.value = String(Math.min(arrowExamHistoryPreferredWeakCount, candidates.length));
+  select.disabled = !candidates.length;
+  $('arrow-exam-history-weak-select').disabled = !candidates.length;
+  const status = $('arrow-exam-history-weak-status');
+  status.hidden = Boolean(candidates.length);
+  status.textContent = candidates.length ? '' : counts.size ? '当前有题可练的板块暂无正确率，可以先手动勾选。' : '当前范围没有可练题。';
+}
+
+function renderArrowExamRegionChoices(ordered, selected, counts) {
+  const stats = state.arrowExamRegionStats;
   const list = $('arrow-exam-history-regions');
   let next = list.firstElementChild;
   let available = 0;
@@ -109,46 +147,49 @@ function renderArrowExamRegionChoices(selected, counts) {
     const quantity = counts.get(index) || 0;
     checkbox.checked = selected.has(index);
     accuracy.classList.toggle('muted', !tally);
-    accuracy.textContent = tally ? Math.round(rate(index) * 1000) / 10 + '%（' + tally.correct + '/' + tally.total + '）' : '暂无统计';
+    accuracy.textContent = tally ? Math.round(arrowExamHistoryRegionRate(index) * 1000) / 10 + '%（' + tally.correct + '/' + tally.total + '）' : '暂无统计';
     count.textContent = quantity + ' 题';
     if (checkbox.checked) available += quantity;
   });
   return available;
 }
 
-function renderArrowExamHistory() {
+function renderArrowExamHistory(preserveAmount = false) {
   renderArrowExamHistoryCount('arrow-exam-history-count');
   const active = Boolean(arrowExamQuestion());
   $('arrow-exam-history-config').hidden = active;
   $('arrow-exam-history-resume').hidden = !active;
   const selected = new Set(state.arrowExamHistoryRegions);
-  const counts = new Map();
-  arrowExamHistoryScopeIds().forEach(id => {
-    const region = arrowExamHistoryCatalog.get(id).figure.region;
-    counts.set(region, (counts.get(region) || 0) + 1);
-  });
-  const available = renderArrowExamRegionChoices(selected, counts);
+  const counts = arrowExamHistoryRegionCounts();
+  const ordered = orderedArrowExamHistoryRegions();
+  const available = renderArrowExamRegionChoices(ordered, selected, counts);
+  renderArrowExamWeakControls(weakArrowExamHistoryRegions(ordered, counts), counts);
   const amount = $('arrow-exam-history-amount');
   amount.max = String(available);
   amount.disabled = !available;
-  if (available) amount.value = String(Math.min(arrowExamHistoryPreferredAmount, available));
+  if (available && !preserveAmount) amount.value = String(Math.min(arrowExamHistoryPreferredAmount, available));
   $('arrow-exam-history-start').disabled = !available;
+  renderArrowExamHistoryStatus(available, selected.size);
+}
+
+function renderArrowExamHistoryStatus(available, selectedCount) {
   const status = $('arrow-exam-history-status');
   if (!Object.keys(state.arrowExamHistory).length) {
     status.textContent = '还没有历史错题。完成一次限时识图并交卷后会自动记录。';
-  } else if (!selected.size) {
+  } else if (!selectedCount) {
     status.textContent = '请选择要练的板块。';
   } else if (!available) {
     status.textContent = '所选板块在当前范围下没有可练题。';
   } else {
-    status.textContent = '所选 ' + selected.size + ' 个板块，共 ' + available + ' 题可练。';
+    status.textContent = '所选 ' + selectedCount + ' 个板块，共 ' + available + ' 题可练。';
+    if ($('arrow-exam-history-amount').valueAsNumber > available) status.textContent += '请把本轮题数调到 ' + available + ' 题以内。';
   }
 }
 
-function setArrowExamHistoryRegions(indices) {
-  state.arrowExamHistoryRegions = indices;
+function setArrowExamHistoryRegions(indices, preserveAmount = false) {
+  state.arrowExamHistoryRegions = normalizeArrowExamHistoryRegions(indices);
   save();
-  renderArrowExamHistory();
+  renderArrowExamHistory(preserveAmount);
 }
 
 function bindArrowExamHistory() {
@@ -160,6 +201,7 @@ function bindArrowExamHistory() {
   arrowExamHistoryPreferredAmount = amount.valueAsNumber;
   amount.oninput = () => {
     if (Number.isInteger(amount.valueAsNumber) && amount.valueAsNumber > 0) arrowExamHistoryPreferredAmount = amount.valueAsNumber;
+    renderArrowExamHistoryStatus(Number(amount.max), state.arrowExamHistoryRegions.length);
   };
   const regions = $('arrow-exam-history-regions');
   arrowExamRegions.forEach(region => {
@@ -180,6 +222,17 @@ function bindArrowExamHistory() {
   regions.onchange = () => setArrowExamHistoryRegions(arrowExamHistoryRegionChoices.filter(row => row.checkbox.checked).map(row => row.index));
   $('arrow-exam-history-all-regions').onclick = () => setArrowExamHistoryRegions(arrowExamRegions.map(region => region.index));
   $('arrow-exam-history-clear-regions').onclick = () => setArrowExamHistoryRegions([]);
+  const weakCount = $('arrow-exam-history-weak-count');
+  weakCount.onchange = () => { arrowExamHistoryPreferredWeakCount = Number(weakCount.value); };
+  $('arrow-exam-history-weak-select').onclick = () => {
+    const candidates = weakArrowExamHistoryRegions(orderedArrowExamHistoryRegions(), arrowExamHistoryRegionCounts());
+    const wanted = Number(weakCount.value);
+    if (!Number.isInteger(wanted) || wanted < 1 || wanted > candidates.length) return;
+    setArrowExamHistoryRegions(candidates.slice(0, wanted).map(region => region.index), true);
+    const status = $('arrow-exam-history-weak-status');
+    status.textContent = '已勾选正确率最低的 ' + wanted + ' 章。';
+    status.hidden = false;
+  };
 
   function openHistory(from) {
     arrowExamHistoryFrom = from;
@@ -191,7 +244,7 @@ function bindArrowExamHistory() {
   $('arrow-exam-mistakes-entry').onclick = () => openHistory('mistakes');
   $('arrow-exam-history-back').onclick = () => go(arrowExamHistoryFrom);
   $('arrow-exam-results-back').onclick = () => go(arrowExam.result.history ? 'arrow-exam-history' : 'arrow-exam-setup');
-  $('arrow-exam-history-scope').onchange = renderArrowExamHistory;
+  $('arrow-exam-history-scope').onchange = () => renderArrowExamHistory();
   $('arrow-exam-history-config').onsubmit = event => {
     event.preventDefault();
     if (arrowExamQuestion()) return;

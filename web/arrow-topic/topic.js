@@ -1,6 +1,9 @@
 'use strict';
 
 const arrowTopic = { figure: null, sequence: [], index: -1, closeUp: false, hideEnglish: false, resume: null };
+const arrowLibraryChapters = [];
+let arrowLibraryFilter = null;
+let arrowLibraryUnfilteredOpen = null;
 
 function arrowLibraryMatches() {
   const { regions } = window.medlexArrowTopic;
@@ -18,21 +21,62 @@ function arrowLibraryMatches() {
 }
 
 function renderArrowLibrary() {
-  const { regions } = window.medlexArrowTopic;
+  const region = $('arrow-region').value;
+  const query = $('arrow-query').value.trim().toLowerCase();
+  const filter = region + '\t' + query;
+  if (filter === arrowLibraryFilter) return;
+  arrowLibraryFilter = filter;
+  const filtered = Boolean(region || query);
+  if (filtered && !arrowLibraryUnfilteredOpen) {
+    arrowLibraryUnfilteredOpen = arrowLibraryChapters.map(chapter => chapter.details.open);
+  }
   const matches = arrowLibraryMatches();
   $('arrow-topic-count').textContent = matches.length ? matches.length + ' 张图' : '没有符合条件的标本图。';
+  const matchedIds = new Set(matches.map(figure => figure.id));
+  arrowLibraryChapters.forEach(({ details, count, buttons }, index) => {
+    let visible = 0;
+    buttons.forEach((button, id) => {
+      button.hidden = !matchedIds.has(id);
+      if (!button.hidden) visible++;
+    });
+    count.textContent = visible + ' 张图';
+    details.hidden = !visible;
+    if (filtered) details.open = Boolean(visible);
+    else if (arrowLibraryUnfilteredOpen) details.open = arrowLibraryUnfilteredOpen[index];
+  });
+  if (!filtered) arrowLibraryUnfilteredOpen = null;
+}
+
+function buildArrowLibraryChapters() {
+  const { regions } = window.medlexArrowTopic;
   const list = $('arrow-topic-list');
-  list.textContent = '';
-  matches.forEach(figure => {
+  regions.forEach((name, index) => {
+    const details = document.createElement('details');
+    details.className = 'arrow-library-chapter';
+    const summary = document.createElement('summary');
+    const title = document.createElement('strong');
+    title.textContent = '第 ' + (index + 1) + ' 章 · ' + name;
+    const count = document.createElement('span');
+    count.className = 'muted';
+    summary.append(title, count);
+    const figures = document.createElement('div');
+    figures.className = 'practice-list arrow-library-chapter-figures';
+    details.append(summary, figures);
+    list.appendChild(details);
+    arrowLibraryChapters.push({ details, count, figures, buttons: new Map() });
+  });
+  window.medlexYhzFigures.forEach(figure => {
     const button = document.createElement('button');
     const title = document.createElement('strong');
     const info = document.createElement('span');
     button.type = 'button';
     button.dataset.arrowFigure = figure.id;
     title.textContent = '图 ' + figure.plate + ' · ' + figure.title;
-    info.textContent = regions[figure.region] + ' · PDF 第 ' + figure.page + ' 页 · ' + figure.points.filter(point => point.at).length + ' 处可点';
+    info.textContent = 'PDF 第 ' + figure.page + ' 页 · ' + figure.points.filter(point => point.at).length + ' 处可点';
     button.append(title, info);
-    list.appendChild(button);
+    const chapter = arrowLibraryChapters[figure.region];
+    chapter.buttons.set(figure.id, button);
+    chapter.figures.appendChild(button);
   });
 }
 
@@ -293,7 +337,8 @@ function gradeArrow(event) {
 }
 
 function bindArrowTopic() {
-  window.medlexArrowTopic.regions.forEach((name, i) => $('arrow-region').add(new Option(name, String(i))));
+  window.medlexArrowTopic.regions.forEach((name, i) => $('arrow-region').add(new Option((i + 1) + '. ' + name, String(i))));
+  buildArrowLibraryChapters();
   $('arrow-region').onchange = $('arrow-query').oninput = renderArrowLibrary;
   $('arrow-topic-list').onclick = event => {
     const button = event.target.closest('[data-arrow-figure]');

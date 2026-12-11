@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.17">
+  <link rel="stylesheet" href="app.css?v=1.9.18">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.17"></script>
-  <script defer src="details.js?v=1.9.17"></script>
-  <script defer src="definitions.js?v=1.9.17"></script>
-  <script defer src="associations.js?v=1.9.17"></script>
+  <script defer src="terms.js?v=1.9.18"></script>
+  <script defer src="details.js?v=1.9.18"></script>
+  <script defer src="definitions.js?v=1.9.18"></script>
+  <script defer src="associations.js?v=1.9.18"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.17"></script>
+  <script defer src="specimen.js?v=1.9.18"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -29,8 +29,8 @@
   <script defer src="arrow-topic/exam.js"></script>
   <script defer src="arrow-topic/exam-history.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.17"></script>
-  <script defer src="app.js?v=1.9.17"></script>
+  <script defer src="updates.js?v=1.9.18"></script>
+  <script defer src="app.js?v=1.9.18"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -122,12 +122,12 @@
       <button type="button" class="primary wide arrow-exam-entry" data-route="arrow-exam-setup">开始限时识图</button>
       <button type="button" class="specimen-entry arrow-words-entry" data-route="arrow-words"><strong>标本词块与高频词</strong><span>拆开组合词，找同一个词出现在哪些图</span></button>
       <div class="arrow-topic-filters">
-        <label>部位<select id="arrow-region"><option value="">全部部位</option></select></label>
+        <label>章节<select id="arrow-region"><option value="">全部章节</option></select></label>
         <label for="arrow-query" class="sr-only">搜索结构或图号</label>
         <input id="arrow-query" type="search" placeholder="搜术语、图号或 PDF 页码">
       </div>
       <p id="arrow-topic-count" class="muted" role="status"></p>
-      <div id="arrow-topic-list" class="practice-list"></div>
+      <div id="arrow-topic-list"></div>
     </section>
 
     <section id="screen-arrow-words" class="page" aria-labelledby="arrow-words-heading" hidden>
@@ -329,6 +329,11 @@
         <fieldset class="arrow-exam-regions">
           <legend>选择板块（可多选）</legend>
           <p class="muted arrow-exam-history-rate-note">正确率从低到高。统计 v1.9.17 起已交卷的题，未作答也计入总题数。</p>
+          <div class="arrow-exam-weak-controls">
+            <label>想练几章<select id="arrow-exam-history-weak-count"></select></label>
+            <button type="button" class="secondary" id="arrow-exam-history-weak-select">优先练薄弱板块</button>
+          </div>
+          <p id="arrow-exam-history-weak-status" class="muted" role="status" hidden></p>
           <div class="arrow-exam-presets">
             <button type="button" class="secondary" id="arrow-exam-history-all-regions">全选</button>
             <button type="button" class="secondary" id="arrow-exam-history-clear-regions">清空</button>

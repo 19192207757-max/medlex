@@ -1,6 +1,11 @@
 .arrow-topic-filters {display:grid;grid-template-columns:minmax(104px, .72fr) minmax(0, 1fr);gap:8px;align-items:end}
 #arrow-topic-count {margin:10px 0 8px;font-size:14px}
 #arrow-topic-list button {min-height:60px}
+.arrow-library-chapter {margin:0 0 8px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.arrow-library-chapter summary {min-height:49px;padding:11px 10px;cursor:pointer}
+.arrow-library-chapter summary strong {color:var(--accent-dark)}
+.arrow-library-chapter summary span {float:right;margin-left:5px;padding-top:2px;font-size:13px}
+.arrow-library-chapter-figures {padding:0 9px 3px}
 .arrow-cross-link {margin:0 0 18px}
 .arrow-study {padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 #arrow-study-top {position:-webkit-sticky;position:sticky;top:0;z-index:2;flex:none;background:var(--study-paper);border-bottom:1px solid var(--border);padding-bottom:7px;margin-bottom:10px}
