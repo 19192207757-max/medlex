@@ -15,7 +15,7 @@ associations.forEach(group => group.rows.forEach(([id]) => {
   groupsByWord.get(id).push(group);
 }));
 const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen',
-  'arrow-topic', 'arrow-words', 'arrow-study', 'arrow-exam-setup', 'arrow-exam', 'arrow-exam-results',
+  'arrow-topic', 'arrow-words', 'arrow-study', 'arrow-exam-setup', 'arrow-exam', 'arrow-exam-results', 'arrow-exam-history',
   'arrow-drill-setup', 'arrow-drill', 'arrow-drill-results', 'arrow-drill-history'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
@@ -23,7 +23,7 @@ const pageHeadings = { today: 'today-heading', books: 'books-heading', practice:
   mistakes: 'mistakes-heading', settings: 'settings-heading', study: 'round-title', 'answer-spell': 'answer-spell-heading', results: 'results-heading',
   exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading',
   'arrow-topic': 'arrow-topic-heading', 'arrow-words': 'arrow-words-heading', 'arrow-study': 'arrow-study-heading', 'arrow-exam-setup': 'arrow-exam-setup-heading',
-  'arrow-exam': 'arrow-exam-heading', 'arrow-exam-results': 'arrow-exam-results-heading',
+  'arrow-exam': 'arrow-exam-heading', 'arrow-exam-results': 'arrow-exam-results-heading', 'arrow-exam-history': 'arrow-exam-history-heading',
   'arrow-drill-setup': 'arrow-drill-setup-heading', 'arrow-drill': 'arrow-drill-heading',
   'arrow-drill-results': 'arrow-drill-results-heading', 'arrow-drill-history': 'arrow-drill-history-heading' };
 const reviewDays = [0, 1, 3, 7, 14, 30];
@@ -102,7 +102,8 @@ function normalizeState(source) {
   });
   const result = { records, notes, limit: source.limit, reviewLimit: validCount(source.reviewLimit) ? source.reviewLimit : 40,
     groupSize: validCount(source.groupSize, 1) ? source.groupSize : 10, plan: validPlan(source.plan, allWords), session: null,
-    autoSpeak: source.autoSpeak !== false, reviewQueue: {}, arrowDrillHistory: normalizeArrowDrillHistory(source.arrowDrillHistory) };
+    autoSpeak: source.autoSpeak !== false, reviewQueue: {}, arrowDrillHistory: normalizeArrowDrillHistory(source.arrowDrillHistory),
+    arrowExamHistory: normalizeArrowExamHistory(source.arrowExamHistory) };
   for (const key of Object.keys(source.reviewQueue || {})) {
     const split = key.indexOf(':');
     const ticket = normalizedTicket(source.reviewQueue[key]);
@@ -153,7 +154,7 @@ function normalizeState(source) {
 }
 
 let state = { records: {}, notes: {}, limit: 20, reviewLimit: 40, groupSize: 10,
-  plan: Object.assign({}, newPlan), session: null, autoSpeak: true, reviewQueue: {}, arrowDrillHistory: {} };
+  plan: Object.assign({}, newPlan), session: null, autoSpeak: true, reviewQueue: {}, arrowDrillHistory: {}, arrowExamHistory: {} };
 let noteTimer = null;
 try {
   const stored = (native && native.loadProgress()) || localStorage.getItem(storageKey);
@@ -460,8 +461,9 @@ function renderRoute() {
   $('app-header').hidden = focus;
   $('nav').hidden = focus;
   const practiceRoutes = ['specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-setup', 'arrow-exam-results', 'arrow-drill-setup'];
-  const historyRoute = current === 'arrow-drill-history' ||
-    (current === 'arrow-drill-results' && arrowDrill.result.historyIds);
+  const historyRoute = current === 'arrow-drill-history' || current === 'arrow-exam-history' ||
+    (current === 'arrow-drill-results' && arrowDrill.result.historyIds) ||
+    (current === 'arrow-exam-results' && arrowExam.result.history);
   const tab = historyRoute ? 'mistakes' : practiceRoutes.includes(current) || current === 'arrow-drill-results' ? 'practice' : current;
   $('nav').querySelectorAll('a').forEach(link => {
     if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
@@ -487,6 +489,7 @@ function renderRoute() {
   if (current === 'arrow-exam-setup') renderArrowExamSetup();
   if (current === 'arrow-exam') renderArrowExam();
   if (current === 'arrow-exam-results') renderArrowExamResults();
+  if (current === 'arrow-exam-history') renderArrowExamHistory();
   if (current === 'arrow-drill-setup') renderArrowDrillSetup();
   if (current === 'arrow-drill') renderArrowDrill();
   if (current === 'arrow-drill-results') renderArrowDrillResults();
@@ -589,6 +592,7 @@ function missedWords() {
 
 function renderMistakes() {
   renderArrowDrillHistoryCount('arrow-drill-mistakes-count');
+  renderArrowExamHistoryCount('arrow-exam-mistakes-count');
   const pool = missedWords();
   $('start-mistakes').disabled = !pool.length;
   $('mistake-list').innerHTML = pool.map(word => wordRow(word, scopeLabel(word) + ' · ' +
@@ -1248,6 +1252,7 @@ bindSpecimens();
 bindArrowTopic();
 bindArrowWords();
 bindArrowExam();
+bindArrowExamHistory();
 bindArrowDrill();
 bindUpdates();
 if (native && typeof native.addStudyWidget === 'function') {

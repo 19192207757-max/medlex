@@ -1,10 +1,11 @@
-const CACHE = 'medlex-v1.9.14';
-const ASSETS = ['./', './index.html', './app.css?v=1.9.14', './terms.js?v=1.9.14', './details.js?v=1.9.14',
-  './definitions.js?v=1.9.14', './associations.js?v=1.9.14', './specimen.js?v=1.9.14', './updates.js?v=1.9.14', './app.js?v=1.9.14',
+const CACHE = 'medlex-v1.9.15';
+const ASSETS = ['./', './index.html', './app.css?v=1.9.15', './terms.js?v=1.9.15', './details.js?v=1.9.15',
+  './definitions.js?v=1.9.15', './associations.js?v=1.9.15', './specimen.js?v=1.9.15', './updates.js?v=1.9.15', './app.js?v=1.9.15',
   './arrow-topic/topic.css', './arrow-topic/data.js', './arrow-topic/topic.js',
   './arrow-topic/words.css', './arrow-topic/word-parts.js', './arrow-topic/words.js',
   './arrow-topic/yhz-data.js', './arrow-topic/yhz-exam-data.js',
   './arrow-topic/exam.css', './arrow-topic/exam-data.js', './arrow-topic/exam.js',
+  './arrow-topic/exam-history.js',
   './arrow-topic/word-drill.css', './arrow-topic/word-drill.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.14">
+  <link rel="stylesheet" href="app.css?v=1.9.15">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.14"></script>
-  <script defer src="details.js?v=1.9.14"></script>
-  <script defer src="definitions.js?v=1.9.14"></script>
-  <script defer src="associations.js?v=1.9.14"></script>
+  <script defer src="terms.js?v=1.9.15"></script>
+  <script defer src="details.js?v=1.9.15"></script>
+  <script defer src="definitions.js?v=1.9.15"></script>
+  <script defer src="associations.js?v=1.9.15"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.14"></script>
+  <script defer src="specimen.js?v=1.9.15"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -27,9 +27,10 @@
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
+  <script defer src="arrow-topic/exam-history.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.14"></script>
-  <script defer src="app.js?v=1.9.14"></script>
+  <script defer src="updates.js?v=1.9.15"></script>
+  <script defer src="app.js?v=1.9.15"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -287,6 +288,7 @@
       <button type="button" class="quiet" data-route="arrow-topic">← 专题图册</button>
       <h1 id="arrow-exam-setup-heading" tabindex="-1">限时识图</h1>
       <p class="muted">选好板块、题量和用时后随机抽题。时间到自动提交，交卷后统一核对。</p>
+      <button type="button" class="specimen-entry arrow-exam-history-entry" id="arrow-exam-history-entry"><strong>历史错题</strong><span id="arrow-exam-history-setup-count"></span></button>
       <form id="arrow-exam-config" novalidate>
         <fieldset class="arrow-exam-regions">
           <legend>选择板块</legend>
@@ -308,6 +310,28 @@
         <button id="arrow-exam-start" class="primary wide" type="submit">开始答题</button>
         <button id="arrow-exam-resume" class="secondary wide" type="button" data-route="arrow-exam" hidden>继续上轮</button>
         <button id="arrow-exam-last" class="secondary wide" type="button" data-route="arrow-exam-results" hidden>查看上轮成绩</button>
+      </form>
+    </section>
+
+    <section id="screen-arrow-exam-history" class="page" aria-labelledby="arrow-exam-history-heading" hidden>
+      <button type="button" class="quiet" id="arrow-exam-history-back">← 返回</button>
+      <h1 id="arrow-exam-history-heading" tabindex="-1">限时识图错题</h1>
+      <p class="muted">交卷时自动保存答错和未答的箭头。重练时只看标本和箭头，交卷后再核对。</p>
+      <p id="arrow-exam-history-count" class="muted" role="status"></p>
+      <button type="button" id="arrow-exam-history-resume" class="primary wide" data-route="arrow-exam" hidden>继续当前限时练习</button>
+      <form id="arrow-exam-history-config">
+        <label>复习范围<select id="arrow-exam-history-scope">
+          <option value="pending">全部待重练</option>
+          <option value="wrong">上次答错</option>
+          <option value="blank">上次未作答</option>
+          <option value="all">全部历史</option>
+        </select></label>
+        <div class="arrow-exam-quantity-grid">
+          <label>本轮题数<input type="number" id="arrow-exam-history-amount" min="1" step="1" inputmode="numeric" value="10" required></label>
+          <label>每题用时<select id="arrow-exam-history-limit"></select></label>
+        </div>
+        <p id="arrow-exam-history-status" class="muted" role="status"></p>
+        <button type="submit" class="primary wide" id="arrow-exam-history-start">开始历史错题重练</button>
       </form>
     </section>
 
@@ -338,10 +362,11 @@
     </section>
 
     <section id="screen-arrow-exam-results" class="page" aria-labelledby="arrow-exam-results-heading" hidden>
-      <button type="button" class="quiet" data-route="arrow-exam-setup">← 限时设置</button>
+      <button type="button" class="quiet" id="arrow-exam-results-back">← 限时设置</button>
       <h1 id="arrow-exam-results-heading" tabindex="-1">限时识图成绩</h1>
       <p id="arrow-exam-score"></p>
       <button type="button" class="primary wide" id="arrow-exam-retry" hidden>重练错题和漏答题</button>
+      <button type="button" class="secondary wide" id="arrow-exam-open-history">历史错题</button>
       <div id="arrow-exam-results-list"></div>
     </section>
 
@@ -412,6 +437,7 @@
     <section id="screen-mistakes" class="page" aria-labelledby="mistakes-heading" hidden>
       <h1 id="mistakes-heading" tabindex="-1">错词</h1>
       <button id="arrow-drill-mistakes-entry" type="button" class="specimen-entry arrow-drill-history-entry"><strong>标本拼写错词</strong><span id="arrow-drill-mistakes-count"></span></button>
+      <button id="arrow-exam-mistakes-entry" type="button" class="specimen-entry arrow-exam-history-entry"><strong>限时识图错题</strong><span id="arrow-exam-mistakes-count"></span></button>
       <p class="muted">在两个不同的后续学习日独立答对后，错词会移出这一页，仍会按计划到期复习。</p>
       <div class="tool-row">
         <label>题型<select id="mistake-kind"><option value="all">全部错词</option><option value="recognition">认词与回忆</option><option value="spelling">拼写</option><option value="context">全英题干</option></select></label>
