@@ -48,3 +48,14 @@
 .arrow-exam-result p {font-size:14px;margin-bottom:6px;overflow-wrap:anywhere}
 .arrow-exam-result small {color:var(--muted)}
 .arrow-exam-result button {padding:6px 9px;font-size:14px}
+.arrow-exam-records-link {margin:0 0 12px}
+.arrow-exam-records-note {margin:8px 0 12px}
+#arrow-exam-records-message:not(:empty) {margin:0 0 10px;color:var(--accent-dark)}
+.arrow-exam-record-group {border:1px solid var(--border);border-radius:12px;background:var(--surface);margin:0 0 8px}
+.arrow-exam-record-group summary {min-height:52px;padding:9px 12px;cursor:pointer}
+.arrow-exam-record-group summary span {display:block;padding-left:16px;font-size:13px}
+.arrow-exam-record-body {padding:0 10px 8px}
+.arrow-exam-record-row {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--border)}
+.arrow-exam-record-row small {display:block;font-size:12px}
+.arrow-exam-record-row button {flex:none}
+.arrow-exam-record-delete {color:var(--bad);font-size:14px}

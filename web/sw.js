@@ -1,12 +1,13 @@
-const CACHE = 'medlex-v1.9.20';
-const ASSETS = ['./', './index.html', './app.css?v=1.9.20', './terms.js?v=1.9.20', './details.js?v=1.9.20',
-  './definitions.js?v=1.9.20', './associations.js?v=1.9.20', './specimen.js?v=1.9.20', './updates.js?v=1.9.20', './app.js?v=1.9.20',
+const CACHE = 'medlex-v1.9.21';
+const ASSETS = ['./', './index.html', './app.css?v=1.9.21', './terms.js?v=1.9.21', './details.js?v=1.9.21',
+  './definitions.js?v=1.9.21', './associations.js?v=1.9.21', './specimen.js?v=1.9.21', './updates.js?v=1.9.21', './app.js?v=1.9.21',
   './arrow-topic/topic.css', './arrow-topic/data.js', './arrow-topic/topic.js',
   './arrow-topic/words.css', './arrow-topic/word-parts.js', './arrow-topic/words.js',
   './arrow-topic/yhz-data.js', './arrow-topic/yhz-exam-data.js',
   './arrow-topic/supplement-data.js',
   './arrow-topic/exam.css', './arrow-topic/exam-data.js', './arrow-topic/exam.js',
   './arrow-topic/exam-history.js',
+  './arrow-topic/exam-records.js',
   './arrow-topic/word-drill.css', './arrow-topic/word-drill.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

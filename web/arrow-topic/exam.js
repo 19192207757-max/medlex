@@ -162,7 +162,7 @@ function startArrowExam(queue, limit, { retry = false, history = false } = {}) {
 }
 
 function missedArrowExamQuestions() {
-  return arrowExam.result.queue.filter(question => question.outcome !== 'correct');
+  return arrowExam.result.queue.filter(question => question.outcome !== 'correct' && !question.removedFromHistory);
 }
 
 function retryArrowExam() {
@@ -338,7 +338,7 @@ function submitArrowExamQuestion(reason) {
   if (arrowExam.session.index >= arrowExam.session.queue.length || reason === 'finish') {
     arrowExam.session.done = true;
     arrowExam.result = arrowExam.session;
-    recordArrowExamResults(arrowExam.result.queue);
+    arrowExam.result.historyBatch = recordArrowExamResults(arrowExam.result);
     routeScroll.delete('arrow-exam-results');
     $('arrow-exam-answer').blur();
     go('arrow-exam-results', true);
@@ -356,6 +356,7 @@ function renderArrowExamResults() {
     arrowExam.result.retry ? '错题重练成绩' : '限时识图成绩';
   $('arrow-exam-results-back').textContent = arrowExam.result.history ? '← 历史错题' : '← 限时设置';
   $('arrow-exam-open-history').hidden = arrowExam.result.history;
+  $('arrow-exam-records-current').hidden = !retryCount;
   $('arrow-exam-score').textContent = correct + ' / ' + results.length + ' 题答对 · ' +
     (results.length - correct - unanswered) + ' 题答错 · ' + unanswered + ' 题未作答';
   const retry = $('arrow-exam-retry');
@@ -365,7 +366,7 @@ function renderArrowExamResults() {
   list.textContent = '';
   results.forEach((question, index) => {
     const right = question.outcome === 'correct';
-    const caption = right ? '正确' : arrowExamMissType(question) === 'blank' ? '未作答' :
+    const caption = right ? '正确' : question.removedFromHistory ? '已移出错题' : arrowExamMissType(question) === 'blank' ? '未作答' :
       question.outcome === 'direction' ? '方向或侧别有误' : '需复习';
     const card = document.createElement('details');
     card.className = 'arrow-exam-result';

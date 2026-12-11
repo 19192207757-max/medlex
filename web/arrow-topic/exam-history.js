@@ -49,27 +49,6 @@ function normalizeArrowExamRegionStats(source) {
   return stats;
 }
 
-function recordArrowExamResults(questions) {
-  const history = state.arrowExamHistory;
-  const stats = state.arrowExamRegionStats;
-  const now = Date.now();
-  questions.forEach(question => {
-    const id = arrowExamHistoryId(question.mark);
-    const kind = arrowExamMissType(question);
-    const previous = history[id];
-    const region = question.figure.region;
-    const tally = stats[region] || (stats[region] = { total: 0, correct: 0 });
-    tally.total++;
-    if (kind) {
-      history[id] = { misses: previous ? previous.misses + 1 : 1, lastMissed: now, kind, pending: true };
-    } else {
-      tally.correct++;
-      if (previous && previous.pending) previous.pending = false;
-    }
-  });
-  save();
-}
-
 function renderArrowExamHistoryCount(id) {
   const records = Object.values(state.arrowExamHistory);
   const pending = records.filter(record => record.pending);

@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.20">
+  <link rel="stylesheet" href="app.css?v=1.9.21">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.20"></script>
-  <script defer src="details.js?v=1.9.20"></script>
-  <script defer src="definitions.js?v=1.9.20"></script>
-  <script defer src="associations.js?v=1.9.20"></script>
+  <script defer src="terms.js?v=1.9.21"></script>
+  <script defer src="details.js?v=1.9.21"></script>
+  <script defer src="definitions.js?v=1.9.21"></script>
+  <script defer src="associations.js?v=1.9.21"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.20"></script>
+  <script defer src="specimen.js?v=1.9.21"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -29,9 +29,10 @@
   <script defer src="arrow-topic/supplement-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
   <script defer src="arrow-topic/exam-history.js"></script>
+  <script defer src="arrow-topic/exam-records.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.20"></script>
-  <script defer src="app.js?v=1.9.20"></script>
+  <script defer src="updates.js?v=1.9.21"></script>
+  <script defer src="app.js?v=1.9.21"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -320,6 +321,7 @@
       <h1 id="arrow-exam-history-heading" tabindex="-1">限时识图错题</h1>
       <p class="muted">交卷时自动保存答错和未答的箭头。重练时只看标本和箭头，交卷后再核对。</p>
       <p id="arrow-exam-history-count" class="muted" role="status"></p>
+      <button type="button" id="arrow-exam-records-entry" class="secondary wide arrow-exam-records-link">按场次管理错题</button>
       <button type="button" id="arrow-exam-history-resume" class="primary wide" data-route="arrow-exam" hidden>继续当前限时练习</button>
       <form id="arrow-exam-history-config">
         <label>复习范围<select id="arrow-exam-history-scope">
@@ -349,6 +351,15 @@
         <p id="arrow-exam-history-status" class="muted" role="status"></p>
         <button type="submit" class="primary wide" id="arrow-exam-history-start">开始历史错题重练</button>
       </form>
+    </section>
+
+    <section id="screen-arrow-exam-records" class="page" aria-labelledby="arrow-exam-records-heading" hidden>
+      <button type="button" class="quiet" id="arrow-exam-records-back">← 历史错题</button>
+      <h1 id="arrow-exam-records-heading" tabindex="-1">错题记录</h1>
+      <p class="muted arrow-exam-records-note">按交卷时间分组。展开一场，可以删单条误记或删除本场错题。</p>
+      <p id="arrow-exam-records-message" role="status"></p>
+      <p id="arrow-exam-records-empty" class="empty" hidden>目前没有错题记录。</p>
+      <div id="arrow-exam-records-list"></div>
     </section>
 
     <section id="screen-arrow-exam" class="focus-screen arrow-exam-screen" aria-labelledby="arrow-exam-heading" hidden>
@@ -383,6 +394,7 @@
       <p id="arrow-exam-score"></p>
       <button type="button" class="primary wide" id="arrow-exam-retry" hidden>重练错题和漏答题</button>
       <button type="button" class="secondary wide" id="arrow-exam-open-history">历史错题</button>
+      <button type="button" class="secondary wide arrow-exam-records-link" id="arrow-exam-records-current" hidden>管理本场错题</button>
       <div id="arrow-exam-results-list"></div>
     </section>
 
