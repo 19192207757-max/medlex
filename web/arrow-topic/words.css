@@ -1,0 +1,23 @@
+.arrow-words-entry {margin:0 0 12px}
+.arrow-words-guide {margin:8px 0 12px}
+.arrow-words-filters {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px}
+.arrow-words-filters input,.arrow-words-filters select {min-width:0;padding-left:8px;padding-right:8px}
+#arrow-words-count {margin:8px 0 12px;font-size:13px}
+.arrow-word-category {margin-bottom:16px}
+.arrow-word-category h2 {margin:8px 0;font-size:18px}
+.arrow-word-card {margin:0 0 7px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.arrow-word-card summary {min-height:48px;padding:8px 10px;cursor:pointer;overflow-wrap:break-word}
+.arrow-word-card summary strong {font-size:16px;color:var(--accent-dark)}
+.arrow-word-card summary span {display:block;margin-left:14px;font-size:13px}
+.arrow-word-card-body {padding:0 10px 8px}
+.arrow-word-card-body > p {margin:0 0 6px;font-size:14px;line-height:1.6}
+.arrow-word-term {border-top:1px solid var(--border);padding:7px 0}
+.arrow-word-term > strong,.arrow-word-term > span {display:block;overflow-wrap:break-word}
+.arrow-word-term > span {font-size:13px}
+.arrow-word-figures {display:grid;gap:5px;margin-top:5px}
+.arrow-word-figures button {text-align:left;font-size:14px;padding:5px 9px;min-height:44px}
+#arrow-word-parts {margin:8px 0;padding:8px 9px;border:1px solid var(--border);border-radius:12px;font-size:14px}
+#arrow-word-parts ul {list-style:none;margin:4px 0;padding:0;display:flex;flex-wrap:wrap}
+#arrow-word-parts li {display:flex;align-items:center;flex-wrap:wrap;margin:0 8px 3px 0}
+#arrow-word-parts button {padding:3px 7px;margin-right:4px;min-height:36px}
+#arrow-word-parts p {line-height:1.6;overflow-wrap:break-word}

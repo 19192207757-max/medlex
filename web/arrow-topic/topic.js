@@ -38,7 +38,8 @@ function renderArrowLibrary() {
 
 function openArrowFigure(figure, matches, resume = null) {
   arrowTopic.figure = figure;
-  arrowTopic.sequence = matches.length > 1 ? matches : window.medlexYhzFigures.filter(card => card.region === figure.region);
+  arrowTopic.sequence = matches.length > 1 || (resume && resume.references) ?
+    matches : window.medlexYhzFigures.filter(card => card.region === figure.region);
   arrowTopic.resume = resume;
   const select = $('arrow-figure-select');
   select.textContent = '';
@@ -51,7 +52,13 @@ function showNearbyArrowFigure(index) {
   if (!figure || arrowTopic.figure === figure) return;
   stopSpeech();
   arrowTopic.figure = figure;
-  if (arrowTopic.resume) arrowTopic.resume = { index: null };
+  if (arrowTopic.resume) {
+    const ref = arrowTopic.resume.references && arrowTopic.resume.references.get(figure.id);
+    arrowTopic.resume = Object.assign({}, arrowTopic.resume, {
+      index: ref ? ref.index : null,
+      hideEnglish: arrowTopic.hideEnglish
+    });
+  }
   renderArrowFigure();
   window.scrollTo(0, 0);
 }
@@ -65,7 +72,9 @@ function renderArrowFigure() {
   const figure = arrowTopic.figure;
   const resume = arrowTopic.resume;
   $('arrow-study-library').hidden = Boolean(resume);
-  $('arrow-study-results').hidden = !resume;
+  const fromWords = resume && resume.source === 'arrow-words';
+  $('arrow-study-words').hidden = !fromWords;
+  $('arrow-study-results').hidden = !resume || fromWords;
   $('arrow-figure-select').value = String(figure.id);
   $('arrow-figure-prev').disabled = figure === arrowTopic.sequence[0];
   $('arrow-figure-next').disabled = figure === arrowTopic.sequence[arrowTopic.sequence.length - 1];
@@ -107,7 +116,7 @@ function renderArrowFigure() {
   $('arrow-directory-count').textContent = pins.length + ' 处';
   if (resume && Number.isInteger(resume.index)) requestAnimationFrame(() => {
     if (current !== 'arrow-study' || arrowTopic.resume !== resume) return;
-    arrowTopic.hideEnglish = false;
+    arrowTopic.hideEnglish = Boolean(resume.hideEnglish);
     selectArrow(resume.index);
   });
 }
@@ -239,6 +248,7 @@ function selectArrow(index) {
   $('arrow-English').textContent = point.en;
   $('arrow-aliases').textContent = point.aliases.length ? '也可写 ' + point.aliases.join(' ／ ') : '';
   $('arrow-aliases').hidden = !point.aliases.length;
+  renderArrowWordParts(point);
   $('arrow-crop-figure').hidden = !point.at;
   $('arrow-canvas').setAttribute('aria-label', point.cn + '的放大局部，黄色圈标出落点');
   $('arrow-input').value = '';

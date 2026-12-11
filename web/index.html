@@ -8,23 +8,26 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.11">
+  <link rel="stylesheet" href="app.css?v=1.9.12">
   <link rel="stylesheet" href="arrow-topic/topic.css">
+  <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
-  <script defer src="terms.js?v=1.9.11"></script>
-  <script defer src="details.js?v=1.9.11"></script>
-  <script defer src="definitions.js?v=1.9.11"></script>
-  <script defer src="associations.js?v=1.9.11"></script>
+  <script defer src="terms.js?v=1.9.12"></script>
+  <script defer src="details.js?v=1.9.12"></script>
+  <script defer src="definitions.js?v=1.9.12"></script>
+  <script defer src="associations.js?v=1.9.12"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.11"></script>
+  <script defer src="specimen.js?v=1.9.12"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
+  <script defer src="arrow-topic/word-parts.js"></script>
+  <script defer src="arrow-topic/words.js"></script>
   <script defer src="arrow-topic/topic.js"></script>
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
-  <script defer src="updates.js?v=1.9.11"></script>
-  <script defer src="app.js?v=1.9.11"></script>
+  <script defer src="updates.js?v=1.9.12"></script>
+  <script defer src="app.js?v=1.9.12"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -114,6 +117,7 @@
       <button type="button" class="quiet" data-route="practice">← 返回专项</button>
       <h1 id="arrow-topic-heading" tabindex="-1">标本箭头精讲</h1>
       <button type="button" class="primary wide arrow-exam-entry" data-route="arrow-exam-setup">开始限时识图</button>
+      <button type="button" class="specimen-entry arrow-words-entry" data-route="arrow-words"><strong>标本词块与高频词</strong><span>拆开组合词，找同一个词出现在哪些图</span></button>
       <div class="arrow-topic-filters">
         <label>部位<select id="arrow-region"><option value="">全部部位</option></select></label>
         <label for="arrow-query" class="sr-only">搜索结构或图号</label>
@@ -123,11 +127,30 @@
       <div id="arrow-topic-list" class="practice-list"></div>
     </section>
 
+    <section id="screen-arrow-words" class="page" aria-labelledby="arrow-words-heading" hidden>
+      <button type="button" class="quiet" data-route="arrow-topic">← 专题图册</button>
+      <h1 id="arrow-words-heading" tabindex="-1">标本词块与高频词</h1>
+      <p class="muted arrow-words-guide">先认结构是孔、神经还是血管，再补部位、方向和侧别。点开一组，换几张图把完整英文写一遍。</p>
+      <div class="arrow-words-filters">
+        <label>查中英文<input type="search" id="arrow-words-query" placeholder="如 静脉、nerve、椎间孔" autocomplete="off"></label>
+        <label>类型<select id="arrow-words-kind">
+          <option value="all">全部</option>
+          <option value="structure">结构名词</option>
+          <option value="modifier">方向与修饰</option>
+          <option value="root">词根与组合词</option>
+          <option value="repeat">重复完整术语</option>
+        </select></label>
+      </div>
+      <p id="arrow-words-count" class="muted" role="status"></p>
+      <div id="arrow-words-list"></div>
+    </section>
+
     <section id="screen-arrow-study" class="focus-screen arrow-study" aria-labelledby="arrow-study-heading" hidden>
       <header id="arrow-study-top">
         <div class="focus-header">
           <button id="arrow-study-library" type="button" class="quiet back" data-route="arrow-topic">← 专题图册</button>
           <button id="arrow-study-results" type="button" class="quiet back" data-route="arrow-exam-results" hidden>← 返回成绩</button>
+          <button id="arrow-study-words" type="button" class="quiet back" data-route="arrow-words" hidden>← 返回词块</button>
           <h1 id="arrow-study-heading" tabindex="-1">标本箭头精讲</h1>
         </div>
         <div class="arrow-figure-nav" role="group" aria-label="切换标本图">
@@ -169,6 +192,7 @@
         <div id="arrow-answer">
           <div class="arrow-spell-head"><p id="arrow-English" lang="en"></p><button type="button" class="quiet" id="arrow-speak">听发音</button></div>
           <p id="arrow-aliases" class="muted"></p>
+          <div id="arrow-word-parts" hidden></div>
         </div>
         <form id="arrow-spell-form">
           <label for="arrow-input" class="sr-only">默写英文术语</label>
@@ -419,6 +443,7 @@
     <section id="screen-roots" class="page" aria-labelledby="roots-heading" hidden>
       <button type="button" class="quiet" data-route="practice">← 返回专项</button>
       <h1 id="roots-heading" tabindex="-1">词根联想</h1>
+      <button type="button" class="specimen-entry arrow-words-entry" data-route="arrow-words"><strong>标本词块与高频词</strong><span>结合标本图学组合词和拼写</span></button>
       <div id="root-list" class="word-list"></div>
     </section>
   </main>
