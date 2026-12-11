@@ -460,8 +460,6 @@ window.medlexYhzExam = [
 {"figure":1081,"index":4,"photo":"yhz-8.4-1","at":[0.670754,0.76495]},
 {"figure":1081,"index":5,"photo":"yhz-8.4-1","at":[0.522019,0.812203]},
 {"figure":1083,"index":0,"photo":"yhz-8.6-1","at":[0.279928,0.117102]},
-{"figure":1083,"index":1,"photo":"yhz-8.6-1","at":[0.359159,0.224964]},
-{"figure":1083,"index":2,"photo":"yhz-8.6-1","at":[0.523084,0.117102]},
 {"figure":1083,"index":3,"photo":"yhz-8.6-1","at":[0.416745,0.201465]},
 {"figure":1083,"index":4,"photo":"yhz-8.6-1","at":[0.623536,0.329352]},
 {"figure":1083,"index":5,"photo":"yhz-8.6-1","at":[0.458565,0.417757]},

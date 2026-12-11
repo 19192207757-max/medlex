@@ -172,9 +172,13 @@ function setArrowZoom(closeUp) {
 }
 
 function showArrowAnswer() {
-  $('arrow-answer').hidden = arrowTopic.hideEnglish;
-  // Side notes may contain an example with the complete answer.
-  $('arrow-explanation').hidden = arrowTopic.hideEnglish;
+  const unverified = Boolean(currentArrow().unverified);
+  $('arrow-answer').hidden = !unverified && arrowTopic.hideEnglish;
+  $('arrow-explanation').hidden = !unverified && arrowTopic.hideEnglish;
+  $('arrow-unverified').hidden = !unverified;
+  $('arrow-spell-head').hidden = unverified;
+  $('arrow-spell-form').hidden = unverified;
+  $('arrow-speak').hidden = unverified;
   $('arrow-reveal').setAttribute('aria-pressed', String(arrowTopic.hideEnglish));
   $('arrow-reveal').textContent = arrowTopic.hideEnglish ? '显示英文和讲解' : '遮住英文';
 }
@@ -232,6 +236,7 @@ function scoreArrowAnswer(value, key) {
 
 function gradeArrow(event) {
   event.preventDefault();
+  if (currentArrow().unverified) return;
   const input = $('arrow-input');
   const rating = scoreArrowAnswer(input.value, currentArrow().check);
   if (rating === 'blank') return;
