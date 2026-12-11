@@ -82,8 +82,8 @@ function buildArrowLibraryChapters() {
 
 function openArrowFigure(figure, matches, resume = null) {
   arrowTopic.figure = figure;
-  arrowTopic.sequence = matches.length > 1 || (resume && resume.references) ?
-    matches : window.medlexYhzFigures.filter(card => card.region === figure.region);
+  arrowTopic.sequence = matches.length > 1 || (resume && resume.references) ? matches :
+    figure.supplemental ? [figure] : window.medlexYhzFigures.filter(card => card.region === figure.region);
   arrowTopic.resume = resume;
   const select = $('arrow-figure-select');
   select.textContent = '';
@@ -124,15 +124,16 @@ function renderArrowFigure() {
   $('arrow-figure-next').disabled = figure === arrowTopic.sequence[arrowTopic.sequence.length - 1];
   $('arrow-figure-title').textContent = figure.title;
   const source = $('arrow-figure-source');
-  source.hidden = !figure.page;
-  source.textContent = figure.page ? '图 ' + figure.plate + ' · PDF 第 ' + figure.page + ' 页' : '';
+  source.hidden = !figure.page && !figure.supplemental;
+  source.textContent = figure.supplemental ? '补充题图' : figure.page ? '图 ' + figure.plate + ' · PDF 第 ' + figure.page + ' 页' : '';
   $('arrow-picture-error').hidden = true;
   $('arrow-details').hidden = true;
   $('arrow-directory').open = false;
   arrowTopic.index = -1;
   const image = $('arrow-full');
   image.alt = figure.title + '标本图';
-  const path = 'arrow-topic/' + (figure.page ? 'yhz-figures/' : 'figures/') + figure.image;
+  const folder = figure.supplemental ? 'exam-figures/' : figure.page ? 'yhz-figures/' : 'figures/';
+  const path = 'arrow-topic/' + folder + figure.image;
   if (image.getAttribute('src') !== path) image.src = path;
   $('arrow-picture').setAttribute('aria-busy', String(!image.complete));
   const pins = [];
@@ -286,9 +287,12 @@ function selectArrow(index) {
   const article = $('arrow-details');
   $('arrow-name').textContent = point.label;
   $('arrow-position').textContent = (index + 1) + ' / ' + points.length;
-  $('arrow-find').textContent = point.find;
-  $('arrow-compare').textContent = point.compare;
-  $('arrow-side').textContent = point.side;
+  ['find', 'compare', 'side'].forEach(key => {
+    const item = $('arrow-' + key);
+    item.textContent = point[key];
+    item.hidden = !point[key];
+    item.previousElementSibling.hidden = item.hidden;
+  });
   $('arrow-English').textContent = point.en;
   $('arrow-aliases').textContent = point.aliases.length ? '也可写 ' + point.aliases.join(' ／ ') : '';
   $('arrow-aliases').hidden = !point.aliases.length;

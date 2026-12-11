@@ -46,7 +46,7 @@ function indexArrowWords() {
       });
     });
   });
-  window.medlexYhzFigures.forEach(figure => {
+  arrowPracticeFigures.forEach(figure => {
     figure.points.forEach((point, index) => {
       if (point.unverified) return;
       const key = normalizeArrowWords(point.en) + '\t' + point.cn;

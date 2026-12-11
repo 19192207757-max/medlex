@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.18">
+  <link rel="stylesheet" href="app.css?v=1.9.19">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.18"></script>
-  <script defer src="details.js?v=1.9.18"></script>
-  <script defer src="definitions.js?v=1.9.18"></script>
-  <script defer src="associations.js?v=1.9.18"></script>
+  <script defer src="terms.js?v=1.9.19"></script>
+  <script defer src="details.js?v=1.9.19"></script>
+  <script defer src="definitions.js?v=1.9.19"></script>
+  <script defer src="associations.js?v=1.9.19"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.18"></script>
+  <script defer src="specimen.js?v=1.9.19"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -26,11 +26,12 @@
   <script defer src="arrow-topic/topic.js"></script>
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
+  <script defer src="arrow-topic/supplement-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
   <script defer src="arrow-topic/exam-history.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.18"></script>
-  <script defer src="app.js?v=1.9.18"></script>
+  <script defer src="updates.js?v=1.9.19"></script>
+  <script defer src="app.js?v=1.9.19"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -290,6 +291,7 @@
       <p class="muted">选好板块、题量和用时后随机抽题。时间到自动提交，交卷后统一核对。</p>
       <button type="button" class="specimen-entry arrow-exam-history-entry" id="arrow-exam-history-entry"><strong>历史错题</strong><span id="arrow-exam-history-setup-count"></span></button>
       <form id="arrow-exam-config" novalidate>
+        <label>题图范围<select id="arrow-exam-source"><option value="mixed">混合题图</option><option value="supplement">只练补充题图</option><option value="yhz">只练 YHZ 图</option></select></label>
         <fieldset class="arrow-exam-regions">
           <legend>选择板块</legend>
           <div class="arrow-exam-presets">

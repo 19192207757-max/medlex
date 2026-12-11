@@ -1,9 +1,10 @@
-const CACHE = 'medlex-v1.9.18';
-const ASSETS = ['./', './index.html', './app.css?v=1.9.18', './terms.js?v=1.9.18', './details.js?v=1.9.18',
-  './definitions.js?v=1.9.18', './associations.js?v=1.9.18', './specimen.js?v=1.9.18', './updates.js?v=1.9.18', './app.js?v=1.9.18',
+const CACHE = 'medlex-v1.9.19';
+const ASSETS = ['./', './index.html', './app.css?v=1.9.19', './terms.js?v=1.9.19', './details.js?v=1.9.19',
+  './definitions.js?v=1.9.19', './associations.js?v=1.9.19', './specimen.js?v=1.9.19', './updates.js?v=1.9.19', './app.js?v=1.9.19',
   './arrow-topic/topic.css', './arrow-topic/data.js', './arrow-topic/topic.js',
   './arrow-topic/words.css', './arrow-topic/word-parts.js', './arrow-topic/words.js',
   './arrow-topic/yhz-data.js', './arrow-topic/yhz-exam-data.js',
+  './arrow-topic/supplement-data.js',
   './arrow-topic/exam.css', './arrow-topic/exam-data.js', './arrow-topic/exam.js',
   './arrow-topic/exam-history.js',
   './arrow-topic/word-drill.css', './arrow-topic/word-drill.js',

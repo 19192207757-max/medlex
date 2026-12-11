@@ -6,7 +6,7 @@ const arrowDrillGap = 2;
 function indexArrowDrill() {
   if (arrowDrill.bank) return arrowDrill.bank;
   const { groups } = indexArrowWords();
-  const marks = new Map(window.medlexYhzExam.map(mark => [mark.figure + ':' + mark.index, mark]));
+  const marks = new Map(arrowPracticeMarks.map(mark => [mark.figure + ':' + mark.index, mark]));
   const entries = new Map();
   const pools = new Map();
   const rootEntries = new Set();

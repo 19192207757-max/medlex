@@ -1,14 +1,16 @@
 'use strict';
 
 const arrowExam = { session: null, result: null, timer: null, active: null, photos: new Map() };
+const arrowPracticeFigures = window.medlexYhzFigures.concat(window.medlexSupplementFigures);
+const arrowPracticeMarks = window.medlexYhzExam.concat(window.medlexSupplementExam);
 const arrowExamRegions = buildArrowExamRegions();
 
 function buildArrowExamRegions() {
-  const figures = new Map(window.medlexYhzFigures.map(figure => [figure.id, figure]));
+  const figures = new Map(arrowPracticeFigures.map(figure => [figure.id, figure]));
   const regions = window.medlexArrowTopic.regions.map((name, index) => ({
     index, name, capacity: 0, figures: new Map()
   }));
-  for (const mark of window.medlexYhzExam) {
+  for (const mark of arrowPracticeMarks) {
     const figure = figures.get(mark.figure);
     const region = regions[figure.region];
     if (!region.figures.has(figure.id)) region.figures.set(figure.id, { figure, marks: [] });
@@ -16,6 +18,22 @@ function buildArrowExamRegions() {
     region.capacity++;
   }
   return regions;
+}
+
+function arrowExamSourceRegions() {
+  const source = $('arrow-exam-source').value;
+  if (source === 'mixed') return arrowExamRegions;
+  const supplemental = source === 'supplement';
+  return arrowExamRegions.map(region => {
+    const figures = new Map();
+    let capacity = 0;
+    region.figures.forEach((entry, id) => {
+      if (Boolean(entry.figure.supplemental) !== supplemental) return;
+      figures.set(id, entry);
+      capacity += entry.marks.length;
+    });
+    return Object.assign({}, region, { figures, capacity });
+  });
 }
 
 function distributeArrowExamTotal(total, regions) {
@@ -31,8 +49,8 @@ function distributeArrowExamTotal(total, regions) {
   return regions.map(region => ({ region, count: counts.get(region.index) }));
 }
 
-function arrowExamPlan() {
-  const regions = arrowExamRegions.filter(region => region.checkbox.checked);
+function arrowExamPlan(sourceRegions = arrowExamSourceRegions()) {
+  const regions = sourceRegions.filter(region => region.checkbox.checked && region.capacity);
   if (!regions.length) return { total: 0, error: '请选择板块。' };
   const mode = $('arrow-exam-quantity-mode').value;
   const totalCapacity = regions.reduce((sum, region) => sum + region.capacity, 0);
@@ -59,14 +77,19 @@ function arrowExamPlan() {
 function renderArrowExamSetup() {
   renderArrowExamHistoryCount('arrow-exam-history-setup-count');
   const mode = $('arrow-exam-quantity-mode').value;
-  const regions = arrowExamRegions.filter(region => region.checkbox.checked);
+  const sourceRegions = arrowExamSourceRegions();
+  const regions = sourceRegions.filter(region => region.checkbox.checked && region.capacity);
   $('arrow-exam-uniform-row').hidden = mode !== 'uniform';
   $('arrow-exam-total-row').hidden = mode !== 'total';
   $('arrow-exam-custom-counts').hidden = mode !== 'custom';
   $('arrow-exam-uniform-count').max = regions.length ? Math.min(...regions.map(region => region.capacity)) : 0;
   $('arrow-exam-total-count').max = regions.reduce((sum, region) => sum + region.capacity, 0);
-  for (const region of arrowExamRegions) region.quota.parentElement.hidden = !region.checkbox.checked;
-  const plan = arrowExamPlan();
+  for (const region of sourceRegions) {
+    region.checkbox.disabled = !region.capacity;
+    region.quota.max = String(region.capacity);
+    region.quota.parentElement.hidden = !region.checkbox.checked || !region.capacity;
+  }
+  const plan = arrowExamPlan(sourceRegions);
   const status = $('arrow-exam-quota-status');
   status.textContent = plan.error || plan.hint || '';
   status.hidden = !status.textContent;
@@ -86,12 +109,25 @@ function newArrowExamQuestion(figure, mark) {
   return { figure, target: figure.points[mark.index], mark, draft: '', answer: '', deadline: 0, outcome: null, reason: '' };
 }
 
+function mixArrowExamFigures(rows) {
+  const yhz = rows.filter(row => !row.figure.supplemental);
+  const extra = rows.filter(row => row.figure.supplemental);
+  if (!yhz.length || !extra.length) return rows;
+  const [first, second] = Math.random() < .5 ? [yhz, extra] : [extra, yhz];
+  const mixed = [];
+  for (let i = 0; i < Math.max(first.length, second.length); i++) {
+    if (first[i]) mixed.push(first[i]);
+    if (second[i]) mixed.push(second[i]);
+  }
+  return mixed;
+}
+
 function drawArrowExamQuestions(region, count) {
   const questions = [];
   const usedNames = new Set();
-  let round = shuffled(Array.from(region.figures.values())).map(entry => ({
+  let round = mixArrowExamFigures(shuffled(Array.from(region.figures.values())).map(entry => ({
     figure: entry.figure, marks: shuffled(entry.marks)
-  }));
+  })));
   while (questions.length < count && round.length) {
     const next = [];
     for (const { figure, marks } of round) {
@@ -103,7 +139,7 @@ function drawArrowExamQuestions(region, count) {
       if (marks.length) next.push({ figure, marks });
       if (questions.length === count) break;
     }
-    round = shuffled(next);
+    round = mixArrowExamFigures(shuffled(next));
   }
   return questions;
 }
@@ -371,6 +407,7 @@ function bindArrowExam() {
     region.quota = quota;
   });
   checks.onchange = renderArrowExamSetup;
+  $('arrow-exam-source').onchange = renderArrowExamSetup;
   $('arrow-exam-quantity-mode').onchange = renderArrowExamSetup;
   $('arrow-exam-uniform-count').oninput = renderArrowExamSetup;
   $('arrow-exam-total-count').oninput = renderArrowExamSetup;
