@@ -8,15 +8,18 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.4">
-  <script defer src="terms.js?v=1.9.4"></script>
-  <script defer src="details.js?v=1.9.4"></script>
-  <script defer src="definitions.js?v=1.9.4"></script>
-  <script defer src="associations.js?v=1.9.4"></script>
+  <link rel="stylesheet" href="app.css?v=1.9.5">
+  <link rel="stylesheet" href="arrow-topic/topic.css">
+  <script defer src="terms.js?v=1.9.5"></script>
+  <script defer src="details.js?v=1.9.5"></script>
+  <script defer src="definitions.js?v=1.9.5"></script>
+  <script defer src="associations.js?v=1.9.5"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.4"></script>
-  <script defer src="updates.js?v=1.9.4"></script>
-  <script defer src="app.js?v=1.9.4"></script>
+  <script defer src="specimen.js?v=1.9.5"></script>
+  <script defer src="arrow-topic/data.js"></script>
+  <script defer src="arrow-topic/topic.js"></script>
+  <script defer src="updates.js?v=1.9.5"></script>
+  <script defer src="app.js?v=1.9.5"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -92,6 +95,7 @@
       <h1 id="practice-heading" tabindex="-1">专项</h1>
       <p id="practice-scope" class="muted"></p>
       <div class="practice-list">
+        <button type="button" class="specimen-entry" data-route="arrow-topic"><strong>标本箭头精讲</strong><span>点箭头放大，学定位、判左右和英文默写</span></button>
         <button type="button" class="specimen-entry" data-route="specimens"><strong>解剖标本</strong><span>按部位找图，回忆标注结构并核对中英文</span></button>
         <button type="button" data-practice="spell"><strong>拼写</strong><span>看中文，写出英文术语</span></button>
         <button type="button" data-practice="cn"><strong>中译英回忆</strong><span>先回忆英文，再对照答案</span></button>
@@ -101,9 +105,72 @@
       </div>
     </section>
 
+    <section id="screen-arrow-topic" class="page" aria-labelledby="arrow-topic-heading" hidden>
+      <button type="button" class="quiet" data-route="practice">← 返回专项</button>
+      <h1 id="arrow-topic-heading" tabindex="-1">标本箭头精讲</h1>
+      <div class="arrow-topic-filters">
+        <label>部位<select id="arrow-region"><option value="">全部部位</option></select></label>
+        <label for="arrow-query" class="sr-only">搜索结构或图号</label>
+        <input id="arrow-query" type="search" placeholder="搜中文、英文或图号">
+      </div>
+      <p id="arrow-topic-count" class="muted" role="status"></p>
+      <div id="arrow-topic-list" class="practice-list"></div>
+    </section>
+
+    <section id="screen-arrow-study" class="focus-screen arrow-study" aria-labelledby="arrow-study-heading" hidden>
+      <header class="focus-header">
+        <button type="button" class="quiet back" data-route="arrow-topic">← 专题图册</button>
+        <h1 id="arrow-study-heading" tabindex="-1">标本箭头精讲</h1>
+      </header>
+      <h2 id="arrow-figure-title"></h2>
+      <p class="muted arrow-how">点图上的箭头或空心圈。箭头挤在一起时，从下方名单选。</p>
+      <div id="arrow-picture">
+        <img id="arrow-full" alt="">
+        <div id="arrow-pins" aria-hidden="true"></div>
+      </div>
+      <p id="arrow-picture-error" role="status" class="muted" hidden>整图未能加载。仍可从结构名单打开讲解。</p>
+      <details id="arrow-directory">
+        <summary>按结构选箭头 <span id="arrow-directory-count" class="muted"></span></summary>
+        <div id="arrow-choices"></div>
+      </details>
+      <article id="arrow-details" class="arrow-details" aria-labelledby="arrow-name" hidden>
+        <header class="arrow-details-head">
+          <div><p id="arrow-position" class="muted" aria-live="polite"></p><h2 id="arrow-name" tabindex="-1"></h2></div>
+          <button id="arrow-back-picture" type="button" class="secondary">回到整图</button>
+        </header>
+        <figure id="arrow-crop-figure">
+          <div id="arrow-crop-frame"><canvas id="arrow-canvas" role="img"></canvas><p id="arrow-crop-status" class="muted" role="status"></p></div>
+          <figcaption><span>圈内是所选落点</span><button id="arrow-magnify" type="button" class="secondary" aria-pressed="false">再放大</button></figcaption>
+        </figure>
+        <dl id="arrow-explanation">
+          <dt>怎么找</dt><dd id="arrow-find"></dd>
+          <dt>怎么区分</dt><dd id="arrow-compare"></dd>
+          <dt>左右怎么写</dt><dd id="arrow-side"></dd>
+        </dl>
+        <div class="arrow-spell-head">
+          <strong>英文默写</strong><button id="arrow-reveal" type="button" class="secondary" aria-pressed="false">遮住英文</button>
+        </div>
+        <div id="arrow-answer">
+          <div class="arrow-spell-head"><p id="arrow-English" lang="en"></p><button type="button" class="quiet" id="arrow-speak">听发音</button></div>
+          <p id="arrow-aliases" class="muted"></p>
+        </div>
+        <form id="arrow-spell-form">
+          <label for="arrow-input" class="sr-only">默写英文术语</label>
+          <input type="text" id="arrow-input" lang="en" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done" required placeholder="默写英文">
+          <button type="submit" class="primary">检查</button>
+        </form>
+        <p id="arrow-feedback" role="status"></p>
+        <footer class="arrow-details-head">
+          <button type="button" id="arrow-prev" class="secondary">← 上一个</button>
+          <button type="button" id="arrow-next" class="secondary">下一个 →</button>
+        </footer>
+      </article>
+    </section>
+
     <section id="screen-specimens" class="page" aria-labelledby="specimens-heading" hidden>
       <button type="button" class="quiet" data-route="practice">← 返回专项</button>
       <h1 id="specimens-heading" tabindex="-1">解剖标本</h1>
+      <button type="button" class="secondary arrow-cross-link" data-route="arrow-topic">去标本箭头精讲 →</button>
       <p id="specimens-status" class="muted" role="status"></p>
       <div id="specimen-library" class="specimen-library" hidden>
         <div>

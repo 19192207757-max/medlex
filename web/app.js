@@ -14,12 +14,14 @@ associations.forEach(group => group.rows.forEach(([id]) => {
   if (!groupsByWord.has(id)) groupsByWord.set(id, []);
   groupsByWord.get(id).push(group);
 }));
-const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen'];
+const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen',
+  'arrow-topic', 'arrow-study'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
 const pageHeadings = { today: 'today-heading', books: 'books-heading', practice: 'practice-heading',
   mistakes: 'mistakes-heading', settings: 'settings-heading', study: 'round-title', 'answer-spell': 'answer-spell-heading', results: 'results-heading',
-  exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading' };
+  exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading',
+  'arrow-topic': 'arrow-topic-heading', 'arrow-study': 'arrow-study-heading' };
 const reviewDays = [0, 1, 3, 7, 14, 30];
 const reviewModes = ['en', 'cn', 'spell'];
 
@@ -407,7 +409,7 @@ function go(page, replace) {
 
 function renderRoute() {
   const requested = location.hash.slice(1);
-  if (['study', 'specimen'].includes(current) && requested !== current) stopSpeech();
+  if (['study', 'specimen', 'arrow-study'].includes(current) && requested !== current) stopSpeech();
   if (noteTimer !== null) save();
   current = screens.includes(requested) ? requested : 'today';
   if (current === 'answer-spell' && (!answerSpelling || !round || phase !== 'answer' ||
@@ -425,12 +427,16 @@ function renderRoute() {
     go('specimens', true);
     return;
   }
+  if (current === 'arrow-study' && !arrowTopic.figure) {
+    go('arrow-topic', true);
+    return;
+  }
   screens.forEach(page => { $('screen-' + page).hidden = page !== current; });
-  const focus = ['study', 'answer-spell', 'results', 'specimen'].includes(current);
+  const focus = ['study', 'answer-spell', 'results', 'specimen', 'arrow-study'].includes(current);
   $('app-header').hidden = focus;
   $('nav').hidden = focus;
   $('nav').querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + (current === 'specimens' ? 'practice' : current)) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + (['specimens', 'arrow-topic'].includes(current) ? 'practice' : current)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   if (current === 'today') renderToday();
@@ -447,6 +453,8 @@ function renderRoute() {
   if (current === 'results') renderResults();
   if (current === 'specimens') renderSpecimenLibrary();
   if (current === 'specimen') renderSpecimenCard();
+  if (current === 'arrow-topic') renderArrowLibrary();
+  if (current === 'arrow-study') renderArrowFigure();
   window.scrollTo(0, 0);
   if (current === 'answer-spell' && !$('answer-spell-input').readOnly) $('answer-spell-input').focus();
   else $(pageHeadings[current]).focus();
@@ -1196,6 +1204,7 @@ $('import').onclick = () => $('file').click();
 $('file').onchange = importProgress;
 document.querySelectorAll('[data-route]').forEach(button => { button.onclick = () => go(button.dataset.route); });
 bindSpecimens();
+bindArrowTopic();
 bindUpdates();
 if (native && typeof native.addStudyWidget === 'function') {
   $('study-widget-settings').hidden = false;

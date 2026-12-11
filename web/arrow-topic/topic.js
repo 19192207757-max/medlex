@@ -1,0 +1,258 @@
+'use strict';
+
+const arrowTopic = { figure: null, index: -1, closeUp: false, hideEnglish: false };
+
+function renderArrowLibrary() {
+  const { regions, figures } = window.medlexArrowTopic;
+  const region = $('arrow-region').value;
+  const query = $('arrow-query').value.trim().toLowerCase();
+  const matches = figures.filter(figure =>
+    (region === '' || Number(region) === figure.region) &&
+    (!query || [figure.title, figure.plate, regions[figure.region]].some(text => text.toLowerCase().includes(query)) ||
+      figure.points.some(point => point.cn.includes(query) || point.check.toLowerCase().includes(query))));
+  $('arrow-topic-count').textContent = matches.length ? matches.length + ' 组图' : '没有符合条件的标本图。';
+  const list = $('arrow-topic-list');
+  list.textContent = '';
+  matches.forEach(figure => {
+    const button = document.createElement('button');
+    const title = document.createElement('strong');
+    const info = document.createElement('span');
+    button.type = 'button';
+    button.dataset.arrowFigure = figure.id;
+    title.textContent = figure.title;
+    info.textContent = regions[figure.region] + ' · ' + figure.points.filter(point => point.at).length + ' 处可点';
+    button.append(title, info);
+    list.appendChild(button);
+  });
+}
+
+function renderArrowFigure() {
+  const figure = arrowTopic.figure;
+  $('arrow-figure-title').textContent = figure.title;
+  $('arrow-picture-error').hidden = true;
+  $('arrow-details').hidden = true;
+  $('arrow-directory').open = false;
+  arrowTopic.index = -1;
+  const image = $('arrow-full');
+  image.alt = figure.title + '标本图';
+  image.src = 'arrow-topic/figures/' + figure.image;
+  const pins = [];
+  const choices = figure.points.map((point, index) => {
+    if (point.at) {
+      const marker = document.createElement('span');
+      marker.className = point.number !== null && !point.path.length ? 'arrow-pin arrow-pin-number' : 'arrow-pin';
+      marker.dataset.arrowMarker = index;
+      marker.style.left = (point.at[0] * 100) + '%';
+      marker.style.top = (point.at[1] * 100) + '%';
+      pins.push(marker);
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.dataset.arrowChoice = index;
+    button.textContent = point.number === null ? point.label : point.number + ' · ' + point.label;
+    if (!point.at) button.textContent += '（文字讲解）';
+    return button;
+  });
+  $('arrow-pins').textContent = '';
+  $('arrow-choices').textContent = '';
+  pins.forEach(pin => $('arrow-pins').appendChild(pin));
+  choices.forEach(choice => $('arrow-choices').appendChild(choice));
+  $('arrow-directory-count').textContent = pins.length + ' 处';
+}
+
+function arrowSegmentDistance(x, y, a, b, width, height) {
+  const ax = a[0] * width;
+  const ay = a[1] * height;
+  const dx = b[0] * width - ax;
+  const dy = b[1] * height - ay;
+  const t = Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}
+
+function arrowHit(event) {
+  const image = $('arrow-full');
+  const box = image.getBoundingClientRect();
+  if (!image.naturalWidth || !box.width || !box.height) return -1;
+  const x = event.clientX - box.left;
+  const y = event.clientY - box.top;
+  let target = -1;
+  let best = 13;
+  for (const [index, point] of arrowTopic.figure.points.entries()) {
+    if (!point.at) continue;
+    const distance = Math.hypot(x - point.at[0] * box.width, y - point.at[1] * box.height);
+    if (distance < best) {
+      target = index;
+      best = distance;
+    }
+  }
+  if (target >= 0) return target;
+  best = 8;
+  for (const [index, point] of arrowTopic.figure.points.entries()) {
+    for (let i = 1; i < point.path.length; i++) {
+      const distance = arrowSegmentDistance(x, y, point.path[i - 1], point.path[i], box.width, box.height);
+      if (distance < best) {
+        target = index;
+        best = distance;
+      }
+    }
+  }
+  return target;
+}
+
+function currentArrow() {
+  return arrowTopic.figure && arrowTopic.figure.points[arrowTopic.index];
+}
+
+function drawArrowCrop() {
+  const point = currentArrow();
+  const image = $('arrow-full');
+  const canvas = $('arrow-canvas');
+  const status = $('arrow-crop-status');
+  if (!point || !point.at || $('arrow-details').hidden) return;
+  if (!image.naturalWidth) {
+    canvas.hidden = true;
+    status.hidden = false;
+    status.textContent = image.complete ? '局部图未能加载。请先看文字讲解。' : '正在打开局部图…';
+    return;
+  }
+  const frame = $('arrow-crop-frame');
+  const w = frame.clientWidth;
+  const h = frame.clientHeight;
+  if (!w || !h) return;
+  const iw = image.naturalWidth;
+  const ih = image.naturalHeight;
+  const zoom = arrowTopic.closeUp ? .18 : .34;
+  const width = Math.min(iw, ih * w / h, Math.min(iw, ih) * zoom * Math.max(1, w / h));
+  const height = width * h / w;
+  const x = point.at[0] * iw;
+  const y = point.at[1] * ih;
+  const left = Math.max(0, Math.min(iw - width, x - width / 2));
+  const top = Math.max(0, Math.min(ih - height, y - height / 2));
+  const density = Math.min(devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w * density);
+  canvas.height = Math.round(h * density);
+  const context = canvas.getContext('2d');
+  context.scale(canvas.width / w, canvas.height / h);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, left, top, width, height, 0, 0, w, h);
+  context.beginPath();
+  context.arc((x - left) * w / width, (y - top) * h / height, arrowTopic.closeUp ? 15 : 11, 0, 2 * Math.PI);
+  context.lineWidth = 4;
+  context.strokeStyle = '#231c33';
+  context.stroke();
+  context.lineWidth = 2;
+  context.strokeStyle = '#ffdc60';
+  context.stroke();
+  canvas.hidden = false;
+  status.hidden = true;
+}
+
+function setArrowZoom(closeUp) {
+  arrowTopic.closeUp = closeUp;
+  $('arrow-magnify').setAttribute('aria-pressed', String(closeUp));
+  $('arrow-magnify').textContent = closeUp ? '缩回一点' : '再放大';
+  drawArrowCrop();
+}
+
+function showArrowAnswer() {
+  $('arrow-answer').hidden = arrowTopic.hideEnglish;
+  // Side notes may contain an example with the complete answer.
+  $('arrow-explanation').hidden = arrowTopic.hideEnglish;
+  $('arrow-reveal').setAttribute('aria-pressed', String(arrowTopic.hideEnglish));
+  $('arrow-reveal').textContent = arrowTopic.hideEnglish ? '显示英文和讲解' : '遮住英文';
+}
+
+function resetArrowFeedback() {
+  $('arrow-feedback').textContent = '';
+  $('arrow-feedback').className = '';
+  $('arrow-input').removeAttribute('aria-invalid');
+}
+
+function selectArrow(index) {
+  const points = arrowTopic.figure.points;
+  if (index < 0 || index >= points.length) return;
+  stopSpeech();
+  arrowTopic.index = index;
+  const point = points[index];
+  const article = $('arrow-details');
+  $('arrow-name').textContent = point.label;
+  $('arrow-position').textContent = (index + 1) + ' / ' + points.length;
+  $('arrow-find').textContent = point.find;
+  $('arrow-compare').textContent = point.compare;
+  $('arrow-side').textContent = point.side;
+  $('arrow-English').textContent = point.en;
+  $('arrow-aliases').textContent = point.aliases.length ? '也可写 ' + point.aliases.join(' ／ ') : '';
+  $('arrow-aliases').hidden = !point.aliases.length;
+  $('arrow-crop-figure').hidden = !point.at;
+  $('arrow-canvas').setAttribute('aria-label', point.cn + '的放大局部，黄色圈标出落点');
+  $('arrow-input').value = '';
+  resetArrowFeedback();
+  $('arrow-prev').disabled = index === 0;
+  $('arrow-next').disabled = index === points.length - 1;
+  document.querySelectorAll('[data-arrow-marker]').forEach(marker => {
+    marker.classList.toggle('arrow-pin-active', Number(marker.dataset.arrowMarker) === index);
+  });
+  article.hidden = false;
+  showArrowAnswer();
+  setArrowZoom(false);
+  article.scrollIntoView({ block: 'start' });
+  $('arrow-name').focus({ preventScroll: true });
+}
+
+function gradeArrow(event) {
+  event.preventDefault();
+  const normalize = value => value.normalize('NFKC').toLowerCase()
+    .replace(/\(\s*(?:cn|cranial nerve)\s+[ivx0-9]+\s*\)/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ').replace(/\bthe\b/g, ' ').trim().replace(/\s+/g, ' ');
+  const input = $('arrow-input');
+  const answer = normalize(input.value);
+  if (!answer) return;
+  const accepted = currentArrow().check.split(' / ').map(normalize);
+  const correct = accepted.includes(answer);
+  const stripDirection = value => value
+    .replace(/\b(left|right|medial|lateral|anterior|posterior|proximal|distal|superior|inferior|internal|external|upper|lower|middle)\b/g, ' ')
+    .trim().replace(/\s+/g, ' ');
+  const direction = accepted.some(value => stripDirection(value) === stripDirection(answer));
+  const feedback = $('arrow-feedback');
+  input.setAttribute('aria-invalid', String(!correct));
+  feedback.className = correct ? 'arrow-correct' : 'arrow-retry';
+  feedback.textContent = correct ? '拼写正确。' : direction ? '检查方向或侧别。' : '检查拼写或结构名称。';
+}
+
+function bindArrowTopic() {
+  window.medlexArrowTopic.regions.forEach((name, i) => $('arrow-region').add(new Option(name, String(i))));
+  $('arrow-region').onchange = $('arrow-query').oninput = renderArrowLibrary;
+  $('arrow-topic-list').onclick = event => {
+    const button = event.target.closest('[data-arrow-figure]');
+    if (!button) return;
+    arrowTopic.figure = window.medlexArrowTopic.figures.find(figure => figure.id === Number(button.dataset.arrowFigure));
+    go('arrow-study');
+  };
+  $('arrow-picture').onclick = event => selectArrow(arrowHit(event));
+  $('arrow-choices').onclick = event => {
+    const button = event.target.closest('[data-arrow-choice]');
+    if (button) selectArrow(Number(button.dataset.arrowChoice));
+  };
+  $('arrow-full').onload = drawArrowCrop;
+  $('arrow-full').onerror = () => {
+    $('arrow-picture-error').hidden = false;
+    drawArrowCrop();
+  };
+  $('arrow-back-picture').onclick = () => {
+    $('arrow-picture').scrollIntoView({ block: 'start' });
+    $('arrow-directory').querySelector('summary').focus({ preventScroll: true });
+  };
+  $('arrow-magnify').onclick = () => setArrowZoom(!arrowTopic.closeUp);
+  $('arrow-reveal').onclick = () => {
+    arrowTopic.hideEnglish = !arrowTopic.hideEnglish;
+    showArrowAnswer();
+  };
+  $('arrow-speak').onclick = () => speak(currentArrow().en, false);
+  $('arrow-prev').onclick = () => selectArrow(arrowTopic.index - 1);
+  $('arrow-next').onclick = () => selectArrow(arrowTopic.index + 1);
+  $('arrow-input').oninput = resetArrowFeedback;
+  $('arrow-spell-form').onsubmit = gradeArrow;
+  if ('ResizeObserver' in window) new ResizeObserver(drawArrowCrop).observe($('arrow-crop-frame'));
+  else window.addEventListener('resize', drawArrowCrop);
+}
