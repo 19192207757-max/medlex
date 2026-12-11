@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.15">
+  <link rel="stylesheet" href="app.css?v=1.9.16">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.15"></script>
-  <script defer src="details.js?v=1.9.15"></script>
-  <script defer src="definitions.js?v=1.9.15"></script>
-  <script defer src="associations.js?v=1.9.15"></script>
+  <script defer src="terms.js?v=1.9.16"></script>
+  <script defer src="details.js?v=1.9.16"></script>
+  <script defer src="definitions.js?v=1.9.16"></script>
+  <script defer src="associations.js?v=1.9.16"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.15"></script>
+  <script defer src="specimen.js?v=1.9.16"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -29,8 +29,8 @@
   <script defer src="arrow-topic/exam.js"></script>
   <script defer src="arrow-topic/exam-history.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.15"></script>
-  <script defer src="app.js?v=1.9.15"></script>
+  <script defer src="updates.js?v=1.9.16"></script>
+  <script defer src="app.js?v=1.9.16"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -297,7 +297,7 @@
             <button class="secondary" type="button" id="arrow-exam-six">前六板块</button>
             <button class="secondary" type="button" id="arrow-exam-none">清空</button>
           </div>
-          <div id="arrow-exam-regions"></div>
+          <div id="arrow-exam-regions" class="arrow-exam-region-list"></div>
         </fieldset>
         <label>题量方式<select id="arrow-exam-quantity-mode"><option value="uniform">每个板块题数相同</option><option value="total">只设本轮总题数</option><option value="custom">各板块分别设置</option></select></label>
         <div class="arrow-exam-quantity-grid">
@@ -326,6 +326,14 @@
           <option value="blank">上次未作答</option>
           <option value="all">全部历史</option>
         </select></label>
+        <fieldset class="arrow-exam-regions">
+          <legend>选择板块（可多选）</legend>
+          <div class="arrow-exam-presets">
+            <button type="button" class="secondary" id="arrow-exam-history-all-regions">全选</button>
+            <button type="button" class="secondary" id="arrow-exam-history-clear-regions">清空</button>
+          </div>
+          <div id="arrow-exam-history-regions" class="arrow-exam-region-list"></div>
+        </fieldset>
         <div class="arrow-exam-quantity-grid">
           <label>本轮题数<input type="number" id="arrow-exam-history-amount" min="1" step="1" inputmode="numeric" value="10" required></label>
           <label>每题用时<select id="arrow-exam-history-limit"></select></label>

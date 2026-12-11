@@ -12,9 +12,10 @@
 .arrow-exam-regions legend {padding:0 4px;font-weight:700}
 .arrow-exam-presets {display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .arrow-exam-presets button {padding:5px 9px;font-size:14px}
-#arrow-exam-regions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
-#arrow-exam-regions label {display:flex;gap:7px;min-height:44px;align-items:center;padding:4px;color:var(--ink);cursor:pointer}
-#arrow-exam-regions input {width:18px;height:18px;min-height:auto;margin:0;accent-color:var(--accent)}
+.arrow-exam-region-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.arrow-exam-region-list label {display:flex;gap:7px;min-height:44px;align-items:center;padding:4px;color:var(--ink);cursor:pointer}
+.arrow-exam-region-list input {flex:none;width:18px;height:18px;min-height:auto;margin:0;accent-color:var(--accent)}
+.arrow-exam-history-region-count {display:block;font-size:12px}
 .arrow-exam-screen {padding-bottom:calc(15px + env(safe-area-inset-bottom))}
 .arrow-exam-bar {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:11px 0 6px}
 .arrow-exam-bar h1 {font-size:20px}

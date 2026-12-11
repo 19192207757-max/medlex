@@ -1,7 +1,9 @@
 'use strict';
 
 const arrowExamHistoryCatalog = new Map();
+const arrowExamHistoryRegionChoices = [];
 let arrowExamHistoryFrom = 'arrow-exam-setup';
+let arrowExamHistoryPreferredAmount;
 for (const region of arrowExamRegions) {
   for (const { figure, marks } of region.figures.values()) {
     marks.forEach(mark => arrowExamHistoryCatalog.set(arrowExamHistoryId(mark), { figure, mark }));
@@ -27,6 +29,11 @@ function normalizeArrowExamHistory(source) {
     history[id] = { misses: record.misses, lastMissed: record.lastMissed, kind: record.kind, pending: record.pending !== false };
   });
   return history;
+}
+
+function normalizeArrowExamHistoryRegions(source) {
+  const selected = Array.isArray(source) ? new Set(source) : null;
+  return arrowExamRegions.filter(region => !selected || selected.has(region.index)).map(region => region.index);
 }
 
 function recordArrowExamHistory(questions) {
@@ -56,11 +63,17 @@ function renderArrowExamHistoryCount(id) {
     '） · ' + records.length + ' 题历史';
 }
 
-function arrowExamHistoryIds() {
+function arrowExamHistoryScopeIds() {
   const history = state.arrowExamHistory;
   const scope = $('arrow-exam-history-scope').value;
   return Object.keys(history).filter(id => scope === 'all' ||
-    (history[id].pending && (scope === 'pending' || history[id].kind === scope)))
+    (history[id].pending && (scope === 'pending' || history[id].kind === scope)));
+}
+
+function arrowExamHistoryIds() {
+  const history = state.arrowExamHistory;
+  const selected = new Set(state.arrowExamHistoryRegions);
+  return arrowExamHistoryScopeIds().filter(id => selected.has(arrowExamHistoryCatalog.get(id).figure.region))
     .sort((a, b) => Number(history[b].pending) - Number(history[a].pending) || history[b].lastMissed - history[a].lastMissed);
 }
 
@@ -69,14 +82,40 @@ function renderArrowExamHistory() {
   const active = Boolean(arrowExamQuestion());
   $('arrow-exam-history-config').hidden = active;
   $('arrow-exam-history-resume').hidden = !active;
-  const available = arrowExamHistoryIds().length;
+  const selected = new Set(state.arrowExamHistoryRegions);
+  const counts = new Map();
+  arrowExamHistoryScopeIds().forEach(id => {
+    const region = arrowExamHistoryCatalog.get(id).figure.region;
+    counts.set(region, (counts.get(region) || 0) + 1);
+  });
+  let available = 0;
+  arrowExamHistoryRegionChoices.forEach(({ index, checkbox, count }) => {
+    const quantity = counts.get(index) || 0;
+    checkbox.checked = selected.has(index);
+    count.textContent = quantity + ' 题';
+    if (checkbox.checked) available += quantity;
+  });
   const amount = $('arrow-exam-history-amount');
   amount.max = String(available);
   amount.disabled = !available;
-  if (available && amount.valueAsNumber > available) amount.value = String(available);
+  if (available) amount.value = String(Math.min(arrowExamHistoryPreferredAmount, available));
   $('arrow-exam-history-start').disabled = !available;
-  $('arrow-exam-history-status').textContent = available ? '此范围有 ' + available + ' 题可练。答对后仍可从「全部历史」再练。' :
-    Object.keys(state.arrowExamHistory).length ? '这个范围里没有待练题，可切换范围。' : '还没有历史错题。完成一次限时识图并交卷后会自动记录。';
+  const status = $('arrow-exam-history-status');
+  if (!Object.keys(state.arrowExamHistory).length) {
+    status.textContent = '还没有历史错题。完成一次限时识图并交卷后会自动记录。';
+  } else if (!selected.size) {
+    status.textContent = '请选择要练的板块。';
+  } else if (!available) {
+    status.textContent = '所选板块在当前范围下没有可练题。';
+  } else {
+    status.textContent = '所选 ' + selected.size + ' 个板块，共 ' + available + ' 题可练。';
+  }
+}
+
+function setArrowExamHistoryRegions(indices) {
+  state.arrowExamHistoryRegions = indices;
+  save();
+  renderArrowExamHistory();
 }
 
 function bindArrowExamHistory() {
@@ -84,6 +123,28 @@ function bindArrowExamHistory() {
   const examTime = $('arrow-exam-limit');
   Array.from(examTime.options).forEach(option => time.add(new Option(option.text, option.value)));
   time.value = examTime.value;
+  const amount = $('arrow-exam-history-amount');
+  arrowExamHistoryPreferredAmount = amount.valueAsNumber;
+  amount.oninput = () => {
+    if (Number.isInteger(amount.valueAsNumber) && amount.valueAsNumber > 0) arrowExamHistoryPreferredAmount = amount.valueAsNumber;
+  };
+  const regions = $('arrow-exam-history-regions');
+  arrowExamRegions.forEach(region => {
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = String(region.index);
+    const text = document.createElement('span');
+    const count = document.createElement('small');
+    count.className = 'muted arrow-exam-history-region-count';
+    text.append(document.createTextNode(region.name), count);
+    label.append(checkbox, text);
+    regions.appendChild(label);
+    arrowExamHistoryRegionChoices.push({ index: region.index, checkbox, count });
+  });
+  regions.onchange = () => setArrowExamHistoryRegions(arrowExamHistoryRegionChoices.filter(row => row.checkbox.checked).map(row => row.index));
+  $('arrow-exam-history-all-regions').onclick = () => setArrowExamHistoryRegions(arrowExamRegions.map(region => region.index));
+  $('arrow-exam-history-clear-regions').onclick = () => setArrowExamHistoryRegions([]);
 
   function openHistory(from) {
     arrowExamHistoryFrom = from;
@@ -100,7 +161,7 @@ function bindArrowExamHistory() {
     event.preventDefault();
     if (arrowExamQuestion()) return;
     const ids = arrowExamHistoryIds();
-    const count = $('arrow-exam-history-amount').valueAsNumber;
+    const count = amount.valueAsNumber;
     if (!Number.isInteger(count) || count < 1 || count > ids.length) return;
     const queue = shuffled(ids.slice(0, count)).map(id => {
       const { figure, mark } = arrowExamHistoryCatalog.get(id);
