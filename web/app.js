@@ -15,14 +15,16 @@ associations.forEach(group => group.rows.forEach(([id]) => {
   groupsByWord.get(id).push(group);
 }));
 const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen',
-  'arrow-topic', 'arrow-words', 'arrow-study', 'arrow-exam-setup', 'arrow-exam', 'arrow-exam-results'];
+  'arrow-topic', 'arrow-words', 'arrow-study', 'arrow-exam-setup', 'arrow-exam', 'arrow-exam-results',
+  'arrow-drill-setup', 'arrow-drill', 'arrow-drill-results'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
 const pageHeadings = { today: 'today-heading', books: 'books-heading', practice: 'practice-heading',
   mistakes: 'mistakes-heading', settings: 'settings-heading', study: 'round-title', 'answer-spell': 'answer-spell-heading', results: 'results-heading',
   exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading',
   'arrow-topic': 'arrow-topic-heading', 'arrow-words': 'arrow-words-heading', 'arrow-study': 'arrow-study-heading', 'arrow-exam-setup': 'arrow-exam-setup-heading',
-  'arrow-exam': 'arrow-exam-heading', 'arrow-exam-results': 'arrow-exam-results-heading' };
+  'arrow-exam': 'arrow-exam-heading', 'arrow-exam-results': 'arrow-exam-results-heading',
+  'arrow-drill-setup': 'arrow-drill-setup-heading', 'arrow-drill': 'arrow-drill-heading', 'arrow-drill-results': 'arrow-drill-results-heading' };
 const reviewDays = [0, 1, 3, 7, 14, 30];
 const reviewModes = ['en', 'cn', 'spell'];
 
@@ -446,13 +448,18 @@ function renderRoute() {
     go('arrow-exam-setup', true);
     return;
   }
+  if ((current === 'arrow-drill' && !arrowDrillQuestion()) ||
+      (current === 'arrow-drill-results' && !arrowDrill.result)) {
+    go('arrow-drill-setup', true);
+    return;
+  }
   if (current !== 'arrow-exam') stopArrowExamTimer();
   screens.forEach(page => { $('screen-' + page).hidden = page !== current; });
-  const focus = ['study', 'answer-spell', 'results', 'specimen', 'arrow-study', 'arrow-exam'].includes(current);
+  const focus = ['study', 'answer-spell', 'results', 'specimen', 'arrow-study', 'arrow-exam', 'arrow-drill'].includes(current);
   $('app-header').hidden = focus;
   $('nav').hidden = focus;
   $('nav').querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + (['specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-setup', 'arrow-exam-results'].includes(current) ? 'practice' : current)) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + (['specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-setup', 'arrow-exam-results', 'arrow-drill-setup', 'arrow-drill-results'].includes(current) ? 'practice' : current)) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   if (current === 'today') renderToday();
@@ -475,6 +482,9 @@ function renderRoute() {
   if (current === 'arrow-exam-setup') renderArrowExamSetup();
   if (current === 'arrow-exam') renderArrowExam();
   if (current === 'arrow-exam-results') renderArrowExamResults();
+  if (current === 'arrow-drill-setup') renderArrowDrillSetup();
+  if (current === 'arrow-drill') renderArrowDrill();
+  if (current === 'arrow-drill-results') renderArrowDrillResults();
   if (current === 'answer-spell' && !$('answer-spell-input').readOnly) {
     window.scrollTo(0, 0);
     $('answer-spell-input').focus();
@@ -1231,6 +1241,7 @@ bindSpecimens();
 bindArrowTopic();
 bindArrowWords();
 bindArrowExam();
+bindArrowDrill();
 bindUpdates();
 if (native && typeof native.addStudyWidget === 'function') {
   $('study-widget-settings').hidden = false;

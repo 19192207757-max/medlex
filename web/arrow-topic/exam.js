@@ -148,34 +148,32 @@ function arrowExamQuestion() {
   return session && !session.done ? session.queue[session.index] : null;
 }
 
-function getArrowExamPhoto(name) {
-  if (!arrowExam.photos.has(name)) {
+function loadArrowQuestionPhoto(name) {
+  return new Promise(resolve => {
     const image = new Image();
-    const ready = new Promise(resolve => {
-      image.onload = () => resolve(image);
-      image.onerror = () => resolve(null);
-      image.src = 'arrow-topic/exam-figures/' + name + '.webp';
-    });
-    arrowExam.photos.set(name, ready);
-  }
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = 'arrow-topic/exam-figures/' + name + '.webp';
+  });
+}
+
+function getArrowExamPhoto(name) {
+  if (!arrowExam.photos.has(name)) arrowExam.photos.set(name, loadArrowQuestionPhoto(name));
   return arrowExam.photos.get(name);
 }
 
-function paintArrowExam() {
-  const active = arrowExam.active;
-  const photo = active && active.image;
-  if (!photo || !arrowExamIsVisible()) return false;
-  const box = $('arrow-exam-image');
-  const canvas = $('arrow-exam-canvas');
+function paintArrowQuestionPhoto(canvas, box, photo, at, zoom = 1) {
   const w = box.clientWidth;
   const h = box.clientHeight;
   if (!w || !h) return false;
-  const ratio = Math.min(w / photo.naturalWidth, h / photo.naturalHeight);
+  const ratio = Math.min(w / photo.naturalWidth, h / photo.naturalHeight) * zoom;
   const width = photo.naturalWidth * ratio;
   const height = photo.naturalHeight * ratio;
-  const left = (w - width) / 2;
-  const top = (h - height) / 2;
-  const [rx, ry] = active.question.mark.at;
+  const [rx, ry] = at;
+  const offset = (viewport, size, anchor) => size <= viewport ? (viewport - size) / 2 :
+    Math.min(0, Math.max(viewport - size, viewport / 2 - anchor * size));
+  const left = offset(w, width, rx);
+  const top = offset(h, height, ry);
   const x = left + rx * width;
   const y = top + ry * height;
   const dx = x + 40 <= w - 6 ? 34 : -34;
@@ -206,6 +204,13 @@ function paintArrowExam() {
   context.stroke();
   context.fill();
   canvas.hidden = false;
+  return true;
+}
+
+function paintArrowExam() {
+  const active = arrowExam.active;
+  if (!active || !active.image || !arrowExamIsVisible()) return false;
+  if (!paintArrowQuestionPhoto($('arrow-exam-canvas'), $('arrow-exam-image'), active.image, active.question.mark.at)) return false;
   $('arrow-exam-load').hidden = true;
   return true;
 }

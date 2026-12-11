@@ -1,10 +1,11 @@
-const CACHE = 'medlex-v1.9.12';
-const ASSETS = ['./', './index.html', './app.css?v=1.9.12', './terms.js?v=1.9.12', './details.js?v=1.9.12',
-  './definitions.js?v=1.9.12', './associations.js?v=1.9.12', './specimen.js?v=1.9.12', './updates.js?v=1.9.12', './app.js?v=1.9.12',
+const CACHE = 'medlex-v1.9.13';
+const ASSETS = ['./', './index.html', './app.css?v=1.9.13', './terms.js?v=1.9.13', './details.js?v=1.9.13',
+  './definitions.js?v=1.9.13', './associations.js?v=1.9.13', './specimen.js?v=1.9.13', './updates.js?v=1.9.13', './app.js?v=1.9.13',
   './arrow-topic/topic.css', './arrow-topic/data.js', './arrow-topic/topic.js',
   './arrow-topic/words.css', './arrow-topic/word-parts.js', './arrow-topic/words.js',
   './arrow-topic/yhz-data.js', './arrow-topic/yhz-exam-data.js',
   './arrow-topic/exam.css', './arrow-topic/exam-data.js', './arrow-topic/exam.js',
+  './arrow-topic/word-drill.css', './arrow-topic/word-drill.js',
   './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {

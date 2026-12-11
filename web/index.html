@@ -8,16 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.12">
+  <link rel="stylesheet" href="app.css?v=1.9.13">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
-  <script defer src="terms.js?v=1.9.12"></script>
-  <script defer src="details.js?v=1.9.12"></script>
-  <script defer src="definitions.js?v=1.9.12"></script>
-  <script defer src="associations.js?v=1.9.12"></script>
+  <link rel="stylesheet" href="arrow-topic/word-drill.css">
+  <script defer src="terms.js?v=1.9.13"></script>
+  <script defer src="details.js?v=1.9.13"></script>
+  <script defer src="definitions.js?v=1.9.13"></script>
+  <script defer src="associations.js?v=1.9.13"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.12"></script>
+  <script defer src="specimen.js?v=1.9.13"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -26,8 +27,9 @@
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
-  <script defer src="updates.js?v=1.9.12"></script>
-  <script defer src="app.js?v=1.9.12"></script>
+  <script defer src="arrow-topic/word-drill.js"></script>
+  <script defer src="updates.js?v=1.9.13"></script>
+  <script defer src="app.js?v=1.9.13"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -130,6 +132,7 @@
     <section id="screen-arrow-words" class="page" aria-labelledby="arrow-words-heading" hidden>
       <button type="button" class="quiet" data-route="arrow-topic">← 专题图册</button>
       <h1 id="arrow-words-heading" tabindex="-1">标本词块与高频词</h1>
+      <button id="arrow-word-drill-entry" type="button" class="primary wide" data-route="arrow-drill-setup">按词根练拼写</button>
       <p class="muted arrow-words-guide">先认结构是孔、神经还是血管，再补部位、方向和侧别。点开一组，换几张图把完整英文写一遍。</p>
       <div class="arrow-words-filters">
         <label>查中英文<input type="search" id="arrow-words-query" placeholder="如 静脉、nerve、椎间孔" autocomplete="off"></label>
@@ -143,6 +146,61 @@
       </div>
       <p id="arrow-words-count" class="muted" role="status"></p>
       <div id="arrow-words-list"></div>
+    </section>
+
+    <section id="screen-arrow-drill-setup" class="page" aria-labelledby="arrow-drill-setup-heading" hidden>
+      <button type="button" class="quiet" data-route="arrow-words">← 标本词块</button>
+      <h1 id="arrow-drill-setup-heading" tabindex="-1">按词根练拼写</h1>
+      <p class="muted arrow-drill-guide">看中文和标本箭头，拼出完整英文。卡住了就逐步用提示。错题会隔两题再出现，有另一张图就换图考。</p>
+      <button id="arrow-drill-resume" type="button" class="primary wide" data-route="arrow-drill" hidden>继续本轮</button>
+      <form id="arrow-drill-config">
+        <label>练习范围<select id="arrow-drill-group"></select></label>
+        <label>本轮新题数<input id="arrow-drill-count" type="number" inputmode="numeric" value="10" min="1" step="1" required></label>
+        <p id="arrow-drill-capacity" class="muted" role="status"></p>
+        <button type="submit" class="primary wide">开始拼写</button>
+      </form>
+    </section>
+
+    <section id="screen-arrow-drill" class="focus-screen arrow-drill" aria-labelledby="arrow-drill-heading" hidden>
+      <header class="arrow-drill-bar">
+        <button type="button" class="quiet" data-route="arrow-drill-setup">← 设置</button>
+        <h1 id="arrow-drill-heading" tabindex="-1">按词根练拼写</h1>
+        <button type="button" id="arrow-drill-end" class="quiet">结束本轮</button>
+      </header>
+      <p id="arrow-drill-position" class="muted" aria-live="polite"></p>
+      <h2 id="arrow-drill-cn" tabindex="-1"></h2>
+      <figure class="arrow-drill-photo">
+        <div id="arrow-drill-image">
+          <canvas id="arrow-drill-canvas" role="img" aria-label="标本图，黄色箭头指向题目中的结构"></canvas>
+          <p id="arrow-drill-loading" class="muted" role="status"></p>
+        </div>
+        <figcaption><button id="arrow-drill-zoom" type="button" class="quiet" aria-pressed="false" hidden>放大箭头处</button></figcaption>
+      </figure>
+      <form id="arrow-drill-answer-form" novalidate>
+        <label for="arrow-drill-answer">写出完整英文</label>
+        <div class="arrow-drill-type">
+          <input id="arrow-drill-answer" type="text" lang="en" autocapitalize="off" autocomplete="off" spellcheck="false" enterkeyhint="done">
+          <button id="arrow-drill-check" type="submit" class="primary">检查</button>
+        </div>
+      </form>
+      <div id="arrow-drill-actions">
+        <button id="arrow-drill-hint" class="secondary" type="button">词块提示</button>
+        <button id="arrow-drill-peek" class="quiet" type="button">想不出，先看答案</button>
+      </div>
+      <ol id="arrow-drill-hints" aria-live="polite" hidden></ol>
+      <div id="arrow-drill-feedback" role="status" hidden>
+        <strong id="arrow-drill-outcome"></strong>
+        <p id="arrow-drill-solution" lang="en"></p>
+      </div>
+      <button id="arrow-drill-next" type="button" class="primary wide" hidden>下一题 →</button>
+    </section>
+
+    <section id="screen-arrow-drill-results" class="page" aria-labelledby="arrow-drill-results-heading" hidden>
+      <button type="button" class="quiet" data-route="arrow-drill-setup">← 练习设置</button>
+      <h1 id="arrow-drill-results-heading" tabindex="-1">词根拼写小结</h1>
+      <p id="arrow-drill-score"></p>
+      <button id="arrow-drill-retry" type="button" class="primary wide" hidden>继续练未写对的词</button>
+      <div id="arrow-drill-review"></div>
     </section>
 
     <section id="screen-arrow-study" class="focus-screen arrow-study" aria-labelledby="arrow-study-heading" hidden>

@@ -51,7 +51,7 @@ function indexArrowWords() {
       if (point.unverified) return;
       const key = normalizeArrowWords(point.en) + '\t' + point.cn;
       if (!terms.has(key)) {
-        const term = { en: point.en, cn: point.cn, references: [], aliases: new Set(), figures: new Map() };
+        const term = { id: key, en: point.en, cn: point.cn, references: [], aliases: new Set(), figures: new Map() };
         terms.set(key, term);
         new Set(arrowWordTokens(point.en)).forEach(word => {
           (byWord.get(word) || []).forEach(match => match.group.terms.add(term));
@@ -134,6 +134,12 @@ function arrowWordCard(group, terms) {
     const body = document.createElement('div');
     body.className = 'arrow-word-card-body';
     if (group.note) body.appendChild(arrowWordsText('p', group.note));
+    if (arrowDrillPool(group.id).length) {
+      const practise = arrowWordsText('button', '练这一组', 'secondary arrow-drill-group-link');
+      practise.type = 'button';
+      practise.onclick = () => openArrowDrillSetup(group.id);
+      body.appendChild(practise);
+    }
     terms.forEach(term => body.appendChild(arrowWordTermRow(term, group.kind !== 'repeat')));
     card.appendChild(body);
   });
