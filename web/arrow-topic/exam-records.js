@@ -21,7 +21,7 @@ function normalizeArrowExamLog(source) {
     const entries = batch.entries.filter(entry => {
       if (!Array.isArray(entry)) return false;
       const [id, outcome] = entry;
-      if (!arrowExamHistoryCatalog.has(id) || !['correct', 'blank', 'wrong'].includes(outcome) || seen.has(id)) return false;
+      if (typeof id !== 'string' || !arrowExamHistoryCatalog.has(canonicalArrowExamId(id)) || !['correct', 'blank', 'wrong'].includes(outcome) || seen.has(id)) return false;
       seen.add(id);
       return true;
     }).map(([id, outcome]) => [id, outcome]);
@@ -32,15 +32,16 @@ function normalizeArrowExamLog(source) {
 
 function applyArrowExamBatch(batch, history, stats) {
   batch.entries.forEach(([id, outcome]) => {
-    const region = arrowExamHistoryCatalog.get(id).figure.region;
+    const canonical = canonicalArrowExamId(id);
+    const region = arrowPracticeFigureById.get(Number(id.split(':')[0])).region;
     const tally = stats[region] || (stats[region] = { total: 0, correct: 0 });
-    const previous = history[id];
+    const previous = history[canonical];
     tally.total++;
     if (outcome === 'correct') {
       tally.correct++;
       if (previous) previous.pending = false;
     } else {
-      history[id] = { misses: previous ? previous.misses + 1 : 1, lastMissed: batch.at, kind: outcome, pending: true };
+      history[canonical] = { misses: previous ? previous.misses + 1 : 1, lastMissed: batch.at, kind: outcome, pending: true };
     }
   });
 }
@@ -147,7 +148,7 @@ function makeArrowExamRecordGroup(title, entries, group) {
     removeGroup.onclick = () => confirmArrowExamRecordRemoval(group);
     body.appendChild(removeGroup);
     entries.forEach(([id, outcome]) => {
-      const { figure, mark } = arrowExamHistoryCatalog.get(id);
+      const { figure, mark } = arrowExamHistoryCatalog.get(canonicalArrowExamId(id));
       const point = figure.points[mark.index];
       const row = document.createElement('div');
       const name = document.createElement('div');

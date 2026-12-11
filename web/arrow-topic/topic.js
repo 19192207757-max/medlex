@@ -294,6 +294,10 @@ function selectArrow(index) {
     item.previousElementSibling.hidden = item.hidden;
   });
   $('arrow-English').textContent = point.en;
+  const sourceCount = arrowPracticeRepeatCount(arrowExamHistoryId({ figure: arrowTopic.figure.id, index }));
+  const repeatNote = $('arrow-repeat-note');
+  repeatNote.hidden = sourceCount < 2;
+  repeatNote.textContent = sourceCount > 1 ? '这道题在 ' + sourceCount + ' 份资料里出现过。' : '';
   $('arrow-aliases').textContent = point.aliases.length ? '也可写 ' + point.aliases.join(' ／ ') : '';
   $('arrow-aliases').hidden = !point.aliases.length;
   renderArrowWordParts(point);

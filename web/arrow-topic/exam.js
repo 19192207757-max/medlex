@@ -2,19 +2,36 @@
 
 const arrowExam = { session: null, result: null, timer: null, active: null, photos: new Map() };
 const arrowPracticeFigures = window.medlexYhzFigures.concat(window.medlexSupplementFigures);
-const arrowPracticeMarks = window.medlexYhzExam.concat(window.medlexSupplementExam);
+const arrowPracticeAllMarks = window.medlexYhzExam.concat(window.medlexSupplementExam);
+const arrowPracticeDedup = window.medlexPracticeDedup;
+const arrowPracticeMarks = arrowPracticeAllMarks.filter(mark => !arrowPracticeDedup.aliases[arrowExamHistoryId(mark)]);
+const arrowPracticeFigureById = new Map(arrowPracticeFigures.map(figure => [figure.id, figure]));
 const arrowExamRegions = buildArrowExamRegions();
 
+function arrowExamHistoryId(mark) {
+  return mark.figure + ':' + mark.index;
+}
+
+function arrowPracticePhotoFamily(photo) {
+  return arrowPracticeDedup.photos[photo] || photo;
+}
+
+function arrowPracticeRepeatCount(id) {
+  return arrowPracticeDedup.repeats[canonicalArrowExamId(id)] || 1;
+}
+
 function buildArrowExamRegions() {
-  const figures = new Map(arrowPracticeFigures.map(figure => [figure.id, figure]));
   const regions = window.medlexArrowTopic.regions.map((name, index) => ({
     index, name, capacity: 0, figures: new Map()
   }));
   for (const mark of arrowPracticeMarks) {
-    const figure = figures.get(mark.figure);
+    const figure = arrowPracticeFigureById.get(mark.figure);
     const region = regions[figure.region];
-    if (!region.figures.has(figure.id)) region.figures.set(figure.id, { figure, marks: [] });
-    region.figures.get(figure.id).marks.push(mark);
+    const key = figure.id + ':' + mark.photo;
+    if (!region.figures.has(key)) {
+      region.figures.set(key, { figure, family: arrowPracticePhotoFamily(mark.photo), marks: [] });
+    }
+    region.figures.get(key).marks.push(mark);
     region.capacity++;
   }
   return regions;
@@ -109,37 +126,37 @@ function newArrowExamQuestion(figure, mark) {
   return { figure, target: figure.points[mark.index], mark, draft: '', answer: '', deadline: 0, outcome: null, reason: '' };
 }
 
-function mixArrowExamFigures(rows) {
-  const yhz = rows.filter(row => !row.figure.supplemental);
-  const extra = rows.filter(row => row.figure.supplemental);
-  if (!yhz.length || !extra.length) return rows;
-  const [first, second] = Math.random() < .5 ? [yhz, extra] : [extra, yhz];
-  const mixed = [];
-  for (let i = 0; i < Math.max(first.length, second.length); i++) {
-    if (first[i]) mixed.push(first[i]);
-    if (second[i]) mixed.push(second[i]);
-  }
-  return mixed;
-}
-
-function drawArrowExamQuestions(region, count) {
+function drawArrowExamQuestions(region, count, photoCounts = new Map(), preferRepeated = false) {
   const questions = [];
   const usedNames = new Set();
-  let round = mixArrowExamFigures(shuffled(Array.from(region.figures.values())).map(entry => ({
-    figure: entry.figure, marks: shuffled(entry.marks)
-  })));
-  while (questions.length < count && round.length) {
-    const next = [];
-    for (const { figure, marks } of round) {
-      const unused = marks.findIndex(mark => !usedNames.has(figure.points[mark.index].cn));
-      const [mark] = marks.splice(unused < 0 ? 0 : unused, 1);
-      const question = newArrowExamQuestion(figure, mark);
-      usedNames.add(question.target.cn);
-      questions.push(question);
-      if (marks.length) next.push({ figure, marks });
-      if (questions.length === count) break;
+  const repetition = mark => arrowPracticeRepeatCount(arrowExamHistoryId(mark));
+  const entries = shuffled(Array.from(region.figures.values())).map(({ figure, family, marks }) => {
+    const pool = shuffled(marks);
+    if (preferRepeated) pool.sort((first, second) => repetition(second) - repetition(first));
+    return { figure, family, marks: pool };
+  });
+  const usage = entry => photoCounts.get(entry.family) || 0;
+  let previousSource = null;
+  while (questions.length < count && entries.length) {
+    const minUsage = Math.min(...entries.map(usage));
+    const leastSeen = entries.filter(entry => usage(entry) === minUsage);
+    const otherSource = leastSeen.filter(entry => Boolean(entry.figure.supplemental) !== previousSource);
+    let candidates = leastSeen;
+    if (preferRepeated) {
+      const mostRepeated = Math.max(...candidates.map(entry => repetition(entry.marks[0])));
+      candidates = candidates.filter(entry => repetition(entry.marks[0]) === mostRepeated);
     }
-    round = mixArrowExamFigures(shuffled(next));
+    const entry = candidates.find(item => otherSource.includes(item)) || candidates[0];
+    entries.splice(entries.indexOf(entry), 1);
+    const { figure, family, marks } = entry;
+    const unused = marks.findIndex(mark => !usedNames.has(figure.points[mark.index].cn));
+    const [mark] = marks.splice(preferRepeated || unused < 0 ? 0 : unused, 1);
+    const question = newArrowExamQuestion(figure, mark);
+    usedNames.add(question.target.cn);
+    questions.push(question);
+    photoCounts.set(family, minUsage + 1);
+    previousSource = Boolean(figure.supplemental);
+    if (marks.length) entries.push(entry);
   }
   return questions;
 }
@@ -148,7 +165,9 @@ function createArrowExam() {
   const plan = arrowExamPlan();
   if (!plan.total) return;
   const allocation = plan.allocation || distributeArrowExamTotal(plan.total, plan.regions);
-  const queue = [].concat(...allocation.map(({ region, count }) => drawArrowExamQuestions(region, count)));
+  const photoCounts = new Map();
+  const preferRepeated = $('arrow-exam-priority').value === 'repeated';
+  const queue = [].concat(...allocation.map(({ region, count }) => drawArrowExamQuestions(region, count, photoCounts, preferRepeated)));
   startArrowExam(queue, Number($('arrow-exam-limit').value) * 1000);
 }
 
@@ -371,6 +390,7 @@ function renderArrowExamResults() {
     const card = document.createElement('details');
     card.className = 'arrow-exam-result';
     card.open = !right;
+    const sourceCount = arrowPracticeRepeatCount(arrowExamHistoryId(question.mark));
     card.innerHTML = '<summary><span>第 ' + (index + 1) + ' 题 · ' +
       escapeHtml(window.medlexArrowTopic.regions[question.figure.region]) + '</span><strong class="' +
       (right ? 'arrow-correct' : 'arrow-retry') + '">' + caption + '</strong></summary>' +
@@ -378,6 +398,7 @@ function renderArrowExamResults() {
       (question.reason === 'time' ? ' <small>时间到</small>' : '') + '</p>' +
       '<p>正确答案 <strong lang="en">' + escapeHtml(question.target.en) + '</strong> · ' +
       escapeHtml(question.target.cn) + '</p>' +
+      (sourceCount > 1 ? '<p class="muted">这道题在 ' + sourceCount + ' 份资料里出现过。</p>' : '') +
       '<button type="button" class="secondary" data-arrow-exam-review="' + index + '">回到对应箭头</button>';
     list.appendChild(card);
   });

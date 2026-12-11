@@ -11,8 +11,8 @@ for (const region of arrowExamRegions) {
   }
 }
 
-function arrowExamHistoryId(mark) {
-  return mark.figure + ':' + mark.index;
+function canonicalArrowExamId(id) {
+  return arrowPracticeDedup.aliases[id] || id;
 }
 
 function arrowExamMissType(question) {
@@ -25,9 +25,15 @@ function normalizeArrowExamHistory(source) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) return history;
   Object.keys(source).forEach(id => {
     const record = source[id];
-    if (!arrowExamHistoryCatalog.has(id) || !record || !Number.isSafeInteger(record.misses) || record.misses < 1 ||
+    const canonical = canonicalArrowExamId(id);
+    if (!arrowExamHistoryCatalog.has(canonical) || !record || !Number.isSafeInteger(record.misses) || record.misses < 1 ||
         !Number.isFinite(record.lastMissed) || record.lastMissed < 0 || !['blank', 'wrong'].includes(record.kind)) return;
-    history[id] = { misses: record.misses, lastMissed: record.lastMissed, kind: record.kind, pending: record.pending !== false };
+    const previous = history[canonical];
+    const latest = previous && previous.lastMissed > record.lastMissed ? previous : record;
+    history[canonical] = {
+      misses: Math.min(Number.MAX_SAFE_INTEGER, record.misses + (previous ? previous.misses : 0)),
+      lastMissed: latest.lastMissed, kind: latest.kind, pending: latest.pending !== false
+    };
   });
   return history;
 }

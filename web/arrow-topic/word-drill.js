@@ -6,7 +6,7 @@ const arrowDrillGap = 2;
 function indexArrowDrill() {
   if (arrowDrill.bank) return arrowDrill.bank;
   const { groups } = indexArrowWords();
-  const marks = new Map(arrowPracticeMarks.map(mark => [mark.figure + ':' + mark.index, mark]));
+  const marks = new Map(arrowPracticeAllMarks.map(mark => [arrowExamHistoryId(mark), mark]));
   const entries = new Map();
   const pools = new Map();
   const rootEntries = new Set();
@@ -18,7 +18,9 @@ function indexArrowDrill() {
         const photos = new Map();
         term.references.forEach(({ figure, index }) => {
           const mark = marks.get(figure.id + ':' + index);
-          if (mark && !photos.has(mark.photo)) photos.set(mark.photo, { mark, point: figure.points[index] });
+          if (!mark) return;
+          const family = arrowPracticePhotoFamily(mark.photo);
+          if (!photos.has(family)) photos.set(family, { mark, family, point: figure.points[index] });
         });
         entries.set(term.id, { term, photos: Array.from(photos.values()) });
       }
@@ -48,7 +50,9 @@ function normalizeArrowDrillHistory(source) {
         !Number.isFinite(record.lastMissed) || record.lastMissed < 0) return;
     const entry = indexArrowDrill().entries.get(id);
     if (!entry || !entry.photos.length) return;
-    const lastPhoto = entry.photos.some(photo => photo.mark.photo === record.lastPhoto) ? record.lastPhoto : '';
+    const family = arrowPracticePhotoFamily(record.lastPhoto);
+    const photo = entry.photos.find(item => item.family === family);
+    const lastPhoto = photo ? photo.mark.photo : '';
     history[id] = { misses: record.misses, lastMissed: record.lastMissed, lastPhoto, pending: record.pending !== false };
   });
   return history;
@@ -174,8 +178,8 @@ function beginArrowDrill(ids, groupId, { previousPhotos = new Map(), history = f
 
 function pickArrowDrillPhoto(photos, previous) {
   if (!previous) return shuffled(photos)[0];
-  const changedFigure = photos.filter(photo => photo.mark.figure !== previous.mark.figure && photo.mark.photo !== previous.mark.photo);
-  const changedPhoto = photos.filter(photo => photo.mark.photo !== previous.mark.photo);
+  const changedPhoto = photos.filter(photo => photo.family !== previous.family);
+  const changedFigure = changedPhoto.filter(photo => photo.mark.figure !== previous.mark.figure);
   return shuffled(changedFigure.length ? changedFigure : changedPhoto.length ? changedPhoto : photos)[0];
 }
 
@@ -218,7 +222,7 @@ function nextArrowDrillQuestion() {
   const photo = pickArrowDrillPhoto(photos, previous);
   session.lastPhotos.set(id, photo);
   session.lastId = id;
-  session.question = { id, photo, retry, changed: Boolean(previous && photo.mark.photo !== previous.mark.photo),
+  session.question = { id, photo, retry, changed: Boolean(previous && photo.family !== previous.family),
     draft: '', level: 0, outcome: null, zoom: false };
   if (current === 'arrow-drill') {
     renderArrowDrill();

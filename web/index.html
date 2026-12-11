@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.21">
+  <link rel="stylesheet" href="app.css?v=1.9.22">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.21"></script>
-  <script defer src="details.js?v=1.9.21"></script>
-  <script defer src="definitions.js?v=1.9.21"></script>
-  <script defer src="associations.js?v=1.9.21"></script>
+  <script defer src="terms.js?v=1.9.22"></script>
+  <script defer src="details.js?v=1.9.22"></script>
+  <script defer src="definitions.js?v=1.9.22"></script>
+  <script defer src="associations.js?v=1.9.22"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.21"></script>
+  <script defer src="specimen.js?v=1.9.22"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -27,12 +27,13 @@
   <script defer src="arrow-topic/exam-data.js"></script>
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/supplement-data.js"></script>
+  <script defer src="arrow-topic/practice-dedup-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
   <script defer src="arrow-topic/exam-history.js"></script>
   <script defer src="arrow-topic/exam-records.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.21"></script>
-  <script defer src="app.js?v=1.9.21"></script>
+  <script defer src="updates.js?v=1.9.22"></script>
+  <script defer src="app.js?v=1.9.22"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -269,6 +270,7 @@
           <strong>英文默写</strong><button id="arrow-reveal" type="button" class="secondary" aria-pressed="false">遮住英文</button>
         </div>
         <div id="arrow-answer">
+          <p id="arrow-repeat-note" class="muted" hidden></p>
           <div class="arrow-spell-head"><p id="arrow-English" lang="en"></p><button type="button" class="quiet" id="arrow-speak">听发音</button></div>
           <p id="arrow-aliases" class="muted"></p>
           <div id="arrow-word-parts" hidden></div>
@@ -302,6 +304,7 @@
           </div>
           <div id="arrow-exam-regions" class="arrow-exam-region-list"></div>
         </fieldset>
+        <label>抽题顺序<select id="arrow-exam-priority"><option value="random">随机抽题</option><option value="repeated">优先练多次出现的考点</option></select></label>
         <label>题量方式<select id="arrow-exam-quantity-mode"><option value="uniform">每个板块题数相同</option><option value="total">只设本轮总题数</option><option value="custom">各板块分别设置</option></select></label>
         <div class="arrow-exam-quantity-grid">
           <label id="arrow-exam-uniform-row">每个板块题数<input id="arrow-exam-uniform-count" type="number" inputmode="numeric" min="1" step="1" value="2"></label>
