@@ -16,14 +16,20 @@ function chooseArrowExamRegions(test) {
 }
 
 function createArrowExam() {
-  const figures = window.medlexArrowTopic.figures;
+  const figures = window.medlexYhzFigures;
+  const bank = window.medlexYhzExam;
+  const byFigure = new Map();
+  for (const question of bank) {
+    if (!byFigure.has(question.figure)) byFigure.set(question.figure, []);
+    byFigure.get(question.figure).push(question);
+  }
   const queue = [];
   $('arrow-exam-regions').querySelectorAll('input:checked').forEach(input => {
     const region = Number(input.value);
-    const pool = figures.filter(figure => figure.region === region && window.medlexArrowExam.some(q => q.figure === figure.id));
+    const pool = figures.filter(figure => figure.region === region && byFigure.has(figure.id));
     const usedNames = new Set();
     for (const figure of shuffled(pool).slice(0, 2)) {
-      const questions = window.medlexArrowExam.filter(q => q.figure === figure.id);
+      const questions = byFigure.get(figure.id);
       const unused = questions.filter(q => !usedNames.has(figure.points[q.index].cn));
       const pick = shuffled(unused.length ? unused : questions)[0];
       const target = figure.points[pick.index];

@@ -6,6 +6,7 @@
 .arrow-study .focus-header {margin-bottom:8px}
 .arrow-study .focus-header h1 {font-size:18px}
 .arrow-how {margin:6px 0 10px;font-size:14px}
+.arrow-figure-source {margin-top:4px;font-size:12px}
 #arrow-picture {position:relative;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:white;cursor:crosshair;scroll-margin-top:8px}
 #arrow-full {width:100%;height:auto;display:block}
 #arrow-pins {position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}

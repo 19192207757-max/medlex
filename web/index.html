@@ -8,21 +8,23 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.6">
+  <link rel="stylesheet" href="app.css?v=1.9.8">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
-  <script defer src="terms.js?v=1.9.6"></script>
-  <script defer src="details.js?v=1.9.6"></script>
-  <script defer src="definitions.js?v=1.9.6"></script>
-  <script defer src="associations.js?v=1.9.6"></script>
+  <script defer src="terms.js?v=1.9.8"></script>
+  <script defer src="details.js?v=1.9.8"></script>
+  <script defer src="definitions.js?v=1.9.8"></script>
+  <script defer src="associations.js?v=1.9.8"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.6"></script>
+  <script defer src="specimen.js?v=1.9.8"></script>
   <script defer src="arrow-topic/data.js"></script>
+  <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/topic.js"></script>
   <script defer src="arrow-topic/exam-data.js"></script>
+  <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
-  <script defer src="updates.js?v=1.9.6"></script>
-  <script defer src="app.js?v=1.9.6"></script>
+  <script defer src="updates.js?v=1.9.8"></script>
+  <script defer src="app.js?v=1.9.8"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -115,7 +117,7 @@
       <div class="arrow-topic-filters">
         <label>部位<select id="arrow-region"><option value="">全部部位</option></select></label>
         <label for="arrow-query" class="sr-only">搜索结构或图号</label>
-        <input id="arrow-query" type="search" placeholder="搜中文、英文或图号">
+        <input id="arrow-query" type="search" placeholder="搜术语、图号或 PDF 页码">
       </div>
       <p id="arrow-topic-count" class="muted" role="status"></p>
       <div id="arrow-topic-list" class="practice-list"></div>
@@ -128,6 +130,7 @@
         <h1 id="arrow-study-heading" tabindex="-1">标本箭头精讲</h1>
       </header>
       <h2 id="arrow-figure-title"></h2>
+      <p id="arrow-figure-source" class="muted arrow-figure-source" hidden></p>
       <p class="muted arrow-how">点图上的箭头或空心圈。箭头挤在一起时，从下方名单选。</p>
       <div id="arrow-picture">
         <img id="arrow-full" alt="">

@@ -3,14 +3,19 @@
 const arrowTopic = { figure: null, index: -1, closeUp: false, hideEnglish: false, resume: null };
 
 function renderArrowLibrary() {
-  const { regions, figures } = window.medlexArrowTopic;
+  const { regions } = window.medlexArrowTopic;
+  const figures = window.medlexYhzFigures;
   const region = $('arrow-region').value;
   const query = $('arrow-query').value.trim().toLowerCase();
+  const pageQuery = /^(?:p\.?\s*|第\s*)(\d+)\s*页?$/.exec(query) || /^(\d+)\s*页$/.exec(query);
+  const figureQuery = query.replace(/^(?:图|fig(?:ure)?\.?)[\s]*/, '');
   const matches = figures.filter(figure =>
     (region === '' || Number(region) === figure.region) &&
-    (!query || [figure.title, figure.plate, regions[figure.region]].some(text => text.toLowerCase().includes(query)) ||
-      figure.points.some(point => point.cn.includes(query) || point.check.toLowerCase().includes(query))));
-  $('arrow-topic-count').textContent = matches.length ? matches.length + ' 组图' : '没有符合条件的标本图。';
+    (pageQuery ? figure.page === Number(pageQuery[1]) :
+      (!query || figure.plate.toLowerCase() === figureQuery ||
+        [figure.title, regions[figure.region]].some(text => text.toLowerCase().includes(query)) ||
+        figure.points.some(point => point.cn.includes(query) || point.check.toLowerCase().includes(query)))));
+  $('arrow-topic-count').textContent = matches.length ? matches.length + ' 张图' : '没有符合条件的标本图。';
   const list = $('arrow-topic-list');
   list.textContent = '';
   matches.forEach(figure => {
@@ -19,8 +24,8 @@ function renderArrowLibrary() {
     const info = document.createElement('span');
     button.type = 'button';
     button.dataset.arrowFigure = figure.id;
-    title.textContent = figure.title;
-    info.textContent = regions[figure.region] + ' · ' + figure.points.filter(point => point.at).length + ' 处可点';
+    title.textContent = '图 ' + figure.plate + ' · ' + figure.title;
+    info.textContent = regions[figure.region] + ' · PDF 第 ' + figure.page + ' 页 · ' + figure.points.filter(point => point.at).length + ' 处可点';
     button.append(title, info);
     list.appendChild(button);
   });
@@ -32,13 +37,16 @@ function renderArrowFigure() {
   $('arrow-study-library').hidden = Boolean(resume);
   $('arrow-study-results').hidden = !resume;
   $('arrow-figure-title').textContent = figure.title;
+  const source = $('arrow-figure-source');
+  source.hidden = !figure.page;
+  source.textContent = figure.page ? '图 ' + figure.plate + ' · PDF 第 ' + figure.page + ' 页' : '';
   $('arrow-picture-error').hidden = true;
   $('arrow-details').hidden = true;
   $('arrow-directory').open = false;
   arrowTopic.index = -1;
   const image = $('arrow-full');
   image.alt = figure.title + '标本图';
-  image.src = 'arrow-topic/figures/' + figure.image;
+  image.src = 'arrow-topic/' + (figure.page ? 'yhz-figures/' : 'figures/') + figure.image;
   const pins = [];
   const choices = figure.points.map((point, index) => {
     if (point.at) {
@@ -241,7 +249,7 @@ function bindArrowTopic() {
     const button = event.target.closest('[data-arrow-figure]');
     if (!button) return;
     arrowTopic.resume = null;
-    arrowTopic.figure = window.medlexArrowTopic.figures.find(figure => figure.id === Number(button.dataset.arrowFigure));
+    arrowTopic.figure = window.medlexYhzFigures.find(figure => figure.id === Number(button.dataset.arrowFigure));
     go('arrow-study');
   };
   $('arrow-picture').onclick = event => selectArrow(arrowHit(event));
