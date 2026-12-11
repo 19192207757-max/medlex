@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.13">
+  <link rel="stylesheet" href="app.css?v=1.9.14">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.13"></script>
-  <script defer src="details.js?v=1.9.13"></script>
-  <script defer src="definitions.js?v=1.9.13"></script>
-  <script defer src="associations.js?v=1.9.13"></script>
+  <script defer src="terms.js?v=1.9.14"></script>
+  <script defer src="details.js?v=1.9.14"></script>
+  <script defer src="definitions.js?v=1.9.14"></script>
+  <script defer src="associations.js?v=1.9.14"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.13"></script>
+  <script defer src="specimen.js?v=1.9.14"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -28,8 +28,8 @@
   <script defer src="arrow-topic/yhz-exam-data.js"></script>
   <script defer src="arrow-topic/exam.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.13"></script>
-  <script defer src="app.js?v=1.9.13"></script>
+  <script defer src="updates.js?v=1.9.14"></script>
+  <script defer src="app.js?v=1.9.14"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -152,6 +152,7 @@
       <button type="button" class="quiet" data-route="arrow-words">← 标本词块</button>
       <h1 id="arrow-drill-setup-heading" tabindex="-1">按词根练拼写</h1>
       <p class="muted arrow-drill-guide">看中文和标本箭头，拼出完整英文。卡住了就逐步用提示。错题会隔两题再出现，有另一张图就换图考。</p>
+      <button id="arrow-drill-history-entry" type="button" class="specimen-entry arrow-drill-history-entry"><strong>历史错词</strong><span id="arrow-drill-setup-history-count"></span></button>
       <button id="arrow-drill-resume" type="button" class="primary wide" data-route="arrow-drill" hidden>继续本轮</button>
       <form id="arrow-drill-config">
         <label>练习范围<select id="arrow-drill-group"></select></label>
@@ -163,7 +164,7 @@
 
     <section id="screen-arrow-drill" class="focus-screen arrow-drill" aria-labelledby="arrow-drill-heading" hidden>
       <header class="arrow-drill-bar">
-        <button type="button" class="quiet" data-route="arrow-drill-setup">← 设置</button>
+        <button type="button" class="quiet" id="arrow-drill-back">← 设置</button>
         <h1 id="arrow-drill-heading" tabindex="-1">按词根练拼写</h1>
         <button type="button" id="arrow-drill-end" class="quiet">结束本轮</button>
       </header>
@@ -196,11 +197,28 @@
     </section>
 
     <section id="screen-arrow-drill-results" class="page" aria-labelledby="arrow-drill-results-heading" hidden>
-      <button type="button" class="quiet" data-route="arrow-drill-setup">← 练习设置</button>
+      <button type="button" class="quiet" id="arrow-drill-results-back">← 练习设置</button>
       <h1 id="arrow-drill-results-heading" tabindex="-1">词根拼写小结</h1>
       <p id="arrow-drill-score"></p>
       <button id="arrow-drill-retry" type="button" class="primary wide" hidden>继续练未写对的词</button>
       <div id="arrow-drill-review"></div>
+    </section>
+
+    <section id="screen-arrow-drill-history" class="page" aria-labelledby="arrow-drill-history-heading" hidden>
+      <button type="button" class="quiet" id="arrow-drill-history-back">← 返回</button>
+      <h1 id="arrow-drill-history-heading" tabindex="-1">标本拼写错词</h1>
+      <p class="muted arrow-drill-guide">拼错或先看答案时自动记录。无提示写对会归入已练对，仍可在全部历史里再练。</p>
+      <button type="button" id="arrow-drill-history-resume" class="primary wide" data-route="arrow-drill" hidden>继续本轮</button>
+      <form id="arrow-drill-history-config">
+        <label>复习范围<select id="arrow-drill-history-scope">
+          <option value="pending">待复习</option>
+          <option value="all">全部历史</option>
+        </select></label>
+        <label>本轮题数<input type="number" id="arrow-drill-history-amount" min="1" step="1" inputmode="numeric" value="10" required></label>
+        <button type="submit" class="primary wide">开始练历史错词</button>
+      </form>
+      <p id="arrow-drill-history-count" class="muted" role="status"></p>
+      <div id="arrow-drill-history-list" class="practice-list"></div>
     </section>
 
     <section id="screen-arrow-study" class="focus-screen arrow-study" aria-labelledby="arrow-study-heading" hidden>
@@ -393,6 +411,7 @@
 
     <section id="screen-mistakes" class="page" aria-labelledby="mistakes-heading" hidden>
       <h1 id="mistakes-heading" tabindex="-1">错词</h1>
+      <button id="arrow-drill-mistakes-entry" type="button" class="specimen-entry arrow-drill-history-entry"><strong>标本拼写错词</strong><span id="arrow-drill-mistakes-count"></span></button>
       <p class="muted">在两个不同的后续学习日独立答对后，错词会移出这一页，仍会按计划到期复习。</p>
       <div class="tool-row">
         <label>题型<select id="mistake-kind"><option value="all">全部错词</option><option value="recognition">认词与回忆</option><option value="spelling">拼写</option><option value="context">全英题干</option></select></label>

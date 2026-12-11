@@ -1,6 +1,6 @@
 'use strict';
 
-const arrowDrill = { bank: null, session: null, result: null, activePhoto: null };
+const arrowDrill = { bank: null, session: null, result: null, activePhoto: null, historyFrom: 'arrow-drill-setup' };
 const arrowDrillGap = 2;
 
 function indexArrowDrill() {
@@ -39,6 +39,87 @@ function arrowDrillPool(groupId) {
   return indexArrowDrill().pools.get(groupId) || [];
 }
 
+function normalizeArrowDrillHistory(source) {
+  const history = {};
+  if (!source || typeof source !== 'object' || Array.isArray(source)) return history;
+  Object.keys(source).forEach(id => {
+    const record = source[id];
+    if (!record || !Number.isSafeInteger(record.misses) || record.misses < 1 ||
+        !Number.isFinite(record.lastMissed) || record.lastMissed < 0) return;
+    const entry = indexArrowDrill().entries.get(id);
+    if (!entry || !entry.photos.length) return;
+    const lastPhoto = entry.photos.some(photo => photo.mark.photo === record.lastPhoto) ? record.lastPhoto : '';
+    history[id] = { misses: record.misses, lastMissed: record.lastMissed, lastPhoto, pending: record.pending !== false };
+  });
+  return history;
+}
+
+function recordArrowDrillOutcome(question) {
+  const history = state.arrowDrillHistory;
+  const previous = history[question.id];
+  if (question.outcome === 'correct') {
+    if (question.level || !previous || !previous.pending) return;
+    previous.pending = false;
+    previous.lastPhoto = question.photo.mark.photo;
+  } else {
+    history[question.id] = {
+      misses: previous ? previous.misses + 1 : 1,
+      lastMissed: Date.now(),
+      lastPhoto: question.photo.mark.photo,
+      pending: true
+    };
+  }
+  save();
+}
+
+function renderArrowDrillHistoryCount(elementId) {
+  const records = Object.values(state.arrowDrillHistory);
+  const pending = records.filter(record => record.pending).length;
+  $(elementId).textContent = pending + ' 个待复习 · ' + records.length + ' 个历史词';
+}
+
+function arrowDrillHistoryIds() {
+  const all = $('arrow-drill-history-scope').value === 'all';
+  const history = state.arrowDrillHistory;
+  return Object.keys(history).filter(id => all || history[id].pending)
+    .sort((a, b) => Number(history[b].pending) - Number(history[a].pending) ||
+      history[b].lastMissed - history[a].lastMissed);
+}
+
+function renderArrowDrillHistory() {
+  renderArrowDrillHistoryCount('arrow-drill-history-count');
+  const ids = arrowDrillHistoryIds();
+  const active = Boolean(arrowDrillQuestion());
+  $('arrow-drill-history-resume').hidden = !active;
+  $('arrow-drill-history-config').hidden = active;
+  const amount = $('arrow-drill-history-amount');
+  amount.disabled = !ids.length;
+  amount.max = String(ids.length);
+  if (ids.length && Number(amount.value) > ids.length) amount.value = String(ids.length);
+  $('arrow-drill-history-config').querySelector('button').disabled = !ids.length;
+  const list = $('arrow-drill-history-list');
+  list.textContent = '';
+  if (!ids.length) {
+    const hasHistory = Object.keys(state.arrowDrillHistory).length > 0;
+    list.appendChild(arrowWordsText('p', hasHistory ? '待复习的词都练对了。仍可选「全部历史」再练。' :
+      '还没有标本拼写错词。练习中答错后，这里会自动出现。', 'empty'));
+    return;
+  }
+  const { entries } = indexArrowDrill();
+  const fragment = document.createDocumentFragment();
+  ids.forEach(id => {
+    const record = state.arrowDrillHistory[id];
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.disabled = active;
+    button.append(arrowWordsText('strong', entries.get(id).term.cn),
+      arrowWordsText('span', (record.pending ? '待复习' : '已练对') + ' · 记错 ' + record.misses + ' 次'));
+    button.onclick = () => { if (!arrowDrillQuestion()) beginArrowDrill([id], 'history', { history: true }); };
+    fragment.appendChild(button);
+  });
+  list.appendChild(fragment);
+}
+
 function setupArrowDrillOptions() {
   const select = $('arrow-drill-group');
   if (select.options.length) return;
@@ -63,6 +144,7 @@ function openArrowDrillSetup(groupId) {
 
 function renderArrowDrillSetup() {
   setupArrowDrillOptions();
+  renderArrowDrillHistoryCount('arrow-drill-setup-history-count');
   const active = Boolean(arrowDrillQuestion());
   $('arrow-drill-resume').hidden = !active;
   $('arrow-drill-config').hidden = active;
@@ -78,10 +160,11 @@ function arrowDrillQuestion() {
   return arrowDrill.session && arrowDrill.session.question;
 }
 
-function beginArrowDrill(ids, groupId, previousPhotos = new Map()) {
+function beginArrowDrill(ids, groupId, { previousPhotos = new Map(), history = false } = {}) {
   if (!ids.length) return;
   arrowDrill.session = {
     groupId, fresh: ids.slice(), later: [], lastPhotos: previousPhotos, lastId: null, question: null,
+    historyIds: history ? ids.slice() : null,
     missed: new Map(), recovered: new Set(), answered: 0, unaided: 0, aided: 0
   };
   arrowDrill.activePhoto = null;
@@ -99,6 +182,7 @@ function pickArrowDrillPhoto(photos, previous) {
 function fillArrowDrillGap(session) {
   const waiting = new Set(session.later.map(item => item.id));
   const available = ids => ids.filter(id => !waiting.has(id) && id !== session.lastId);
+  if (session.historyIds) return shuffled(available(session.historyIds))[0];
   const inGroup = available(arrowDrillPool(session.groupId));
   if (inGroup.length) return shuffled(inGroup)[0];
   const related = [];
@@ -129,7 +213,8 @@ function nextArrowDrillQuestion() {
     return;
   }
   const { photos } = indexArrowDrill().entries.get(id);
-  const previous = session.lastPhotos.get(id);
+  const record = state.arrowDrillHistory[id];
+  const previous = session.lastPhotos.get(id) || (record && photos.find(photo => photo.mark.photo === record.lastPhoto));
   const photo = pickArrowDrillPhoto(photos, previous);
   session.lastPhotos.set(id, photo);
   session.lastId = id;
@@ -163,6 +248,7 @@ function markArrowDrillAnswer(peek = false) {
   }
   question.outcome = rating;
   session.answered++;
+  recordArrowDrillOutcome(question);
   if (rating === 'correct') {
     if (question.level) session.aided++;
     else session.unaided++;
@@ -184,11 +270,20 @@ function paintArrowDrill() {
   if (paintArrowQuestionPhoto($('arrow-drill-canvas'), $('arrow-drill-image'), image, question.photo.mark.at, question.zoom ? 2.15 : 1)) {
     $('arrow-drill-loading').hidden = true;
     $('arrow-drill-zoom').hidden = false;
+    const record = state.arrowDrillHistory[question.id];
+    const shown = question.photo.mark.photo;
+    if (record && record.lastPhoto !== shown) {
+      record.lastPhoto = shown;
+      save();
+    }
   }
 }
 
 function renderArrowDrill() {
   const question = arrowDrillQuestion();
+  const history = Boolean(arrowDrill.session.historyIds);
+  $('arrow-drill-back').textContent = history ? '← 错词' : '← 设置';
+  $('arrow-drill-heading').textContent = history ? '标本错词复习' : '按词根练拼写';
   $('arrow-drill-cn').textContent = question.photo.point.cn;
   $('arrow-drill-answer').value = question.draft;
   $('arrow-drill-zoom').setAttribute('aria-pressed', String(question.zoom));
@@ -246,8 +341,10 @@ function renderArrowDrillControls(question) {
   const session = arrowDrill.session;
   const finished = Boolean(question.outcome);
   const counter = finished ? session.answered : session.answered + 1;
-  $('arrow-drill-position').textContent = '第 ' + counter + ' 题 · 还有 ' + session.fresh.length + ' 道新题' +
-    (question.retry ? ' · 隔题重练（' + (question.changed ? '已换图' : '同一张图') + '）' : '');
+  const history = Boolean(session.historyIds);
+  const feedback = history ? '已保存到标本错词。' : '隔两题再练。';
+  $('arrow-drill-position').textContent = '第 ' + counter + ' 题 · 还剩 ' + session.fresh.length + (history ? ' 个错词' : ' 道新题') +
+    (question.retry ? ' · 隔题重练' : '') + (question.changed ? ' · 已换图' : question.retry ? ' · 同一张图' : '');
   $('arrow-drill-answer').readOnly = finished;
   $('arrow-drill-check').disabled = finished;
   $('arrow-drill-actions').hidden = finished;
@@ -266,9 +363,9 @@ function renderArrowDrillControls(question) {
   outcome.className = right ? 'arrow-correct' : 'arrow-retry';
   outcome.textContent = {
     correct: question.level ? '用提示写对了。' : '拼写正确。',
-    incorrect: '拼写或名称有误，隔两题再练。',
-    direction: '检查方向或侧别，隔两题再练。',
-    peek: '先记住这个拼法，隔两题再练。'
+    incorrect: '拼写或名称有误。' + feedback,
+    direction: '检查方向或侧别。' + feedback,
+    peek: '先记住这个拼法。' + feedback
   }[question.outcome] || '';
   $('arrow-drill-solution').textContent = finished ? question.photo.point.en : '';
   $('arrow-drill-next').textContent = !session.fresh.length && !session.later.length ? '查看小结' : '下一题 →';
@@ -276,6 +373,7 @@ function renderArrowDrillControls(question) {
 
 function renderArrowDrillResults() {
   const result = arrowDrill.result;
+  $('arrow-drill-results-back').textContent = result.historyIds ? '← 标本拼写错词' : '← 练习设置';
   const missed = result.missed.size;
   $('arrow-drill-score').textContent = '已答 ' + result.answered + ' 题 · 无提示写对 ' + result.unaided +
     ' 次 · 用提示写对 ' + result.aided + ' 次 · 重练写对 ' + result.recovered.size + ' 个词';
@@ -296,6 +394,24 @@ function renderArrowDrillResults() {
 }
 
 function bindArrowDrill() {
+  function openHistory(from) {
+    arrowDrill.historyFrom = from;
+    go('arrow-drill-history');
+  }
+  $('arrow-drill-mistakes-entry').onclick = () => openHistory('mistakes');
+  $('arrow-drill-history-entry').onclick = () => openHistory('arrow-drill-setup');
+  $('arrow-drill-history-back').onclick = () => go(arrowDrill.historyFrom);
+  $('arrow-drill-back').onclick = () => go(arrowDrill.session.historyIds ? 'arrow-drill-history' : 'arrow-drill-setup');
+  $('arrow-drill-results-back').onclick = () => go(arrowDrill.result.historyIds ? 'arrow-drill-history' : 'arrow-drill-setup');
+  $('arrow-drill-history-scope').onchange = renderArrowDrillHistory;
+  $('arrow-drill-history-config').onsubmit = event => {
+    event.preventDefault();
+    if (arrowDrillQuestion()) return;
+    const ids = arrowDrillHistoryIds();
+    const count = Number($('arrow-drill-history-amount').value);
+    if (Number.isInteger(count) && count > 0 && count <= ids.length)
+      beginArrowDrill(shuffled(ids.slice(0, count)), 'history', { history: true });
+  };
   $('arrow-drill-group').onchange = renderArrowDrillSetup;
   $('arrow-drill-config').onsubmit = event => {
     event.preventDefault();
@@ -334,8 +450,8 @@ function bindArrowDrill() {
   };
   $('arrow-drill-end').onclick = finishArrowDrill;
   $('arrow-drill-retry').onclick = () => {
-    const { groupId, missed, lastPhotos } = arrowDrill.result;
-    beginArrowDrill(shuffled(Array.from(missed.keys())), groupId, new Map(lastPhotos));
+    const { groupId, missed, lastPhotos, historyIds } = arrowDrill.result;
+    beginArrowDrill(shuffled(Array.from(missed.keys())), groupId, { previousPhotos: new Map(lastPhotos), history: Boolean(historyIds) });
   };
   window.addEventListener('resize', paintArrowDrill);
 }

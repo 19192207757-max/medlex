@@ -16,7 +16,7 @@ associations.forEach(group => group.rows.forEach(([id]) => {
 }));
 const screens = ['today', 'books', 'practice', 'mistakes', 'settings', 'study', 'answer-spell', 'results', 'exam', 'roots', 'specimens', 'specimen',
   'arrow-topic', 'arrow-words', 'arrow-study', 'arrow-exam-setup', 'arrow-exam', 'arrow-exam-results',
-  'arrow-drill-setup', 'arrow-drill', 'arrow-drill-results'];
+  'arrow-drill-setup', 'arrow-drill', 'arrow-drill-results', 'arrow-drill-history'];
 const newPlan = { book: 'anatomy', chapter: '', tier: 'core' };
 const allWords = { book: 'all', chapter: '', tier: 'all' };
 const pageHeadings = { today: 'today-heading', books: 'books-heading', practice: 'practice-heading',
@@ -24,7 +24,8 @@ const pageHeadings = { today: 'today-heading', books: 'books-heading', practice:
   exam: 'exam-heading', roots: 'roots-heading', specimens: 'specimens-heading', specimen: 'specimen-heading',
   'arrow-topic': 'arrow-topic-heading', 'arrow-words': 'arrow-words-heading', 'arrow-study': 'arrow-study-heading', 'arrow-exam-setup': 'arrow-exam-setup-heading',
   'arrow-exam': 'arrow-exam-heading', 'arrow-exam-results': 'arrow-exam-results-heading',
-  'arrow-drill-setup': 'arrow-drill-setup-heading', 'arrow-drill': 'arrow-drill-heading', 'arrow-drill-results': 'arrow-drill-results-heading' };
+  'arrow-drill-setup': 'arrow-drill-setup-heading', 'arrow-drill': 'arrow-drill-heading',
+  'arrow-drill-results': 'arrow-drill-results-heading', 'arrow-drill-history': 'arrow-drill-history-heading' };
 const reviewDays = [0, 1, 3, 7, 14, 30];
 const reviewModes = ['en', 'cn', 'spell'];
 
@@ -101,7 +102,7 @@ function normalizeState(source) {
   });
   const result = { records, notes, limit: source.limit, reviewLimit: validCount(source.reviewLimit) ? source.reviewLimit : 40,
     groupSize: validCount(source.groupSize, 1) ? source.groupSize : 10, plan: validPlan(source.plan, allWords), session: null,
-    autoSpeak: source.autoSpeak !== false, reviewQueue: {} };
+    autoSpeak: source.autoSpeak !== false, reviewQueue: {}, arrowDrillHistory: normalizeArrowDrillHistory(source.arrowDrillHistory) };
   for (const key of Object.keys(source.reviewQueue || {})) {
     const split = key.indexOf(':');
     const ticket = normalizedTicket(source.reviewQueue[key]);
@@ -152,7 +153,7 @@ function normalizeState(source) {
 }
 
 let state = { records: {}, notes: {}, limit: 20, reviewLimit: 40, groupSize: 10,
-  plan: Object.assign({}, newPlan), session: null, autoSpeak: true, reviewQueue: {} };
+  plan: Object.assign({}, newPlan), session: null, autoSpeak: true, reviewQueue: {}, arrowDrillHistory: {} };
 let noteTimer = null;
 try {
   const stored = (native && native.loadProgress()) || localStorage.getItem(storageKey);
@@ -399,7 +400,7 @@ let feedback = '';
 let answerReviewBefore = null;
 let results = null;
 let answerSpelling = null;
-const scrollableRoutes = new Set(['today', 'practice', 'specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-results']);
+const scrollableRoutes = new Set(['today', 'practice', 'specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-results', 'arrow-drill-history']);
 const routeScroll = new Map();
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -458,8 +459,12 @@ function renderRoute() {
   const focus = ['study', 'answer-spell', 'results', 'specimen', 'arrow-study', 'arrow-exam', 'arrow-drill'].includes(current);
   $('app-header').hidden = focus;
   $('nav').hidden = focus;
+  const practiceRoutes = ['specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-setup', 'arrow-exam-results', 'arrow-drill-setup'];
+  const historyRoute = current === 'arrow-drill-history' ||
+    (current === 'arrow-drill-results' && arrowDrill.result.historyIds);
+  const tab = historyRoute ? 'mistakes' : practiceRoutes.includes(current) || current === 'arrow-drill-results' ? 'practice' : current;
   $('nav').querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + (['specimens', 'arrow-topic', 'arrow-words', 'arrow-exam-setup', 'arrow-exam-results', 'arrow-drill-setup', 'arrow-drill-results'].includes(current) ? 'practice' : current)) link.setAttribute('aria-current', 'page');
+    if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   });
   if (current === 'today') renderToday();
@@ -485,6 +490,7 @@ function renderRoute() {
   if (current === 'arrow-drill-setup') renderArrowDrillSetup();
   if (current === 'arrow-drill') renderArrowDrill();
   if (current === 'arrow-drill-results') renderArrowDrillResults();
+  if (current === 'arrow-drill-history') renderArrowDrillHistory();
   if (current === 'answer-spell' && !$('answer-spell-input').readOnly) {
     window.scrollTo(0, 0);
     $('answer-spell-input').focus();
@@ -582,6 +588,7 @@ function missedWords() {
 }
 
 function renderMistakes() {
+  renderArrowDrillHistoryCount('arrow-drill-mistakes-count');
   const pool = missedWords();
   $('start-mistakes').disabled = !pool.length;
   $('mistake-list').innerHTML = pool.map(word => wordRow(word, scopeLabel(word) + ' · ' +

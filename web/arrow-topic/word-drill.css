@@ -1,9 +1,12 @@
 #arrow-word-drill-entry {margin:8px 0 0}
 .arrow-drill-group-link {margin:0 0 7px}
 .arrow-drill-guide {margin:8px 0 12px}
-#arrow-drill-config {display:grid;gap:9px}
+.arrow-drill-history-entry {margin:8px 0 12px}
+#arrow-drill-config,#arrow-drill-history-config {display:grid;gap:9px}
 #arrow-drill-config select {margin-top:4px;text-overflow:ellipsis}
 #arrow-drill-capacity,#arrow-drill-position {font-size:13px}
+#arrow-drill-history-count {font-size:14px;margin:10px 0}
+#arrow-drill-history-list strong {overflow-wrap:break-word}
 .arrow-drill {padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .arrow-drill-bar {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;border-bottom:1px solid var(--border);margin-bottom:8px}
 .arrow-drill-bar h1 {font-size:16px;text-align:center}
