@@ -81,6 +81,10 @@ function chooseArrowExamRegions(test) {
   renderArrowExamSetup();
 }
 
+function newArrowExamQuestion(figure, mark) {
+  return { figure, target: figure.points[mark.index], mark, draft: '', answer: '', deadline: 0, outcome: null, reason: '' };
+}
+
 function drawArrowExamQuestions(region, count) {
   const questions = [];
   const usedNames = new Set();
@@ -92,9 +96,9 @@ function drawArrowExamQuestions(region, count) {
     for (const { figure, marks } of round) {
       const unused = marks.findIndex(mark => !usedNames.has(figure.points[mark.index].cn));
       const [mark] = marks.splice(unused < 0 ? 0 : unused, 1);
-      const target = figure.points[mark.index];
-      usedNames.add(target.cn);
-      questions.push({ figure, target, mark, draft: '', answer: '', deadline: 0, outcome: null, reason: '' });
+      const question = newArrowExamQuestion(figure, mark);
+      usedNames.add(question.target.cn);
+      questions.push(question);
       if (marks.length) next.push({ figure, marks });
       if (questions.length === count) break;
     }
@@ -108,11 +112,26 @@ function createArrowExam() {
   if (!plan.total) return;
   const allocation = plan.allocation || distributeArrowExamTotal(plan.total, plan.regions);
   const queue = [].concat(...allocation.map(({ region, count }) => drawArrowExamQuestions(region, count)));
+  startArrowExam(queue, Number($('arrow-exam-limit').value) * 1000);
+}
+
+function startArrowExam(queue, limit, retry = false) {
   stopArrowExamTimer();
   arrowExam.active = null;
   arrowExam.photos.clear();
-  arrowExam.session = { queue, index: 0, limit: Number($('arrow-exam-limit').value) * 1000, done: false };
-  go('arrow-exam');
+  arrowExam.session = { queue, index: 0, limit, retry, done: false };
+  $('arrow-exam-results-list').textContent = '';
+  go('arrow-exam', retry);
+}
+
+function missedArrowExamQuestions() {
+  return arrowExam.result.queue.filter(question => question.outcome !== 'correct');
+}
+
+function retryArrowExam() {
+  if (current !== 'arrow-exam-results') return;
+  const queue = missedArrowExamQuestions().map(({ figure, mark }) => newArrowExamQuestion(figure, mark));
+  if (queue.length) startArrowExam(queue, arrowExam.result.limit, true);
 }
 
 function stopArrowExamTimer() {
@@ -225,6 +244,7 @@ function renderArrowExam() {
   const session = arrowExam.session;
   const question = arrowExamQuestion();
   if (!question) return;
+  $('arrow-exam-heading').textContent = session.retry ? '错题重练' : '限时识图';
   if (arrowExam.active && arrowExam.active.question === question) {
     resumeArrowExamClock();
     return;
@@ -274,7 +294,7 @@ function submitArrowExamQuestion(reason) {
   arrowExam.active = null;
   if (arrowExam.session.index >= arrowExam.session.queue.length || reason === 'finish') {
     arrowExam.session.done = true;
-    arrowExam.result = arrowExam.session.queue;
+    arrowExam.result = arrowExam.session;
     routeScroll.delete('arrow-exam-results');
     $('arrow-exam-answer').blur();
     go('arrow-exam-results', true);
@@ -284,16 +304,21 @@ function submitArrowExamQuestion(reason) {
 }
 
 function renderArrowExamResults() {
-  const results = arrowExam.result;
+  const results = arrowExam.result.queue;
+  const retryCount = missedArrowExamQuestions().length;
   const correct = results.filter(question => question.outcome === 'correct').length;
-  const unanswered = results.filter(question => !question.answer).length;
+  const unanswered = results.filter(question => !question.answer || question.outcome === 'blank').length;
+  $('arrow-exam-results-heading').textContent = arrowExam.result.retry ? '错题重练成绩' : '限时识图成绩';
   $('arrow-exam-score').textContent = correct + ' / ' + results.length + ' 题答对 · ' +
     (results.length - correct - unanswered) + ' 题答错 · ' + unanswered + ' 题未作答';
+  const retry = $('arrow-exam-retry');
+  retry.hidden = !retryCount;
+  retry.textContent = '重练错题和漏答题 · ' + retryCount + ' 题';
   const list = $('arrow-exam-results-list');
   list.textContent = '';
   results.forEach((question, index) => {
     const right = question.outcome === 'correct';
-    const caption = right ? '正确' : !question.answer ? '未作答' :
+    const caption = right ? '正确' : !question.answer || question.outcome === 'blank' ? '未作答' :
       question.outcome === 'direction' ? '方向或侧别有误' : '需复习';
     const card = document.createElement('details');
     card.className = 'arrow-exam-result';
@@ -357,10 +382,11 @@ function bindArrowExam() {
   $('arrow-exam-end').onclick = () => { $('arrow-exam-confirm').hidden = false; };
   $('arrow-exam-continue').onclick = () => { $('arrow-exam-confirm').hidden = true; };
   $('arrow-exam-finalize').onclick = () => submitArrowExamQuestion('finish');
+  $('arrow-exam-retry').onclick = retryArrowExam;
   $('arrow-exam-results-list').onclick = event => {
     const button = event.target.closest('[data-arrow-exam-review]');
     if (!button) return;
-    const question = arrowExam.result[Number(button.dataset.arrowExamReview)];
+    const question = arrowExam.result.queue[Number(button.dataset.arrowExamReview)];
     openArrowFigure(question.figure, [], { index: question.mark.index });
   };
   document.addEventListener('visibilitychange', () => {

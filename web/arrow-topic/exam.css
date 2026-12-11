@@ -31,6 +31,7 @@
 .arrow-exam-actions {display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px}
 #arrow-exam-confirm {padding:6px;background:var(--soft);border-radius:10px}
 #arrow-exam-score {font-weight:680;margin-bottom:10px}
+#arrow-exam-retry {margin-bottom:12px}
 .arrow-exam-result {border:1px solid var(--border);border-radius:12px;background:var(--surface);margin-bottom:8px;padding:0 9px 7px}
 .arrow-exam-result summary {min-height:44px;padding:9px 0;cursor:pointer}
 .arrow-exam-result summary strong {margin-left:9px;font-size:14px}
