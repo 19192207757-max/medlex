@@ -1,6 +1,6 @@
-const CACHE = 'medlex-v1.9.22';
-const ASSETS = ['./', './index.html', './app.css?v=1.9.22', './terms.js?v=1.9.22', './details.js?v=1.9.22',
-  './definitions.js?v=1.9.22', './associations.js?v=1.9.22', './specimen.js?v=1.9.22', './updates.js?v=1.9.22', './app.js?v=1.9.22',
+const CACHE = 'medlex-v1.9.23';
+const ASSETS = ['./', './index.html', './app.css?v=1.9.23', './terms.js?v=1.9.23', './details.js?v=1.9.23',
+  './definitions.js?v=1.9.23', './associations.js?v=1.9.23', './specimen.js?v=1.9.23', './updates.js?v=1.9.23', './app.js?v=1.9.23',
   './arrow-topic/topic.css', './arrow-topic/data.js', './arrow-topic/topic.js',
   './arrow-topic/words.css', './arrow-topic/word-parts.js', './arrow-topic/words.js',
   './arrow-topic/yhz-data.js', './arrow-topic/yhz-exam-data.js',
