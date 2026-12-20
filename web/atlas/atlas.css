@@ -239,3 +239,41 @@ body[data-view=quiz] .progress{margin-bottom:18px}
 .rev .auditGuess p{margin:.28rem 0 0}
 .rev .auditSource .refs{margin-top:.5rem}
 .rev .auditLine{display:block;margin:.22rem 0}.rev .auditLine+.auditLine{border-top:1px solid rgba(39,145,128,.14);padding-top:.22rem}
+.confirmEntry{display:flex;align-items:center;justify-content:center;background:#e5f1eb;color:#105b4b;font-weight:600;border:1px solid #c8dfd2;border-radius:12px;min-height:42px;margin:0 0 14px;padding:6px 12px}
+.confirmPage{max-width:1020px;margin:auto}
+.confirmIntro p{margin:6px 0}
+.confirmTools{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:6;padding:12px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+.confirmTools>div{flex:1}
+.confirmTools progress{display:inline-block;vertical-align:middle;accent-color:var(--teal);width:115px;height:8px;margin-left:12px}
+.confirmIndex{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.confirmIndex .chip.filled{background:var(--teal);color:white}
+.confirmItem{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);align-items:center;gap:24px;scroll-margin-top:84px}
+.confirmItem:focus{outline:2px solid #589e89;outline-offset:2px}
+.confirmZoom{display:block;position:relative;overflow:hidden;width:100%;padding:0;background:#172724;cursor:zoom-in}
+.confirmZoom img{display:block;width:100%;height:clamp(220px,29vw,361px);object-fit:contain}
+.confirmZoom span{position:absolute;right:6px;bottom:6px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:4px;color:white;padding:6px 9px;background:#092d29df}
+.confirmZoom svg{width:17px;height:17px}
+.confirmForm label{display:block;font-weight:600;font-size:18px;margin:8px 0 12px}
+.confirmForm strong{color:var(--teal);font-variant-numeric:tabular-nums}
+.confirmForm textarea,#confirmText{resize:vertical;display:block;width:100%;background:#fafcf9;color:var(--ink);border:1px solid #bdd2c6;padding:12px;border-radius:10px;font:inherit;outline-color:var(--teal);margin-bottom:12px;scroll-margin:100px 0}
+.confirmForm details{font-size:14px;color:var(--sub);margin:8px 0;padding:0;border:0}
+.confirmForm summary{color:var(--teal);font-weight:600}
+.confirmForm .bare{padding:0;min-height:34px}
+.confirmFoot{margin:16px 0}
+body[data-view=confirm] .pane.large{max-width:1080px}
+body[data-view=confirm] #stage{height:65vh}
+body[data-view=confirm] #frame.max #stage{height:100%}
+@media(max-width:720px){
+ .confirmItem{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+ .confirmZoom img{height:clamp(192px,62vw,330px)}
+ .confirmIntro h1{font-size:23px}
+ .confirmIntro .bare{padding:4px}
+ .confirmTools{gap:6px;padding:10px 0}
+ .confirmTools progress{display:none}
+ .confirmTools small{font-size:12px}
+ .confirmTools button{padding:8px 10px;font-size:14px}
+ .confirmForm label{font-size:16px}
+ .confirmIndex{gap:5px}
+ .confirmIndex button{flex:1 0 17%;padding:5px 2px}
+ .confirmForm textarea{font-size:16px}
+}

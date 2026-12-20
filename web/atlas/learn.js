@@ -314,6 +314,7 @@ function study(){
  ${select('chap',chapterMap,c,'章节') }${select('source',labels,f,'图源') }${select('choose',options,k,'选图')}
  ${btn('star:'+k,active(st.stars,k)?'★ 已标记':'☆ 标记','star')}${link('lex/'+c,'章末词表','soft')}
  </section>
+ ${(rev.localCheck[k]||pending.includes(k)||f==="audit"||f==="partial"||f==="pending")?atlasFeedback.entry(k):""}
  <div class="studygrid">
  <div class="left">
  ${stageHTML(k)}

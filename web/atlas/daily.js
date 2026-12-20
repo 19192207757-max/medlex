@@ -8,7 +8,7 @@ const mainTabs=['today','learn','lex','practice','book'],tabNames=['今日','看
 const bannerPics=['L2','L11','L19','L21','L36','L37','L45','L52'];
 function nav(){
  const places=['today',bookmark(),'lex/'+currentC(),'practice','book'];
- const activeTab=route==='quiz'?'practice':route;
+ const activeTab=route==='confirm'?'learn':route==='quiz'?'practice':route;
  $('bar').innerHTML=`<div class="wrap line"><a class="brand" href="#today"><span>${icon('scope')}</span>组胚识图全册</a>
  <a class="back" href="${parentUrl}">${icon('back')} ${local?'返回医词':'五科复习室'}</a></div>`;
  $('tabs').innerHTML=mainTabs.map((k,i)=>link(places[i],icon(k)+tabNames[i]+(k==='book'&&due().length?'<i></i>':''),k===activeTab?'on':'')).join('');
@@ -39,6 +39,7 @@ function home(){
  const choice=st.bookmark.k?'上次看到 '+k:'第 '+(c+1)+' 章';
  el.innerHTML=`<div class="sectionhd datehd"><h1>${preview?'计划预览':'今日复习'}</h1><span>${tagDate(d)}</span></div>
  ${resumePanel()}
+ ${atlasFeedback.entry()}
  <div class="dashboard">
  <div class="quick">
  <section class="hero">
@@ -159,9 +160,9 @@ function render(){
  document.body.classList.remove('typing');closeModal();window.scrollTo(0,0);$('toast').hidden=true;
  [route,...params]=location.hash.slice(1).split('/');
  if(route==='learn'&&!params[0])return navigate(bookmark(),true);
- if(!mainTabs.concat('quiz').includes(route))route='today';
+ if(!mainTabs.concat('quiz','confirm').includes(route))route='today';
  turn=()=>{};document.body.dataset.view=route;
- ({today:home,learn:study,lex:lexicon,practice,book,quiz})[route]();nav()
+ ({confirm:atlasFeedback.page,today:home,learn:study,lex:lexicon,practice,book,quiz})[route]();nav()
 }
 document.addEventListener('click',e=>{
  const action=e.target.closest('[data-do]');
@@ -227,7 +228,7 @@ window.addEventListener('storage',e=>{if(e.key===key||e.key==='histoStars'){st=r
 let fieldTimer;
 function keepInputVisible(){
  const input=document.activeElement;
- if(!input||!['entry','find'].includes(input.id)||innerWidth>=880)return;
+ if(!input||!(['entry','find'].includes(input.id)||input.matches('textarea[data-answer]'))||innerWidth>=880)return;
  const vv=window.visualViewport,limit=vv?Math.min(innerHeight,vv.height+vv.offsetTop):innerHeight;
  const rect=input.getBoundingClientRect();
  const offset=rect.bottom+Math.min(80,limit*.2)-limit;
@@ -235,7 +236,7 @@ function keepInputVisible(){
 }
 function handleField(){
  const input=document.activeElement;
- document.body.classList.toggle('typing',!!input&&['entry','find'].includes(input.id));
+ document.body.classList.toggle('typing',!!input&&(['entry','find'].includes(input.id)||input.matches('textarea[data-answer]')));
  clearTimeout(fieldTimer);fieldTimer=setTimeout(keepInputVisible,220);
 }
 window.addEventListener('resize',handleField);
