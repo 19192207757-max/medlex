@@ -180,3 +180,38 @@ body[data-view=quiz] .progress{margin-bottom:18px}
 #against{max-width:72%}
 #stage.loading:after{content:'正在载入原图…';position:absolute;top:45%;left:0;right:0;text-align:center;color:#e8f3ed}
 @media(max-width:680px){.compare{grid-template-columns:minmax(0,1fr)}.compare img{height:auto;max-height:32vh}.compare summary{padding:4px 0}.compare details{margin-top:4px}.pane.large{padding-top:8px}}
+
+.rev{overflow-wrap:anywhere;line-height:1.76;min-width:0}
+.rev .revstep{margin:17px 0;padding:0}
+.rev h3,.revpop h3{font-size:16px;letter-spacing:.025em;margin:10px 0 6px}
+.revstep h3>span{font-size:13px;letter-spacing:.04em;color:var(--teal);margin-right:9px;font-variant-numeric:tabular-nums}
+.rev p{margin:6px 0;white-space:pre-line}
+.rev .revword{font:inherit;color:#125d54;border:0;border-bottom:1px dotted #5c998b;border-radius:0;display:inline;min-height:0;line-height:1.45;background:transparent;padding:0;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.rev .revword:hover,.rev .revword:focus{background:#d9efe7}
+.revword span{font:500 .92em/1.5 "Segoe UI",Arial,sans-serif;color:#325a80}
+.rev .revkeys{margin-top:6px}
+.revkeys .revword{display:block;margin:3px 0;padding:4px 0;border:0;font-weight:600}
+.revmicro,.revcase,.revpop{margin:10px 0 14px;padding:12px 15px;border-radius:12px;background:#eef5f2}
+.revmicro b{color:var(--teal);margin-right:5px}
+.revpop{border:1px solid #91b5aa;background:#f7fbf9;scroll-margin:90px 0}
+.revpop>[data-revclose]{float:right;margin:0 0 6px 6px;padding:4px 9px}
+.revpop .refs,.revrefs{margin:14px 0}
+.rev .revobs{border-left:3px solid #dfae61;padding:0 0 0 13px}
+.revfig{margin:16px auto;text-align:center}
+.revfig button{display:block;width:100%;background:#eff5f4;border:0;border-radius:14px;padding:0 0 10px;overflow:hidden}
+.revfig button>svg,.revpan>svg{display:block;height:auto;width:100%;margin:0;stroke:none;fill:none;stroke-width:1.6}
+.revpan{overflow:auto;max-height:68vh;background:#eff5f4;margin:10px 0;border-radius:12px;overscroll-behavior:contain}
+.revpan>svg{width:165%;max-width:none!important}
+.revsize{vertical-align:middle;width:70%}
+.revplus details{background:white;padding:5px 10px;margin:9px 0}
+.revtable{max-width:100%;overflow:auto}
+.revtable table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:14px}
+.revtable th,.revtable td{text-align:left;vertical-align:top;padding:7px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.revtable th:first-child{width:22%}
+.revtable th{background:var(--mist);color:var(--deep)}
+.rev .revplus summary{white-space:normal}
+.rev details{margin-bottom:14px}
+.revpop .pair{clear:both}
+.rev .revstep .revcase small{display:block}
+.rev small{line-height:1.65}
+@media(max-width:420px){.revtable th,.revtable td{font-size:13px;padding:6px 4px}.rev .revstep{margin:14px 0}}

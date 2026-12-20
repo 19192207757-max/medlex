@@ -19,7 +19,7 @@ function chapters(){
  return `<section id="chapters"><div class="sectionhd"><h2>按章学习</h2><small>进度只记录浏览，重复扫描合并计数</small></div><div class="chapgrid">
  ${names.map((n,c)=>{
   const list=pages(c),seen=seenIn(c),photo=bannerPics[c]||list.find(r=>r[1].startsWith('T'))&&list.find(r=>r[1].startsWith('T'))[1]||list[0][1];
-  return `<article class="unit"><a href="#${bookmark(c)}" class="unitmain"><img loading="lazy" src="${photo}.jpg" alt=""><div><small>第 ${c+1} 章　·　已看 ${seen}/${list.length}</small><strong>${n}</strong>
+  return `<article class="unit"><a href="#${bookmark(c)}" class="unitmain"><img decoding="async" loading="lazy" fetchpriority="low" src="${photo}.jpg" alt=""><div><small>第 ${c+1} 章　·　已看 ${seen}/${list.length}</small><strong>${n}</strong>
   <div class="progress"><i style="width:${100*seen/list.length}%"></i></div></div></a><div class="line">
   ${link('lex/'+c,words[c].length+' 个词','bare') }${link('practice/'+(c+1),'自测 →','bare')}</div></article>`
  }).join('')}</div></section>`

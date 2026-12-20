@@ -42,7 +42,7 @@ const cards={}, reasons={shape:'没认出来',spell:'拼写不熟',again:'10 分
 for(const r of verified){
  r[7].slice(0,r[8]).forEach(([label,zh,en,alt],j)=>{
   const id=r[1]+'_'+j;
-  cards[id]={id,k:r[1],c:r[0],label,zh,en,alt,r,root:(words[r[0]].concat(terms).find(w=>w[1].toLowerCase()===en.toLowerCase()||w[0]===zh)||[])[5]};
+  cards[id]={id,k:r[1],c:r[0],label,zh,en,alt,r,root:(words[r[0]].concat(terms).find(w=>w[1].toLowerCase()===en.toLowerCase())||words[r[0]].find(w=>w[0]===zh)||[])[5]};
  })
 }
 Object.keys(wordMap).forEach(id=>{
