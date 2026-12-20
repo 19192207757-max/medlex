@@ -1,0 +1,359 @@
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>组胚识图全册 · LM / EM</title>
+<style>#lex .rootnote{margin-top:6px;color:#53635e;font-size:13px;line-height:1.5;font-weight:400}#lex{margin:18px 2vw;background:white;padding:16px;border-radius:14px}#lex summary{font-size:19px;font-weight:bold;cursor:pointer}#lex table{border-collapse:collapse;width:100%;text-align:left}#lex td,#lex th{padding:9px 6px;border-bottom:1px solid #dae5e1;vertical-align:top;overflow-wrap:anywhere}#lex th{background:#eaf4ef}#lex td:nth-child(2){color:#066c63;font-weight:bold;width:44%}#lex small{display:block;font-weight:400}#lex button{padding:3px 7px;margin:3px}#lex.hideword td:nth-child(2):not(:hover):not(:focus){opacity:0}#lex input{width:210px}#lex .grp{background:#143f3c;color:white}#lex[open]{min-height:65vh}.pair{line-height:1.45;border-top:1px solid #dbe7e4;padding:9px 0;color:#183936;font-size:16px}.en{color:#006a60;font-size:17px}.alt{font-weight:400;font-size:14px;color:#475961;margin-top:3px}.pair strong{background:#e2f1ec;padding:2px 5px;font-size:14px;border-radius:4px}.sub{font-size:14px;color:#75561c;margin-top:16px}#note{border-top:1px solid #ddd;padding-top:10px}#note{white-space:pre-line}#question{font-weight:bold}
+*{box-sizing:border-box}body{margin:0;background:#f1f4f1;color:#183936;font:16px/1.75 system-ui}header,nav,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 2vw}header{background:#123d38;color:white}b{margin-right:auto;font-size:20px}button,select,input{min-width:0;border:1px solid #bed0ca;border-radius:8px;padding:7px 11px;background:white;color:#15433e;font:inherit;cursor:pointer}select{max-width:30vw}button:hover{background:#cef2e6}main{display:grid;grid-template-columns:minmax(0,1fr) 390px;margin:0 2vw;background:white;border-radius:13px;overflow:hidden}aside{padding:22px;max-height:75vh;overflow:auto}#stage{height:75vh;background:#172727;overflow:hidden;touch-action:none;cursor:grab;position:relative}img{width:100%;height:100%;object-fit:contain;pointer-events:none}h2{line-height:1.4;margin:12px 0 4px}h3{line-height:1.4;color:#007865;margin:6px 0}small,footer{color:#57716c;font-size:14px}#stage:fullscreen{height:100vh;width:100vw}#pos{margin-right:auto}input{width:100%;cursor:text;margin:8px 0}#tools{position:absolute;bottom:12px;left:15px;display:none}#stage:fullscreen #tools{display:block}#cue{background:#eef7f3;padding:12px;font-size:15px}#mode,#show{background:#ffdf96;color:#203935}footer{justify-content:center}#pick{width:190px}#pick:focus{width:235px}
+@media(max-width:850px){main{display:block}#stage{height:54vh}aside{max-height:none;padding:15px}button,select{padding:5px 8px}nav{gap:5px}select{max-width:46vw}b{width:100%}#pick{width:45vw}}
+#depth{border-top:2px solid #308582;margin-top:20px;line-height:1.65;scroll-margin-top:80px}#depth h3{color:#116961;font-size:17px}#depth .drow{border-bottom:1px solid #d4dfdb;padding:6px 0;font-size:15px}#depth .warn{background:#fff1d6;color:#733a09;padding:10px}#depth img,#picbox img{display:block;position:static;transform:none;width:100%;height:auto;pointer-events:auto;cursor:zoom-in}#picbox{max-width:94vw;width:1200px;border:0;max-height:94vh}#picbox button{position:sticky;top:0}#picbox::backdrop{background:#102833cc} #foundation{background:#eef7f3;padding:12px;margin:10px 0}#foundation summary{font-weight:bold;cursor:pointer}#foundation p{margin:8px 0 0;font-size:15px} .rootnote{font-size:13px;color:#53635e;line-height:1.55;margin-top:5px}#pageTerms{margin-top:16px} </style><body><header><a style="color:white" href="index.html">← 新版复习</a><a style="color:inherit;font-weight:600" href="../index.html#today">← 医词</a><b>组胚识图</b><select id="chapter"></select><select id="menu"></select><button onclick="openWords()">章末词表</button><button id="mode">英文自测</button></header>
+<nav><span id="pos"></span><select id="filter"><option value="">全部资料</option><option value="LABFM">课程资料</option><option value="AB">电镜复习</option><option value="L">光镜 PPT</option><option value="T">华西图谱</option><option value="MF">生殖课件</option><option value="review">本章已核题目</option><option value="pending">全册待核页</option><option value="marked">已标记</option></select><button id="dedup">去重中 · 显示原页</button><button id="mark">☆ 标记</button><button onclick="zoom(.7)">−</button><button id="scale" onclick="reset()">100%</button><button onclick="zoom(1.4)">＋</button><button onclick="stage.requestFullscreen()">全屏</button><button onclick="go(-1)">上一张</button><button onclick="go(1)">下一张</button></nav>
+<main><div id="stage"><img id="pic" alt="显微图原页"><div id="tools"><button onclick="go(-1)">←</button> <button onclick="reset()">复位</button> <button onclick="zoom(1.5)">＋</button> <button onclick="go(1)">→</button> <button onclick="document.exitFullscreen()">退出</button></div></div><aside><small id="src"></small><div id="quiz"><p id="question"></p><input id="entry" placeholder="写出英文，回车核对" autocomplete="off" spellcheck="false"><button id="show">核对答案</button></div><section id="ans"><button onclick="depth.scrollIntoView()">看基础知识与鉴别 ↓</button><details id="foundation" open><summary>本章基础知识回顾</summary><p id="foundationText"></p></details><h2 id="term"></h2><h3 id="eng"></h3><p id="note"></p><div id="depth"></div><details id="cue"><summary id="ts"></summary><small>机器转写含同音错误，按上方校订讲解复习。时间仅定位相关话题。</small><p id="raw"></p></details></section></aside></main><details id="lex"><summary id="lexTitle"></summary><input id="queryWord" placeholder="搜中文、英文或别名"><button id="hideWord">遮住英文</button><button onclick="window.scrollTo(0,0)">返回看图</button><button onclick="nextChapter()">下一章 →</button><small>器官名称留在图旁，章末集中默写细胞、结构和组织。点击页码回看相关图。章末补充词用于系统复习，不代表对应图片可见。词根栏为构词记忆提示（含普通词义），并非完整历史词源；未确认部分不强拆。搜索支持词根，遮住英文时同步隐藏词根。点击或悬停该格核对。</small><table><thead><tr><th>中文</th><th>英文及别名 · 词根</th><th>相关图</th></tr></thead><tbody id="lexRows"></tbody></table></details>
+<dialog id="picbox" onclick="this.close()"><button>关闭</button><img id="bigpic" alt="示意图放大"></dialog><footer>默认合并重复扫描 · 滚轮缩放 · 拖动平移 · 双击放大或复位 · 方向键翻页 · 原图标注保留 · 自测仅收已核题干 · 其余原图保留在学习模式</footer>
+<details style="margin:0 3vw 25px"><summary>名称、资料与录音说明</summary>每项首行中文、次行常用英文，小字列常见别名或变体。考试用词以课程要求为准。光镜 Print(1) 和两套电镜复习、男女生殖课件均按 PDF 页码收录。华西图谱收录第 12–107 页。时间对应老师复习课转写的相关话题起点，不代表逐页同步。讲解综合图像与组织学知识，补充页按原图双语标注复习。标记保存在当前浏览器允许的本地存储中。</details>
+<script src="slides.js"></script><script>
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...children){this.textContent='';this.append(...children)};
+
+
+for(let el of document.querySelectorAll('[id]'))window[el.id]=el;
+let marked=new Set();try{marked=new Set(JSON.parse(localStorage.getItem('histoStars')||'[]'))}catch{}
+let a=[],i=0,test=false,z=1,x=0,y=0,d;
+function paint(){pic.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';scale.textContent=Math.round(z*100)+'%'}
+function reset(){z=1;x=y=0;paint()}
+function zoom(f,u=0,v=0){let r=Math.min(8,Math.max(1,z*f))/z;x=u+(x-u)*r;y=v+(y-v)*r;z*=r;if(z<=1.001)reset();else paint()}
+
+let compact=true,unit=-1;
+function drawWords(){
+const q=queryWord.value.toLowerCase().trim();let html='';
+for(const main of [true,false]){
+const group=words[unit].filter(r=>r[4]===main&&[...r.slice(0,3),r[5]].join(' ').toLowerCase().includes(q));
+if(group.length)html+='<tr><th class="grp" colspan="3">'+(main?'主要答案':'补充术语')+' · '+group.length+'</th></tr>';
+for(const [zh,en,alt,refs,mainFlag,root] of group)html+='<tr><td>'+zh+'</td><td tabindex="0">'+en+'<small>'+alt+'</small><small class="rootnote">词根 / 构词：'+root+'</small></td><td>'+refs.map(k=>'<button data-key="'+k+'">'+k+'</button>').join('')+'</td></tr>'
+}lexRows.innerHTML=html||'<tr><td colspan="3">本章没有匹配词条</td></tr>'}
+function setUnit(c){unit=c;lexTitle.textContent=names[c]+' · 细胞、结构与组织词表（'+words[c].length+' 项）';lex.open=false;queryWord.value='';drawWords()}
+function openWords(){if(document.fullscreenElement)document.exitFullscreen();lex.open=true;lex.scrollIntoView()}
+function nextChapter(){chapter.value=String((unit+1)%12);chapter.onchange();window.scrollTo(0,0)}
+lexRows.onclick=e=>{const k=e.target.dataset.key;if(!k)return;chapter.value=String(unit);filter.value='';test=false;mode.textContent='英文自测';list(false);i=a.findIndex(r=>r[1]===k);go(0);window.scrollTo(0,0)}
+queryWord.oninput=drawWords;hideWord.onclick=()=>{hideWord.textContent=lex.classList.toggle('hideword')?'显示英文':'遮住英文'};
+dedup.onclick=()=>{compact=!compact;dedup.textContent=compact?'去重中 · 显示原页':'原页模式 · 开启去重';list(true)};
+
+
+function depthGuide(k){
+foundationText.textContent=foundations[a[i][0]];
+let id=duplicates[k]||k;
+let [txt,p,w,q,ks]=guides[id];
+let list=items=>items.map(([z,e])=>'<div class="drow">'+z+'<br><b lang="en">'+e+'</b></div>').join('');
+let diagram=Object.entries(schemes).find(([keys])=>keys.split(' ').includes(id));
+depth.innerHTML='<h3>观察顺序与鉴别</h3><small>关联页 '+ks+' · 同组鉴别知识，不代表本图均可见</small>'+(pending.includes(k)?'<p class="warn">标记待核。以下仅供鉴别，不能作为箭头答案。</p>':'')+'<p>'+txt+'</p>'+(w?'<p class="warn">'+w+'</p>':'')+(diagram?'<details><summary>展开对照示意图 · 点击放大</summary><img alt="相关结构示意图" onclick="bigpic.src=this.src;picbox.showModal()" src="'+diagram[1]+'"></details>':'')
+}
+function rootFor(zh,en,c){let norm=x=>x.toLowerCase().trim();let pool=[...words[c],...[].concat(...words)];let hit=pool.find(v=>norm(v[1])===norm(en))||pool.find(v=>v[0]===zh);return hit?hit[5]:''}function pagePair(label,zh,word,other,c){let root=rootFor(zh,word,c);return '<div class="pair">'+(label?'<strong>'+label+'</strong> ':'')+zh+'<div class="en">'+word+'</div>'+(other?'<div class="alt">'+other+'</div>':'')+(root?'<div class="rootnote">构词记忆：'+root+'</div>':'<div class="rootnote">整体记忆（暂无可靠拆解）</div>')+'</div>'}
+function go(n){if(n===1&&i===a.length-1&&!test&&!['marked','pending'].includes(filter.value)){if(!lex.open){openWords();return}nextChapter();return}
+i=(i+n+a.length)%a.length;let [c,k,t,cn,en,desc,q]=a[i];if(c!==unit||test)setUnit(c);menu.selectedIndex=i;pos.textContent=(i+1)+' / '+a.length;src.textContent=(checkedKeys.includes(k)?'已核本题 · ': pending.includes(k)?'标记待核 · ':'主题参考 · ')+({A:'电镜复习',B:'电镜扫描',L:'光镜 PPT',M:'男性生殖',F:'女性生殖',T:'华西图谱'})[k[0]]+' · p.'+k.slice(1);question.textContent=q||'辨认图中主要结构、细胞或组织。多图可逐一写出英文。';entry.value='';term.textContent=cn;if(document.getElementById('pageTerms'))document.getElementById('pageTerms').remove();let pairs=a[i][7],count=a[i][8];eng.innerHTML=pairs.slice(0,count).map(v=>pagePair(...v,c)).join('');note.textContent=desc;if(!count)eng.innerHTML='<small>参考页：结合原图图例学习，非已核箭头答案。</small>';let extra=pairs.slice(count).filter(v=>! /^(rRNA|DNA|RNA|HE|H&E|PAS)$/i.test(v[2]));if(extra.length)note.insertAdjacentHTML('afterend','<section id="pageTerms"><h3>本页讲解术语 · 中英与构词</h3><small>来自本页原有讲解，不代表每项均在原图可见。</small>'+extra.map(v=>pagePair(...v,c)).join('')+'</section>');depthGuide(k);cue.open=false;cue.hidden=!audioNotes[t];raw.textContent=audioNotes[t]||'';ts.textContent='录音相关段落　'+t+' 起 · '+names[c];pic.src=k+'.jpg';ans.hidden=test;quiz.hidden=false;entry.hidden=show.hidden=!test;question.hidden=!test&&!q;show.textContent='核对答案';mark.textContent=marked.has(k)?'★ 已标记':'☆ 标记';document.querySelector('aside').scrollTop=0;reset()}
+function list(keep){if(test&&filter.value==='pending'){test=false;mode.textContent='英文自测'}let key=keep&&(a[i]||[])[1];if(compact&&duplicates[key])key=duplicates[key];a=rows.filter(r=>(!compact||!duplicates[r[1]]||filter.value==='marked')&&(filter.value==='pending'?pending.includes(r[1]):filter.value==='review'?r[0]===+chapter.value&&checkedKeys.includes(r[1]):filter.value==='marked'?marked.has(r[1]):r[0]===+chapter.value&&(!filter.value||filter.value.includes(r[1][0])))&&(!test||checkedKeys.includes(r[1])));if(!a.length){test=false;mode.textContent='英文自测';filter.value='';return list(false)}i=Math.max(0,a.findIndex(r=>r[1]===key));menu.replaceChildren(...a.map((r,k)=>new Option((k+1)+' · '+(test?r[1]:r[3]+' / '+r[1]),k)));go(0)}
+function init(){chapter.replaceChildren(...names.map((s,k)=>new Option((k+1)+'　'+s,k)));chapter.value='0';list(false)}
+chapter.onchange=()=>{filter.value='';list(false)};filter.onchange=()=>list(true);mark.onclick=()=>{let k=a[i][1];if(marked.has(k))marked.delete(k);else marked.add(k);try{localStorage.setItem('histoStars',JSON.stringify([...marked]))}catch{}mark.textContent=marked.has(k)?'★ 已标记':'☆ 标记'};
+mode.onclick=()=>{test=!test;mode.textContent=test?'返回学习':'英文自测';list(true)};menu.onchange=()=>{i=menu.selectedIndex;go(0)};show.onclick=()=>{ans.hidden=!ans.hidden;show.textContent=ans.hidden?'核对答案':'收起答案'};entry.onkeydown=e=>{if(e.key==='Enter'&&ans.hidden)show.click()}
+stage.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.offsetX-stage.clientWidth/2,e.offsetY-stage.clientHeight/2)}
+stage.ondblclick=e=>z>1?reset():zoom(2.5,e.offsetX-stage.clientWidth/2,e.offsetY-stage.clientHeight/2)
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);d=[e.clientX-x,e.clientY-y]};stage.onpointermove=e=>{if(d&&z>1){x=e.clientX-d[0];y=e.clientY-d[1];paint()}};stage.onlostpointercapture=()=>d=null;
+document.onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)};</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>init()</script></body></html>

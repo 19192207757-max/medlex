@@ -8,17 +8,17 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="app.css?v=1.9.23">
+  <link rel="stylesheet" href="app.css?v=1.9.24">
   <link rel="stylesheet" href="arrow-topic/topic.css">
   <link rel="stylesheet" href="arrow-topic/words.css">
   <link rel="stylesheet" href="arrow-topic/exam.css">
   <link rel="stylesheet" href="arrow-topic/word-drill.css">
-  <script defer src="terms.js?v=1.9.23"></script>
-  <script defer src="details.js?v=1.9.23"></script>
-  <script defer src="definitions.js?v=1.9.23"></script>
-  <script defer src="associations.js?v=1.9.23"></script>
+  <script defer src="terms.js?v=1.9.24"></script>
+  <script defer src="details.js?v=1.9.24"></script>
+  <script defer src="definitions.js?v=1.9.24"></script>
+  <script defer src="associations.js?v=1.9.24"></script>
   <script defer src="specimen-pack/atlas.js"></script>
-  <script defer src="specimen.js?v=1.9.23"></script>
+  <script defer src="specimen.js?v=1.9.24"></script>
   <script defer src="arrow-topic/data.js"></script>
   <script defer src="arrow-topic/yhz-data.js"></script>
   <script defer src="arrow-topic/word-parts.js"></script>
@@ -32,8 +32,8 @@
   <script defer src="arrow-topic/exam-history.js"></script>
   <script defer src="arrow-topic/exam-records.js"></script>
   <script defer src="arrow-topic/word-drill.js"></script>
-  <script defer src="updates.js?v=1.9.23"></script>
-  <script defer src="app.js?v=1.9.23"></script>
+  <script defer src="updates.js?v=1.9.24"></script>
+  <script defer src="app.js?v=1.9.24"></script>
 </head>
 <body>
 <div id="app" class="app">
@@ -46,7 +46,8 @@
     <section id="screen-today" class="page" aria-labelledby="today-heading" hidden>
       <h1 id="today-heading" class="sr-only" tabindex="-1">今日学习</h1>
       <button id="open-search" class="search-link" type="button"><span class="search-icon" aria-hidden="true"></span>查找中英文术语</button>
-      <a href="atlas/index.html" style="display:flex;justify-content:space-between;align-items:center;background:#e2f3ee;color:#12544b;padding:13px 16px;margin-top:12px;border-radius:14px;text-decoration:none"><strong>组胚识图全册</strong><small>逐图词根 · 英文自测 →</small></a>
+      <div id="study-atlas" style="margin-top:12px"></div>
+      <script defer src="atlas/plan-data.js"></script><script defer src="atlas/launch.js"></script>
       <div class="today-head">
         <p class="learned-label">累计已学词</p>
         <p id="learned-total" class="learned-total"></p>

@@ -138,6 +138,14 @@ public class MainActivity extends Activity {
    }).start();
   }
 
+  @JavascriptInterface public void openCourse(String url) {
+   if (!url.startsWith("https://19192207757-max.github.io/histology-embryology-review/")) return;
+   runOnUiThread(() -> {
+    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+    catch (android.content.ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "请启用浏览器打开课程", Toast.LENGTH_SHORT).show(); }
+   });
+  }
+
   @JavascriptInterface public void openUpdate(String url) {
    Uri uri = Uri.parse(url);
    if (!"https".equals(uri.getScheme()) || !"github.com".equals(uri.getEncodedAuthority()) ||
@@ -176,7 +184,7 @@ public class MainActivity extends Activity {
     if (ready) tts.stop();
    });
   }
-  @JavascriptInterface public void exportProgress(String data){runOnUiThread(()->{pending=data;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"medlex-progress.json");try{startActivityForResult(i,42);}catch(Exception e){pending=null;Toast.makeText(MainActivity.this,"无法打开保存位置",Toast.LENGTH_SHORT).show();}});}
+  @JavascriptInterface public void exportProgress(String data){runOnUiThread(()->{pending=data;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,data.startsWith("{\"atlasBackup\":")?"medlex-atlas.json":"medlex-progress.json");try{startActivityForResult(i,42);}catch(Exception e){pending=null;Toast.makeText(MainActivity.this,"无法打开保存位置",Toast.LENGTH_SHORT).show();}});}
  }
  @Override protected void onActivityResult(int req,int result,Intent data){super.onActivityResult(req,result,data);if(req==41&&chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));chooser=null;}if(req==42){if(result==RESULT_OK&&data!=null&&data.getData()!=null&&pending!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData())){if(out==null)throw new Exception();out.write(pending.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"已导出",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"导出失败",Toast.LENGTH_SHORT).show();}}pending=null;}}
  @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}if(web!=null)web.destroy();super.onDestroy();}
