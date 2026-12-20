@@ -8,7 +8,7 @@ const mainTabs=['today','learn','lex','practice','book'],tabNames=['今日','看
 const bannerPics=['L2','L11','L19','L21','L36','L37','L45','L52'];
 function nav(){
  const places=['today',bookmark(),'lex/'+currentC(),'practice','book'];
- const activeTab=route==='confirm'?'learn':route==='quiz'?'practice':route;
+ const activeTab=route==='confirm'?'learn':['quiz','exam'].includes(route)?'practice':route;
  $('bar').innerHTML=`<div class="wrap line"><a class="brand" href="#today"><span>${icon('scope')}</span>组胚识图全册</a>
  <a class="back" href="${parentUrl}">${icon('back')} ${local?'返回医词':'五科复习室'}</a></div>`;
  $('tabs').innerHTML=mainTabs.map((k,i)=>link(places[i],icon(k)+tabNames[i]+(k==='book'&&due().length?'<i></i>':''),k===activeTab?'on':'')).join('');
@@ -39,7 +39,7 @@ function home(){
  const choice=st.bookmark.k?'上次看到 '+k:'第 '+(c+1)+' 章';
  el.innerHTML=`<div class="sectionhd datehd"><h1>${preview?'计划预览':'今日复习'}</h1><span>${tagDate(d)}</span></div>
  ${resumePanel()}
- ${atlasFeedback.entry()}
+ ${lab.entry()}${atlasFeedback.entry()}
  <div class="dashboard">
  <div class="quick">
  <section class="hero">
@@ -105,7 +105,7 @@ function book(){
   ${(card.k?[card.k]:card.refs).filter(k=>rowMap[k]).map(k=>libraryLink(k,'原图 '+k,'chip')).join('')}</details></div>
   ${btn('single:'+id,'再练','soft')}</div>`
  };
- el.innerHTML=`<div class="sectionhd"><h1>错题本</h1>${btn('backup','进度备份','soft')}</div>
+ el.innerHTML=`<div class="sectionhd"><h1>错题本</h1>${link('exam/wrong','识图考试错题 →','soft')}${btn('backup','进度备份','soft')}</div>
  <div class="columns"><section class="panel">
  <div class="line"><h2>待巩固 · ${ids.length}</h2>${ids.length?btn('retry:all','按顺序复练','primary'):link('practice','去自测 →','primary')}</div>
  <p class="muted">答错后隔 10 分钟再练。到期答对后，分别隔 1 天、3 天再测。提前练对不会跳过下一轮。</p>
@@ -156,13 +156,13 @@ function exportData(){
  if(nativeApp)return MedlexNative.exportProgress(data);
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='medlex-atlas-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 }
-function render(){
+function render(){lab.leave();
  document.body.classList.remove('typing');closeModal();window.scrollTo(0,0);$('toast').hidden=true;
  [route,...params]=location.hash.slice(1).split('/');
  if(route==='learn'&&!params[0])return navigate(bookmark(),true);
- if(!mainTabs.concat('quiz','confirm').includes(route))route='today';
+ if(!mainTabs.concat('quiz','confirm','exam').includes(route))route='today';
  turn=()=>{};document.body.dataset.view=route;
- ({confirm:atlasFeedback.page,today:home,learn:study,lex:lexicon,practice,book,quiz})[route]();nav()
+ ({exam:lab.page,confirm:atlasFeedback.page,today:home,learn:study,lex:lexicon,practice,book,quiz})[route]();nav()
 }
 document.addEventListener('click',e=>{
  const action=e.target.closest('[data-do]');
@@ -228,7 +228,7 @@ window.addEventListener('storage',e=>{if(e.key===key||e.key==='histoStars'){st=r
 let fieldTimer;
 function keepInputVisible(){
  const input=document.activeElement;
- if(!input||!(['entry','find'].includes(input.id)||input.matches('textarea[data-answer]'))||innerWidth>=880)return;
+ if(!input||!(['entry','find'].includes(input.id)||input.matches('textarea[data-answer],[data-xid]'))||innerWidth>=880)return;
  const vv=window.visualViewport,limit=vv?Math.min(innerHeight,vv.height+vv.offsetTop):innerHeight;
  const rect=input.getBoundingClientRect();
  const offset=rect.bottom+Math.min(80,limit*.2)-limit;
@@ -236,7 +236,7 @@ function keepInputVisible(){
 }
 function handleField(){
  const input=document.activeElement;
- document.body.classList.toggle('typing',!!input&&(['entry','find'].includes(input.id)||input.matches('textarea[data-answer]')));
+ document.body.classList.toggle('typing',!!input&&(['entry','find'].includes(input.id)||input.matches('textarea[data-answer],[data-xid]')));
  clearTimeout(fieldTimer);fieldTimer=setTimeout(keepInputVisible,220);
 }
 window.addEventListener('resize',handleField);

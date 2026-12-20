@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id), el=$('screen'), nativeApp=!!window.MedlexNative, local=location.protocol==='file:';
 const info = {L:'光镜 PPT',A:'电镜复习',B:'电镜扫描',T:'华西图谱',M:'男性生殖',F:'女性生殖'};
-const labels={all:'合并重复页',L:'光镜 PPT',AB:'电镜',T:'华西图谱',MF:'生殖课件',LABFM:'课程资料',ok:'已核题',full:'全部原页',star:'我的标记',audit:'本轮核对 · 23 页',pending:'待核页',partial:'局部待核'};
+const labels={all:'合并重复页',L:'光镜 PPT',AB:'电镜',T:'华西图谱',MF:'生殖课件',LABFM:'课程资料',ok:'已核题',full:'全部原页',star:'我的标记',replies:'补答复习 · 12 页',audit:'本轮核对 · 23 页',partial:'局部待核'};
 const enc=t=>String(t==null?'':t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const icons={scope:'M3 21h18 M8 17a7 7 0 1 0 8-11 M5 13h8 M10 2l6 2-3 8-6-2z M11 17v4',today:'M3 6h18v15H3z M3 11h18 M7 3v5 M17 3v5 M7 15h3',learn:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',practice:'M5 19l1-5L17 3l4 4-11 11-5 1z M14 6l4 4 M3 22h18',book:'M6 3h12v18l-6-4-6 4z',lex:'M3 18l6-14 6 14 M5 14h8 M15 9h6 M18 9v11',speak:'M3 9h4l5-4v14l-5-4H3z M16 8q4 4 0 8 M19 5q7 7 0 14',close:'M6 6l12 12M6 18L18 6',arrow:'M4 12h16m-6-6 6 6-6 6',back:'M19 12H4m6-6-6 6 6 6',zoom:'M4 9V4h5 M15 4h5v5 M4 15v5h5 M15 20h5v-5',tick:'M4 12l5 5L20 6',search:'M21 21l-6-6m2-6a7 7 0 1 1-14 0 7 7 0 1 1 14 0'};
 const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k]}"/></svg>`;
@@ -262,6 +262,7 @@ function setupStage(){
 function pages(c,f='all'){
  return rows.filter(r=>{
   const k=r[1];
+  if(f==='replies')return rev.review30.includes(k);
   if(f==='audit')return !!rev.audit[k];
   if(f==='partial')return !!rev.localCheck[k];
   if(f==='pending')return pending.includes(k);
@@ -314,7 +315,7 @@ function study(){
  ${select('chap',chapterMap,c,'章节') }${select('source',labels,f,'图源') }${select('choose',options,k,'选图')}
  ${btn('star:'+k,active(st.stars,k)?'★ 已标记':'☆ 标记','star')}${link('lex/'+c,'章末词表','soft')}
  </section>
- ${(rev.localCheck[k]||pending.includes(k)||f==="audit"||f==="partial"||f==="pending")?atlasFeedback.entry(k):""}
+ ${(rev.review30.includes(k)||f==="audit"||f==="partial"||f==="pending")?atlasFeedback.entry(k):""}
  <div class="studygrid">
  <div class="left">
  ${stageHTML(k)}
@@ -323,7 +324,7 @@ function study(){
  <div class="line under">${btn('compare:'+k,'双图对照','bare')}<small>双击放大</small>${btn('cover',st.cover?'默认先想':'默认展开','bare')}</div>
  </div>
  <article class="panel answer">
- <div class="line"><span class="tag">${pending.includes(k)?'待核':rev.localCheck[k]?'局部待核':rev.audit[k]?'已核图示':checkedKeys.includes(k)?'已核题干':'主题参考'}</span>
+ <div class="line"><span class="tag">${pending.includes(k)?'待核':rev.localCheck[k]?'局部待核':rev.audit[k]?(rev.audit[k].status==='已核'?'已核图示':rev.audit[k].status):checkedKeys.includes(k)?'已核题干':'主题参考'}</span>
  ${valid(r)?btn('this:'+k,risky[k]?'单图练习 · 图内有提示':'自测这张图 →','bare'):link('practice/'+(c+1),'本章自测 →','bare')}</div>
  <h3>${enc(r[6]||'先定位，再说出结构、依据和英文名。')}</h3>
  <details id="expl" ${st.cover?'':'open'}><summary>查看答案与鉴别</summary>${explain(r)}</details>

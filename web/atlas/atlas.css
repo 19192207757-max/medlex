@@ -277,3 +277,21 @@ body[data-view=confirm] #frame.max #stage{height:100%}
  .confirmIndex button{flex:1 0 17%;padding:5px 2px}
  .confirmForm textarea{font-size:16px}
 }
+
+.replyText{margin:10px 0;padding:12px 15px;background:#edf6ef;border-radius:12px;overflow-wrap:anywhere}
+.replyText b{font-size:14px;color:var(--teal)}
+.replyText p{font-size:17px;font-weight:600;line-height:1.7;margin:4px 0}
+#replyF7 .replyText{background:#fff3dc}
+.confirmForm .replyNotes{margin:16px 0}
+.confirmForm summary{padding:4px 0}
+
+.examEntry{display:flex;width:100%;margin:0 0 10px}
+.paperX{max-width:880px;margin:auto;overflow-wrap:anywhere;min-width:0}
+.examOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.paperX label{display:block;font-size:14px;color:var(--sub)}
+.paperX input,.paperX select{width:100%;display:block;margin:5px 0 12px;font-size:16px;color:var(--ink);padding:10px}
+.paperX h3,.paperX .line{margin:14px 0}
+.paperX section{margin:10px 0;border-bottom:1px solid var(--line)}
+.paperX section>b{color:var(--teal)}
+.paperX .chip{margin:3px;white-space:normal}
+@media(max-width:600px){.examOpts{gap:6px}.paperX{padding:14px}.examOpts label:first-child{grid-column:1/-1}.paperX select{padding:8px 4px}}

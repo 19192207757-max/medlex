@@ -21,8 +21,8 @@ const risky={
   "L30": "上沿写有细胞类型",
   "L36": "左侧黑边写有组织名称",
   "A25": "蓝框旁有带区笔记",
-  "L38": "右上角有细胞类型笔记，题干也提示答案",
-  "L39": "原题干直接写出细胞类型",
+  "L38": "右上角有细胞类型笔记",
+  "F11": "图侧有细胞类型的笔记",
   "L42": "上方有结构名称笔记",
   "A32": "右下角写有英文答案",
   "L47": "管腔内写有血管名称",
@@ -67,7 +67,7 @@ function variants(card){
    if(suffix){result.add(norm(suffix[1]));if(/^[A-Z][A-Z\d-]+$/.test(suffix[2]))result.add(norm(suffix[2]))}
   }
  }
- result.add(norm(card.en));result.delete('');return result
+ if(['L38_0','L39_0'].includes(card.id))result.add(norm(rev.audit[card.k].en));result.add(norm(card.en));result.delete('');return result
 }
 function diff(answer,correct){
  let a=answer.trim(),b=correct;
@@ -188,7 +188,7 @@ const shortPrompts={
 function promptFor(card){
  if(!card.k)return enc(card.zh);
  if(card.label)return '请写出「'+enc(card.label)+'」所指的英文名称';
- if(['L38','L39'].includes(card.k))return '蓝箭头指向哪种细胞？';
+ if(['L38','L39'].includes(card.k))return '蓝箭头指向哪种胶质细胞？本问只写大类。';
  return enc(shortPrompts[card.k]||card.r[6]||'请辨认图中标记，写出英文。')
 }
 function quiz(){

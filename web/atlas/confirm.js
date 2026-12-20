@@ -13,7 +13,7 @@ const atlasFeedback=(()=>{
   F11:'红线指向哪种细胞器？如果老师说过黄体细胞的亚型，也请写上。'
  };
  const groups=new Map();
- for(const k of pending.concat(Object.keys(rev.localCheck))){
+ for(const k of rev.review30){
   const id=duplicates[k]||k;
   if(!groups.has(id))groups.set(id,[]);
   groups.get(id).push(k);
@@ -30,20 +30,20 @@ const atlasFeedback=(()=>{
  }
  function entry(k=''){
   const id=duplicates[k]||k,here=groups.has(id),n=ids.filter(i=>value(i).trim()).length;
-  return link('confirm'+(here?'/'+id:''),here?'填写这张图的答案 →':'待我确认 · '+n+'/'+ids.length+' 组 →','confirmEntry')
+  return link('confirm'+(here?'/'+id:''),here?'查看本组修订与原记录 →':'看图核对 · 10 组补答已整理 →','confirmEntry')
  }
  function count(){
   const filled=ids.filter(id=>value(id).trim()).length;
-  $('confirmCount').textContent='已填 '+filled+' / '+ids.length;
+  $('confirmCount').textContent='本机记录 '+filled+' / '+ids.length;
   $('confirmMeter').value=filled;
   $('confirmSave').textContent=unsaved.size?'草稿未保存，请先复制':'草稿保存在本机';
   $('confirmCopy').disabled=$('confirmPreview').disabled=!filled;
-  $('confirmNext').disabled=filled===ids.length;
+
   ids.forEach(id=>{
    const done=!!value(id).trim();
    $('jump'+id).classList.toggle('filled',done);
    $('jump'+id).textContent=(done?'✓ ':'')+id;
-   $('state'+id).textContent=done?'已填写':'未填'
+   $('state'+id).textContent=done?'有本机记录':''
   })
  }
  function jump(id){
@@ -53,7 +53,7 @@ const atlasFeedback=(()=>{
   window.scrollBy(0,node.getBoundingClientRect().top-$('confirmCount').closest('.confirmTools').offsetHeight-10)
  }
  function summary(){
-  return ['组胚识图全册 · 我的补充答案','请按以下图号核对网页和软件。未填写的图保留原状态。','',
+  return ['组胚识图全册 · 我的补充答案','下面是本机保留的记录，可能包含前次已处理的答案。请核对有变化的项目。','',
    ...ids.filter(id=>value(id).trim()).map(id=>label(id)+'　'+question(id)+'\n我的回答　'+value(id).trim()+'\n')
   ].join('\n')
  }
@@ -80,12 +80,12 @@ const atlasFeedback=(()=>{
  }
  function page(){
   el.innerHTML=`<div class="confirmPage">
-   <header class="confirmIntro"><div class="line"><h1>待我确认</h1>${link('learn/A31/audit','回到逐图讲解','bare')}</div>
-   <p>${pending.length+Object.keys(rev.localCheck).length} 页原图合为 ${ids.length} 组。同一视野只填一次，可用中文或英文，没把握的先跳过。</p>
-   <small>填写后点「复制答案」，粘贴回原对话发给我。网页不会自动发送，草稿不计入自测和错题本。</small></header>
+   <header class="confirmIntro"><div class="line"><h1>补答复习</h1>${link('learn/L38/replies','逐图复习 →','bare')}</div>
+   <p>12 页原图合为 10 组。已整理 9 组，F7 保留参考答案，不作唯一判分。</p>
+   <small>图旁显示本次整理结果。原填写内容留在本机，展开「补充记录」可查看或修改，留空也可以。</small></header>
    <div class="confirmTools">
     <div><b id="confirmCount"></b><progress id="confirmMeter" max="${ids.length}"></progress><small id="confirmSave"></small></div>
-    ${btn('nextReply','找未填','soft','id="confirmNext"')}
+    ${btn('gotoReply:F7','看 F7','soft','id="confirmNext"')}
     ${btn('copyReplies','复制答案','primary','id="confirmCopy"')}
    </div>
    <div class="confirmIndex">${ids.map(id=>btn('gotoReply:'+id,id,'chip','id="jump'+id+'"')).join('')}</div>
@@ -98,9 +98,11 @@ const atlasFeedback=(()=>{
      </div>
      <div class="confirmForm">
       <div class="line"><strong>${String(n+1).padStart(2,'0')}　${label(id)}</strong><small id="state${id}"></small></div>
+      <div class="replyText"><b>${enc(a.status)}</b><p>${enc(a.summary)}</p>${link('learn/'+id+'/replies','原图讲解与考词 →','bare')}</div>
+      <details class="replyNotes"><summary>补充记录</summary>
       <label for="answer${id}">${enc(question(id))}</label>
-      <textarea rows="3" id="answer${id}" data-answer="${id}" placeholder="写下答案、老师原话或需要改的地方"></textarea>
-      <details><summary>查看现有依据与推测</summary><p>${enc(a.source)}</p><p><b>目前推测　</b>${enc(a.guess)}</p>
+      <textarea rows="3" id="answer${id}" data-answer="${id}" placeholder="写下答案、老师原话或需要改的地方"></textarea></details>
+      <details><summary>查看依据和对照图</summary><p>${enc(a.source)}</p>${a.guess?'<p><b>参考判断　</b>'+enc(a.guess)+'</p>':''}
        <div class="refs">${a.refs.split(' ').filter(k=>rowMap[k]&&!keys.includes(k)).map(k=>btn('viewReply:'+k,'对照 '+k,'chip')).join('')}</div>
       </details>
       ${n+1<ids.length?btn('gotoReply:'+ids[n+1],'下一组 ↓','bare'):'<small>已到最后一组，可以汇总答案了。</small>'}
@@ -128,11 +130,6 @@ const atlasFeedback=(()=>{
   if(!control||control.disabled)return;
   const [act,id]=control.dataset.do.split(':');
   if(act==='gotoReply')jump(id);
-  if(act==='nextReply'){
-   const current=ids.findIndex(k=>$('reply'+k).getBoundingClientRect().bottom>140);
-   const start=current<0||$('reply'+ids[current]).getBoundingClientRect().top>100?0:current+1;
-   jump(ids.slice(start).concat(ids.slice(0,start)).find(k=>!value(k).trim()))
-  }
   if(act==='viewReply'&&rowMap[id]){
    modal('<h3>'+id+' · 原图</h3>'+stageHTML(id));
    $('overlay').firstElementChild.classList.add('large');setupStage()
