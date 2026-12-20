@@ -49,8 +49,8 @@ const atlasFeedback=(()=>{
  function jump(id){
   const node=$('reply'+id);
   if(!node)return;
-  node.scrollIntoView({block:'start'});
-  node.focus({preventScroll:true})
+  node.focus({preventScroll:true});
+  window.scrollBy(0,node.getBoundingClientRect().top-$('confirmCount').closest('.confirmTools').offsetHeight-10)
  }
  function summary(){
   return ['组胚识图全册 · 我的补充答案','请按以下图号核对网页和软件。未填写的图保留原状态。','',
@@ -81,7 +81,7 @@ const atlasFeedback=(()=>{
  function page(){
   el.innerHTML=`<div class="confirmPage">
    <header class="confirmIntro"><div class="line"><h1>待我确认</h1>${link('learn/A31/audit','回到逐图讲解','bare')}</div>
-   <p>${[...groups.values()].flat().length} 页原图合为 ${ids.length} 组。同一视野只填一次，可用中文或英文，没把握的先跳过。</p>
+   <p>${pending.length+Object.keys(rev.localCheck).length} 页原图合为 ${ids.length} 组。同一视野只填一次，可用中文或英文，没把握的先跳过。</p>
    <small>填写后点「复制答案」，粘贴回原对话发给我。网页不会自动发送，草稿不计入自测和错题本。</small></header>
    <div class="confirmTools">
     <div><b id="confirmCount"></b><progress id="confirmMeter" max="${ids.length}"></progress><small id="confirmSave"></small></div>
