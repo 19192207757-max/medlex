@@ -233,3 +233,9 @@ body[data-view=quiz] .progress{margin-bottom:18px}
 .rev .revstep .revcase small{display:block}
 .rev small{line-height:1.65}
 @media(max-width:420px){.revtable th,.revtable td{font-size:13px;padding:6px 4px}.rev .revstep{margin:14px 0}}
+
+.rev .auditSource,.rev .auditGuess{margin:.7rem 0;padding:.7rem .85rem;border-left:3px solid #24887b;border-radius:4px;background:rgba(39,145,128,.075);font-size:.92em;line-height:1.8;overflow-wrap:anywhere}
+.rev .auditGuess{border-color:#c58327;background:rgba(224,155,48,.1)}
+.rev .auditGuess p{margin:.28rem 0 0}
+.rev .auditSource .refs{margin-top:.5rem}
+.rev .auditLine{display:block;margin:.22rem 0}.rev .auditLine+.auditLine{border-top:1px solid rgba(39,145,128,.14);padding-top:.22rem}
