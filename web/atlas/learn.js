@@ -75,11 +75,15 @@ function revStatus(id){
  const w=wordMap[id],c=+id.slice(1).split('_')[0];
  return enc(names[c])+' · '+(rev.marks[id]?'原图考点 · 已核题':rev.figs[id]?'原图图例相关 · 非判分依据':w[4]?'原课主词 · 箭头未单核':'基础补充 · 非指定箭头')
 }
-function revBtn(z,id,show){
+function revBtn(z,id,show,inline){
  const w=wordMap[id];
+ if(inline){
+  const name=z==='神经元胞体'?'Neuronal cell body':w[1];
+  return `<a class="revword" data-revword="${id}" href="#lex/${id.slice(1).split('_')[0]}/${id}">${enc(z)}${show?'<span lang="en">（'+enc(name)+'）</span>':''}</a>`
+ }
  return `<button type="button" class="revword" data-revword="${id}" aria-label="${enc(z+' '+w[1]+' 查看词根')}">${enc(z)}${show?' <span lang="en">'+enc(w[1])+'</span>':''}</button>`
 }
-function revText(s,map,english){
+function revText(s,map,english,done){
  const zs=Object.keys(map).sort((a,b)=>b.length-a.length);
  if(!zs.length)return enc(s);
  const re=new RegExp(zs.map(z=>z.replace(/[.*+?^$${}()|[\]\\]/g,'\\$&')).join('|'),'g');
@@ -87,7 +91,9 @@ function revText(s,map,english){
  while((match=re.exec(s))){
   let z=match[0], id=map[z];
   if(seen[z]||z==='白质'&&s[match.index-1]==='蛋'||z==='内膜'&&s[match.index-1]==='宫')continue;
-  out+=enc(s.slice(start,match.index))+revBtn(z,id,english);seen[z]=1;start=re.lastIndex;
+  const supplied=s.slice(re.lastIndex).trim().toLowerCase().startsWith(wordMap[id][1].toLowerCase());
+  out+=enc(s.slice(start,match.index))+revBtn(z,id,english&&!supplied&&(!done||!done[id]),true);seen[z]=1;start=re.lastIndex;
+  if(done)done[id]=1;
  }
  return out+enc(s.slice(start))
 }
@@ -121,28 +127,44 @@ function explain(r){
  const [index,obs,m,focus]=rev.data[id], [title,base,rel,em,diff,answer]=rev.topics[index];
  const pendingHere=pending.includes(k),ok=checkedKeys.includes(k)&&!pendingHere, scheme=Object.keys(schemes).find(s=>s.split(' ').includes(id));
  const step=(n,z,s)=>`<section class="revstep"><h3><span>0${n}</span>${z}</h3>${s}</section>`;
- const txt=(s,b)=>revText(s,m,b);
+ const shown={};
+ const txt=(s,b)=>revText(s,m,true,b?null:shown);
  const same=rev.data, refs=Object.keys(same).filter(x=>x!==id&&same[x][0]===index);
  const more={T38:'T44',T39:'T44 T45',T40:'T41 A32',T41:'T40 A33',T98:'A26 T37 A33',T99:'A28 A39',T100:'L55 A45 T49',T101:'T49 T56 T65',T102:'T68',T103:'B12 B15 B17',T104:'T75 B19 B21',T105:'T74 T77 B10',T106:'T82 B3 B4',T107:'M5 F6 M9',T90:'F17 F13',T86:'M7',T74:'T75',T68:'T69',T94:'L16',T95:'A18 A15',T96:'L28 L29 L30',T97:'A23 A24',T93:'A8',T43:'A38',T59:'L59',T66:'T67',L37:'A28 T45 T39',L41:'A34',L42:'A33',T45:'T39',B5:'B3',T81:'B3 B4 T82',A42:'B3 B5',T82:'T106 L7',L7:'T82 A12',L34:'A21',L36:'A26',L10:'B17',L17:'A15',L25:'A20',L45:'T52'};
  const sameRefs=Array.from(new Set(((more[id]||'')+' '+refs.join(' ')).trim().split(' '))).filter(x=>rowMap[x]&&x!==id);
- const focusIds=focus.slice(0,5);
- const hit=(s)=>s.map(wid=>{let w=wordMap[wid];return revBtn(w[0],wid,true)}).join(' ');
- const guide=['T66','T68'].includes(id)?null:guides[id];
+ const all=Array.from(new Set(focus.concat(Object.values(m))));
+ const primary=ok?pairs.slice(0,count):[];
+ const groups=[[],[],[]];
+ all.forEach(wid=>{
+  const w=wordMap[wid];
+  const match=primary.find(v=>w[0]===v[1]||w[1].toLowerCase()===v[2].toLowerCase());
+  const label=match?(match[0]||'原题'):'';
+  const row=`<div class="revline" data-term="${wid}">
+   <div class="revhead"><div>${label?'<em>'+enc(label)+'</em> ':''}${revBtn(w[0],wid,true)}</div>${voice(w[1])}</div>
+   <small class="revroot">${enc(w[5])}</small>
+   ${w[2]?'<small class="revalt">又称或缩写　'+enc(w[2])+'</small>':''}
+   </div>`;
+  groups[match?0:focus.includes(wid)?1:2].push(row)
+ });
+ const list=(i,title)=>groups[i].length?`<div class="revkeys"><div class="revcap">${title}<b>${groups[i].length}</b></div>${groups[i].join('')}</div>`:'';
+ const guide=['T66','T68','T98','T48','T100'].includes(id)?null:guides[id];
  const legacy=desc!==obs&&!pendingHere&&id!=='T66'&&id!=='T68'&&!/用原图下方的双语图例/.test(desc);
  return `<article class="rev">
  ${pendingHere?'<p class="warn">本页标记待核。只练观察和鉴别，不给唯一答案，不参与判分。</p>':''}
  ${rev.localCheck[id]?'<p class="warn">局部待核 · '+enc(rev.localCheck[id])+'。这一点不作为唯一答案。</p>':''}
  <h2>${enc(cn)}</h2>${cn.indexOf(title)<0?'<small>'+enc(title)+'</small>':''}
+ <div class="revshort"><button type="button" data-revjump="4">本图考词 ↓</button><button type="button" data-revjump="6">箭头怎么答 ↓</button></div>
  ${step(1,'基础知识','<p>'+txt(base)+'</p>')}
  ${step(2,'结构关系','<p>'+txt(rel)+'</p><div class="revmicro"><b>放大对照</b> '+txt(em)+'</div>')}
- ${step(3,'图片观察 · '+k,(k!==id?'<small>与 '+id+' 同源，按本页实际标记位置读图。</small>':'')+'<p class="revobs">'+txt(obs)+'</p>')}
- ${step(4,'中英文对应','<small>点正文下划线或下方词条，查看词根、别名和对应图片。</small><div class="revkeys">'+hit(focusIds)+'</div>')}
- ${step(5,'识图鉴别','<p>'+txt(diff)+'</p>')}
+ ${step(3,'图片观察 · '+k,(k!==id?'<small>与 '+id+' 同源，按本页实际标记位置读图。</small>':'')+'<p class="revobs">'+txt(obs,true)+'</p>')}
+ ${step(4,'中英文对应',list(0,'原题指认')+list(1,pendingHere?'同类图辨认 · 本页待核':'本图与换位识别')+'<small>换位词用于辨认其他可能的指向，具体落点以原图为准。</small>')}
+ ${step(5,'识图鉴别','<p>'+txt(diff,true)+'</p>')}
  ${step(6,'考试答案',(ok?'<b>原题 · 按所指范围</b>'+pairs.slice(0,count).map(v=>termCard(v,c)).join(''):'')+
  (rev.org[id]?'<p><b>实物片问器官</b> '+enc(rev.org[id])+'</p>':'')+
  (pendingHere?'<p class="warn">当前箭头待核。下面只作同类图练习。</p>':'')+
  '<div class="revcase"><small>换位练习 · 条件成立时才这样答</small><p>'+txt(rev.keyed[id]||answer,true)+'</p></div>')}
  ${revBrain(id)}
+ ${list(2,'基础与鉴别用词 · 不一定在图中可见')}
  ${scheme?btn('scheme:'+id,'看原有对照示意图 '+icon('zoom'),'light wide'):''}
  ${sameRefs.length?'<div class="refs revrefs">原图对照 '+revLinks(sameRefs.join(' '))+'</div>':''}
  ${legacy||guide||audioNotes[t]?`<details><summary>原课笔记与老师提示 ${enc(t)}</summary>${legacy?'<p class="desc">'+enc(desc)+'</p>':''}${guide?'<p>'+enc(guide[0])+'</p><small>'+enc(guide[2])+'</small>':''}
@@ -152,9 +174,15 @@ function explain(r){
  </article>`
 }
 document.addEventListener('click',e=>{
+ const jump=e.target.closest('[data-revjump]');
+ if(jump){
+  const el=jump.closest('.rev').querySelectorAll('.revstep')[+jump.dataset.revjump-1];
+  el.scrollIntoView({block:'start'});return
+ }
  const b=e.target.closest('[data-revword],[data-revfig],[data-revclose]');
  if(!b)return;
  const id=b.dataset.revword,f=b.dataset.revfig;
+ if(id)e.preventDefault();
  if(b.hasAttribute('data-revclose'))return b.closest('.revpop').remove();
  const scope=b.closest('.rev');
  if(!scope)return;
@@ -165,7 +193,7 @@ document.addEventListener('click',e=>{
  if(id){
   const [z,en,a,refs]=wordMap[id],c=+id.slice(1).split('_')[0];
   pop.innerHTML+=termCard(['',z,en,a],c)+`<small>${revStatus(id)}</small><div class="refs">${revLinks(refs.join(' '))}</div>${link('lex/'+c+'/'+id,'定位章末词条 →','chip')}`;
-  (b.closest('.revkeys,p,.revmicro')||b).insertAdjacentElement('afterend',pop);
+  (b.closest('.revline,p,.revmicro')||b).insertAdjacentElement('afterend',pop);
  }else{
   const html=`<h3>${revLabel[f]} · 教学示意</h3><label>放大 <input class="revsize" type="range" min="100" max="400" value="165" step="5"></label><div class="revpan">${rev.figures[f]}</div><small>拖动滑块缩放，横向滑动查看细节。</small>`;
   if($('overlay').hidden){modal(html);$('overlay').firstElementChild.classList.add('large');return}
